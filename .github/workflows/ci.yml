@@ -86,6 +86,9 @@ jobs:
                           'extension/language-configuration.json', 'extension/readme.md',
                           'extension/LICENSE.txt', 'extension/docs/development-transparency.md',
                           'extension/dist/extension.js', 'extension/src/extension.ts', 'extension/src/semantic/model.ts'}
+              manifest = __import__('json').loads(archive.read('extension/package.json'))
+              required.update('extension/' + t['path'].removeprefix('./') for t in manifest['contributes']['themes'])
+              required.update({'extension/themes/palettes.json', 'extension/scripts/generate-themes.cjs', 'extension/src/providers/highlighting.ts', 'extension/src/semantic/highlighting.ts'})
               assert required <= names, required - names
               assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/node_modules/')) for n in names)
               assert not any(n.startswith('extension/tsconfig') for n in names)
