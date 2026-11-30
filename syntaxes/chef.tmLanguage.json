@@ -20,7 +20,7 @@
       "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
       "patterns": [
         {
-          "match": "^[ \\t]*(?:(\\d+)[ \\t]+)?(?:(heaped|level)[ \\t]+)?(?:((?:g|kg|pinch(?:es)?|ml|l|dash(?:es)?|cups?|teaspoons?|tablespoons?))[ \\t]+)?(\\S.*?)[ \\t]*$",
+          "match": "^[ \\t]*(?:(\\d+)[ \\t]+)?(?:(heaped|level)[ \\t]+)?(?:(?:(g|kg|pinch(?:es)?)|(ml|l|dash(?:es)?)|(cups?|teaspoons?|tablespoons?))[ \\t]+)?(\\S.*?)[ \\t]*$",
           "captures": {
             "1": {
               "name": "constant.numeric.chef"
@@ -29,9 +29,15 @@
               "name": "storage.modifier.measure.chef"
             },
             "3": {
-              "name": "keyword.other.unit.chef"
+              "name": "storage.modifier.unit.dry.chef"
             },
             "4": {
+              "name": "storage.modifier.unit.liquid.chef"
+            },
+            "5": {
+              "name": "storage.modifier.unit.ambiguous.chef"
+            },
+            "6": {
               "name": "variable.other.ingredient.chef"
             }
           }
@@ -50,7 +56,7 @@
               "name": "constant.numeric.chef"
             },
             "3": {
-              "name": "keyword.other.unit.chef"
+              "name": "storage.modifier.unit.time.chef"
             },
             "4": {
               "name": "punctuation.terminator.chef"
@@ -67,10 +73,10 @@
               "name": "constant.numeric.chef"
             },
             "3": {
-              "name": "keyword.other.unit.chef"
+              "name": "storage.modifier.unit.temperature.chef"
             },
             "4": {
-              "name": "keyword.other.metadata.chef"
+              "name": "storage.modifier.unit.temperature.chef"
             },
             "5": {
               "name": "constant.numeric.chef"
@@ -191,7 +197,7 @@
         },
         {
           "match": "\\b(?:minutes?|hours?)(?=[ \\t]*\\.)",
-          "name": "keyword.other.unit.chef"
+          "name": "storage.modifier.unit.time.chef"
         }
       ]
     },
