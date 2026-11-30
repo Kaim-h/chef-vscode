@@ -20,6 +20,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Tokenize with TextMate and Oniguruma
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
+          NODE_PATH="$RUNNER_TEMP/chef-tokenizer/node_modules" node tests/grammar.test.cjs
 
   editor-and-package:
     runs-on: ubuntu-24.04
@@ -54,6 +58,7 @@ jobs:
           with zipfile.ZipFile(os.path.join(os.environ['RUNNER_TEMP'], 'chef.vsix')) as archive:
               names = set(archive.namelist())
               required = {'extension/package.json', 'extension/snippets/chef.json',
+                          'extension/syntaxes/chef.tmLanguage.json',
                           'extension/language-configuration.json', 'extension/readme.md',
                           'extension/LICENSE.txt', 'extension/docs/development-transparency.md'}
               assert required <= names, required - names
