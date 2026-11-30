@@ -6,9 +6,20 @@ Changes should be proposed through focused pull requests. Explain the problem, t
 
 The initial scaffold uses Node.js 22+ for automated checks and VS Code for interactive testing. Run `npm test` before submitting changes. Press F5 in VS Code to test the extension in a separate Extension Development Host.
 
+## AI-assisted contributions
+
+Substantially AI-generated contributions are welcome. Disclose their scope in the pull request and take responsibility for the change. Contributors should be able to explain its behavior, design and verification. Apply the same quality and licensing standards regardless of how code was produced. See [Development transparency](docs/development-transparency.md).
+
+## Review checklist
+
+- Explain the objective and acceptance criteria.
+- Report checks actually run, results, and checks not run.
+- Identify relevant specification references and third-party provenance.
+- Keep the change maintainable and focused. Maintainer acceptance is not a claim of line-by-line human audit.
+
 ## Language behavior
 
-Link to the relevant specification section or a reproducible interpreter example when changing language semantics. Record which interpreter and version were tested. Include positive and negative fixtures, especially for multiword ingredients, multiple recipes, and method sentences split across lines. Never treat a speculative syntax rule as canonical.
+Link to the relevant specification section; use reproducible interpreter examples as supplementary evidence when changing language semantics. Record which interpreter and version were tested. Include positive and negative fixtures, especially for multiword ingredients, multiple recipes, and method sentences split across lines. Never treat a speculative syntax rule as canonical.
 
 ## Licensing
 
