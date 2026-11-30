@@ -42,12 +42,19 @@ async function main() {
   assert.ok(lines[2].every(t => t.scopes.includes('comment.block.prose.chef')));
   has(4, 'Ingredients', 'keyword.other.section.chef');
   has(5, '100', 'constant.numeric.chef');
-  has(5, 'ml', 'keyword.other.unit.chef');
+  has(5, 'ml', 'storage.modifier.unit.liquid.chef');
+  has(6, 'g', 'storage.modifier.unit.dry.chef');
+  has(7, 'cups', 'storage.modifier.unit.ambiguous.chef');
   has(6, 'stirred sugar', 'variable.other.ingredient.chef');
   has(7, 'heaped', 'storage.modifier.measure.chef');
   has(8, 'eggs', 'variable.other.ingredient.chef');
   has(10, 'Cooking time:', 'keyword.other.metadata.chef');
+  has(10, '15', 'constant.numeric.chef');
+  has(10, 'minutes', 'storage.modifier.unit.time.chef');
   has(12, '180', 'constant.numeric.chef');
+  has(12, 'degrees Celsius', 'storage.modifier.unit.temperature.chef');
+  has(12, 'gas mark', 'storage.modifier.unit.temperature.chef');
+  has(12, '4', 'constant.numeric.chef');
   has(15, 'Put', 'keyword.other.instruction.chef');
   has(15, 'Add', 'keyword.other.instruction.chef');
   has(16, 'Pour', 'keyword.other.instruction.chef');
@@ -58,6 +65,7 @@ async function main() {
   has(18, 'whisked', 'keyword.control.loop.chef');
   has(19, 'Serve with', 'keyword.control.chef');
   has(21, 'Serves', 'keyword.control.chef');
+  has(21, '1', 'constant.numeric.chef');
   has(23, 'Warm Sauce', 'entity.name.function.recipe.chef');
   has(26, 'Refrigerate', 'keyword.control.chef');
 
@@ -112,11 +120,20 @@ async function main() {
     'cup', 'cups', 'teaspoon', 'teaspoons', 'tablespoon', 'tablespoons'];
   for (const measure of measures) {
     const tokens = tokenize('Stock.\n\nIngredients.\n2 ' + measure + ' stock')[3];
-    expect(tokens, measure, 'keyword.other.unit.chef');
+    const kind = ['g', 'kg', 'pinch', 'pinches'].includes(measure) ? 'dry'
+      : ['ml', 'l', 'dash', 'dashes'].includes(measure) ? 'liquid' : 'ambiguous';
+    expect(tokens, '2', 'constant.numeric.chef');
+    expect(tokens, measure, 'storage.modifier.unit.' + kind + '.chef');
+    assert.ok(!tokens.some(t => t.text === measure && t.scopes.includes('constant.numeric.chef')));
     expect(tokens, 'stock', 'variable.other.ingredient.chef');
   }
   for (const declaration of ['stock', '2 stock', 'ml stock', '2 level cups stock']) {
     expect(tokenize('Stock.\n\nIngredients.\n' + declaration)[3], 'stock', 'variable.other.ingredient.chef');
+  }
+  for (const [sentence, unit] of [['Stir for 2 minutes.', 'minutes'], ['Refrigerate for 2 hours.', 'hours']]) {
+    const tokens = tokenize('Stock.\n\nMethod.\n' + sentence)[3];
+    expect(tokens, '2', 'constant.numeric.chef');
+    expect(tokens, unit, 'storage.modifier.unit.time.chef');
   }
   const paragraph = 'Stock.\n\nMethod.\nPut stock into mixing bowl. Add stock.';
   assert.deepEqual(tokenize(paragraph), tokenize(paragraph.replace(/\n/g, '\r\n')));
