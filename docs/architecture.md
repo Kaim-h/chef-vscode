@@ -25,7 +25,7 @@ The parser should be independent of VS Code so it can be tested using ordinary N
 
 ## Compatibility policy
 
-The original specification is the authoritative baseline. Initially support only that baseline; defer interpreter-specific compatibility profiles until the parser and diagnostics are established. Document ambiguities explicitly. Later profiles should reuse the shared language model wherever practical, rather than fork the language. Build a documented compatibility matrix with reproducible examples when profiles are introduced. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. The initial reference review is incomplete; no interpreter conformance is claimed.
+The original specification is the authoritative baseline. Initially support only that baseline; defer interpreter-specific compatibility profiles until the parser and diagnostics are established. Document ambiguities explicitly. Later profiles should reuse the shared language model wherever practical, rather than fork the language. Build a documented compatibility matrix with reproducible examples when profiles are introduced. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. See [Language reference](language-reference.md) for the initial specification review and unresolved syntax questions. No interpreter conformance is claimed.
 
 ## Execution and security
 
