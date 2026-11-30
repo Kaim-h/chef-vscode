@@ -31,6 +31,12 @@ Recovery recognizes missing periods on section headers, but blank-line boundarie
 
 CI runs the parser directly using Node 22 type stripping and separately checks strict types with TypeScript 5.8.3, installed outside the repository with lifecycle scripts disabled. TypeScript is development-only; see its published Apache-2.0 license at https://github.com/microsoft/TypeScript/blob/v5.8.3/LICENSE.txt. No compiler is included in the extension. A later editor integration will need a build output compatible with the minimum supported VS Code runtime.
 
+## Semantic foundation
+
+The symbol index is document-wide for recipe titles and recipe-local for ingredients. Repeated ingredient declarations retain their history, with the last declaration effective, including its measurement and optional initial value. Ingredient keys collapse whitespace while preserving case provisionally; recipe keys also fold case, following the author's example. Duplicate recipe titles remain ambiguous rather than choosing a target without specification evidence. Missing names do not create symbols. These lookup policies are not interpreter conformance claims.
+
+The semantic layer consumes the parser AST without depending on Node APIs, VS Code, a filesystem or process execution. Desktop and vscode.dev support are explicit goals for the first editing alpha; browser packaging, host tests and unpublished installation must be verified separately.
+
 ## Highlighting and linguistic knowledge
 
 Coding is the primary editing use case. Balanced, restrained highlighting is the design reference; standard TextMate scopes leave actual colors to the active VS Code theme. Future high-contrast and literary styling presets should share the same grammar and semantic classifications, not fork language support.
