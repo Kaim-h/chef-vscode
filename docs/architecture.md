@@ -3,6 +3,7 @@
 ## Principles
 
 - Treat Chef as a programming language: accurate diagnostics, predictable editor behavior and useful documentation.
+- Literary fidelity is a primary design requirement: source should remain readable as a recipe. Completion and formatting should preserve natural culinary prose, not impose conventional programming layout.
 - Preserve the original recipe format, including multiword ingredient names, prose, and methods that may span physical lines or contain several sentences on one line.
 - Use the published Chef specification as the reference. Document ambiguities and interpreter-specific differences instead of silently extending the language.
 - Use original implementation code and audit third-party licenses before incorporating code or dependencies.
@@ -24,7 +25,7 @@ The parser should be independent of VS Code so it can be tested using ordinary N
 
 ## Compatibility policy
 
-The specification is the baseline, not any one interpreter. Build a documented compatibility matrix with reproducible examples. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. The initial reference review is incomplete; no interpreter conformance is claimed.
+The original specification is the authoritative baseline. Initially support only that baseline; defer interpreter-specific compatibility profiles until the parser and diagnostics are established. Document ambiguities explicitly. Later profiles should reuse the shared language model wherever practical, rather than fork the language. Build a documented compatibility matrix with reproducible examples when profiles are introduced. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. The initial reference review is incomplete; no interpreter conformance is claimed.
 
 ## Execution and security
 
