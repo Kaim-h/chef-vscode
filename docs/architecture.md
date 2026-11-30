@@ -15,13 +15,21 @@
 | --- | --- | --- |
 | Extension manifest and language configuration | File association and editor defaults | Initial scaffold |
 | TextMate grammar | Fast lexical highlighting, including incomplete documents | Initial implementation |
-| TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Planned |
+| TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Initial implementation |
 | Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Planned |
 | Editor providers | Completion, hover, definition, symbols and folding | Planned |
 | Execution adapter | Explicit interpreter selection and safe argument passing | Planned |
 | Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
 
 The parser should be independent of VS Code so it can be tested using ordinary Node.js tests. Start with direct VS Code providers; introduce a language server only when there is a clear need. Keep TextMate tokenization separate from parsing and do not use highlighting as evidence that a program is valid.
+
+## Parser foundation
+
+The parser uses UTF-16 half-open ranges, retaining physical line endings and raw lexemes. Paragraph scanning precedes section recognition and sentence scanning. Method instructions retain independent candidates and ingredient-name alternatives; a candidate is not a resolved operation. Repeated declarations, implicit utensil ordinals, numeric lexemes and optional articles remain unresolved until semantic analysis. Unknown or incomplete sentences are retained rather than executed or silently discarded.
+
+Recovery recognizes missing periods on section headers, but blank-line boundaries and title recognition remain heuristic for malformed documents. The current numeric grammar recognizes unsigned integers; other forms require compatibility evidence. Periods delimit method sentences; embedded periods in names remain an open question. Article-free loop candidates are intentionally broad. No interpreter execution or conformance is claimed.
+
+CI runs the parser directly using Node 22 type stripping and separately checks strict types with TypeScript 5.8.3, installed outside the repository with lifecycle scripts disabled. TypeScript is development-only; see its published Apache-2.0 license at https://github.com/microsoft/TypeScript/blob/v5.8.3/LICENSE.txt. No compiler is included in the extension. A later editor integration will need a build output compatible with the minimum supported VS Code runtime.
 
 ## Highlighting and linguistic knowledge
 
