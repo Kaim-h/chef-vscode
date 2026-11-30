@@ -14,7 +14,7 @@
 | Layer | Responsibility | Status |
 | --- | --- | --- |
 | Extension manifest and language configuration | File association and editor defaults | Initial scaffold |
-| TextMate grammar | Fast lexical highlighting, including incomplete documents | Planned |
+| TextMate grammar | Fast lexical highlighting, including incomplete documents | Initial implementation |
 | TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Planned |
 | Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Planned |
 | Editor providers | Completion, hover, definition, symbols and folding | Planned |
@@ -22,6 +22,12 @@
 | Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
 
 The parser should be independent of VS Code so it can be tested using ordinary Node.js tests. Start with direct VS Code providers; introduce a language server only when there is a clear need. Keep TextMate tokenization separate from parsing and do not use highlighting as evidence that a program is valid.
+
+## Highlighting and linguistic knowledge
+
+Coding is the primary editing use case. Balanced, restrained highlighting is the design reference; standard TextMate scopes leave actual colors to the active VS Code theme. Future high-contrast and literary styling presets should share the same grammar and semantic classifications, not fork language support.
+
+TextMate recognizes sentence structure and candidate loop verbs heuristically. Parser-backed semantic tokens will later resolve actual loop pairs and ingredient references. A separate morphology component may use licensed dictionary data, inflection rules, regional preferences and custom forms. Unknown words must not be rejected merely because they are absent from a dictionary. Regional spelling preferences are separate from interpreter compatibility. No dictionary or theme dependency is selected yet.
 
 ## Compatibility policy
 
