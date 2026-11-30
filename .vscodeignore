@@ -4,6 +4,6 @@
 tests/**
 examples/**
 
-# Parser is not yet wired into the extension runtime.
-src/**
-tsconfig.json
+# Keep source with the bundled GPL extension.
+tsconfig*.json
+node_modules/**
