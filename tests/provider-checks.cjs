@@ -47,6 +47,36 @@ async function runProviderChecks(assert) {
   const updatedHover = await hoverText(sugar);
   assert.ok(updatedHover.includes('Declared initial value: 8'));
   console.log('Chef semantic navigation checks passed');
+  // Exercise the registered semantic-token provider, including refresh after edits.
+  const highlightDoc = await vscode.workspace.openTextDocument({language:'chef',content:
+    'Cream.\n\nIngredients.\n2 brown sugar\n3 eggs\n4 the eggs\n\nMethod.\nPut brown sugar into mixing bowl. Add the eggs. Put missing into mixing bowl.'});
+  async function highlighted(doc) {
+    const legend = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend',doc.uri);
+    assert.ok(legend);
+    const result = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens',doc.uri);
+    assert.ok(result);
+    const texts=[];
+    let line=0, column=0;
+    for(let i=0;i<result.data.length;i+=5){
+      const [dl,dc,length,type,modifiers]=result.data.slice(i,i+5);
+      line+=dl;
+      column=dl?dc:column+dc;
+      assert.equal(legend.tokenTypes[type],'chefIngredient');
+      assert.equal(modifiers,0);
+      texts.push(doc.lineAt(line).text.slice(column,column+length));
+    }
+    return texts;
+  }
+  assert.deepEqual(await highlighted(highlightDoc),['brown sugar']);
+  const rename = new vscode.WorkspaceEdit();
+  rename.replace(highlightDoc.uri,new vscode.Range(3,2,3,13),'butter');
+  assert.equal(await vscode.workspace.applyEdit(rename),true);
+  assert.deepEqual(await highlighted(highlightDoc),[]);
+  const wrappedHighlight = await vscode.workspace.openTextDocument({language:'chef',content:
+    'Cream.\n\nIngredients.\n2 brown sugar\n\nMethod.\nPut brown\n sugar into mixing bowl.'});
+  assert.deepEqual(await highlighted(wrappedHighlight),['brown',' sugar']);
+  console.log('Chef semantic highlighting checks passed');
+
   async function complete(content, marker) {
     const offset = content.indexOf(marker);
     assert.ok(offset >= 0);
