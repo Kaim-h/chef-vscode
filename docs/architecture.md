@@ -16,7 +16,7 @@
 | Extension manifest and language configuration | File association and editor defaults | Initial scaffold |
 | TextMate grammar | Fast lexical highlighting, including incomplete documents | Initial implementation |
 | TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Initial implementation |
-| Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Planned |
+| Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Initial implementation; diagnostics deferred |
 | Editor providers | Completion, hover, definition, symbols and folding | Planned |
 | Execution adapter | Explicit interpreter selection and safe argument passing | Planned |
 | Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
@@ -30,6 +30,14 @@ The parser uses UTF-16 half-open ranges, retaining physical line endings and raw
 Recovery recognizes missing periods on section headers, but blank-line boundaries and title recognition remain heuristic for malformed documents. The current numeric grammar recognizes unsigned integers; other forms require compatibility evidence. Periods delimit method sentences; embedded periods in names remain an open question. Article-free loop candidates are intentionally broad. No interpreter execution or conformance is claimed.
 
 CI runs the parser directly using Node 22 type stripping and separately checks strict types with TypeScript 5.8.3, installed outside the repository with lifecycle scripts disabled. TypeScript is development-only; see its published Apache-2.0 license at https://github.com/microsoft/TypeScript/blob/v5.8.3/LICENSE.txt. No compiler is included in the extension. A later editor integration will need a build output compatible with the minimum supported VS Code runtime.
+
+## Semantic foundation
+
+The symbol index is document-wide for recipe titles and recipe-local for ingredients. Repeated ingredient declarations retain their history, with the last declaration effective, including its measurement and optional initial value. Ingredient keys collapse whitespace while preserving case provisionally; recipe keys also fold case, following the author's example. Duplicate recipe titles remain ambiguous rather than choosing a target without specification evidence. Missing names do not create symbols. These lookup policies are not interpreter conformance claims.
+
+Reference binding and candidate assessment preserve original interpretations. Loop analysis explores declaration-preferred candidates with a default cap of 128 paths, tracks nested opening/closing relationships and innermost exit targets, and prefers balanced paths when the search is exhaustive. Unknown or incomplete instructions interrupt structural analysis; truncation does not establish a unique result. Regular suffix heuristics provide provisional positive morphology evidence only, not a validator. Deterministic steps reuse path state; branching copies count against a default 100,000-unit work budget in addition to the path limit. This is a bounded search, not a wall-clock guarantee. The unified analyzeDocument interface falls back to local reference evidence when structural analysis is unavailable or unbalanced. Browser latency and incremental editor integration still require measurement. No interpreter precedence or full morphology rules are established.
+
+The semantic layer consumes the parser AST without depending on Node APIs, VS Code, a filesystem or process execution. Desktop and vscode.dev support are explicit goals for the first editing alpha; browser packaging, host tests and unpublished installation must be verified separately.
 
 ## Highlighting and linguistic knowledge
 

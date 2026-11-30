@@ -15,11 +15,18 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 ## 0.2 — Language intelligence
 
 - [x] Implement an initial source-range-aware parser with error recovery.
-- [ ] Resolve ingredients and auxiliary recipes.
+- [x] Implement initial ingredient and auxiliary recipe resolution.
 - [x] Preserve overlapping built-in and loop interpretations until semantic resolution.
 - [ ] Add optional styling presets with distinct numeric and unit colors.
 - [ ] Implement completion, hover, go to definition, recipe symbols and folding.
 - [x] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
+
+## Alpha checkpoint — desktop and web
+
+- [ ] Complete the semantic model and initial editor providers for desktop and vscode.dev.
+- [ ] Verify browser and desktop behavior with automated tests.
+- [ ] Verify an unpublished web-extension installation and provide an installable desktop build.
+- [ ] Pause feature development for maintainer usability testing and fixes before advanced diagnostics or execution.
 
 ## 0.3 — Diagnostics
 
