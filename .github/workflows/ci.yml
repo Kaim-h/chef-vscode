@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, foundation/project-setup]
+    branches: [main]
 
 permissions:
   contents: read
@@ -20,3 +20,43 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+
+  editor-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download minimum-series VS Code
+        run: |
+          curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
+          mkdir "$RUNNER_TEMP/vscode"
+          tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
+      - name: Run editor smoke checks
+        run: |
+          xvfb-run -a "$RUNNER_TEMP/vscode/code" \
+            --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
+            --disable-workspace-trust --disable-extensions \
+            --user-data-dir="$RUNNER_TEMP/chef-user-data" \
+            --extensions-dir="$RUNNER_TEMP/chef-extensions" \
+            --extensionDevelopmentPath="$GITHUB_WORKSPACE" \
+            --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
+      - name: Package extension (no publishing)
+        run: |
+          npx --yes --package=@vscode/vsce@3.6.0 vsce package --no-dependencies --out "$RUNNER_TEMP/chef.vsix"
+          python3 - <<'PY'
+          import zipfile
+          import os
+          with zipfile.ZipFile(os.path.join(os.environ['RUNNER_TEMP'], 'chef.vsix')) as archive:
+              names = set(archive.namelist())
+              required = {'extension/package.json', 'extension/snippets/chef.json',
+                          'extension/language-configuration.json', 'extension/README.md',
+                          'extension/LICENSE', 'extension/docs/development-transparency.md'}
+              assert required <= names, required - names
+              assert not any(n.startswith(('extension/tests/', 'extension/.github/')) for n in names)
+              assert archive.testzip() is None
+          PY
