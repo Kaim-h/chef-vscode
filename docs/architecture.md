@@ -39,6 +39,12 @@ Reference binding and candidate assessment preserve original interpretations. Lo
 
 The semantic layer consumes the parser AST without depending on Node APIs, VS Code, a filesystem or process execution. Desktop and vscode.dev support are explicit goals for the first editing alpha; browser packaging, host tests and unpublished installation must be verified separately.
 
+## Editor runtime
+
+Both main and browser entry points use dist/extension.js, a CommonJS bundle targeting ES2022 with vscode external (supplied by the extension host). The first provider exposes recipe symbols and shares a document-version cache invalidated on edits and close. No Node-specific APIs are used by extension code. Browser host tests remain required; a browser-targeted bundle alone is not proof of compatibility.
+
+Build with npm run build using pinned esbuild 0.25.5 (MIT, published license: https://github.com/evanw/esbuild/blob/v0.25.5/LICENSE.md). CI separately type-checks editor source against @types/vscode 1.90.0 (MIT, https://www.npmjs.com/package/@types/vscode/v/1.90.0). These are build/test tools, not runtime packages. The esbuild npm installer uses its normal platform binary setup; type packages are installed with lifecycle scripts disabled. License declarations have been reviewed, not a complete transitive audit. The VSIX includes original TypeScript source and the generated bundle; the manifest retains the build command. No publishing is performed by CI.
+
 ## Highlighting and linguistic knowledge
 
 Coding is the primary editing use case. Balanced, restrained highlighting is the design reference; standard TextMate scopes leave actual colors to the active VS Code theme. Future high-contrast and literary styling presets should share the same grammar and semantic classifications, not fork language support.
