@@ -25,9 +25,11 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [x] Implement the initial semantic model and editor providers for desktop and web hosts, including structural diagnostics.
 - [x] Verify Chromium web host and desktop provider behavior with automated tests (PR #5).
-- [ ] Verify an unpublished web-extension installation on vscode.dev (browser host compatibility alone is insufficient).
+- [x] Verify an unpublished browser-accessible installation in GitHub Codespaces (maintainer alpha test).
+- [ ] Verify standalone vscode.dev installation separately; no longer a blocker for initial usability testing.
 - [x] Provide and verify an installable desktop VSIX (CI run 46503573073).
-- [ ] Pause feature development for maintainer usability testing and fixes before advanced diagnostics or execution.
+- [x] Pause for initial maintainer usability testing; feedback received on color range and missing-period diagnostics.
+- [ ] Refine optional color styling and reproduce the diagnostic issue before advanced diagnostics or execution.
 
 ## 0.3 — Diagnostics
 
