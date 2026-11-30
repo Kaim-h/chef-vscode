@@ -4,7 +4,7 @@ Language support for Chef, the culinary esoteric programming language designed b
 
 ## Project status
 
-Early editing alpha. The extension recognizes `.chef` files, provides snippets and TextMate highlighting, and includes initial hover, go-to-definition, context-aware completion, outline, folding and structural diagnostics. Desktop and Chromium web provider integration have passed automated tests on VS Code 1.90.2. The extension does not execute Chef recipes or establish interpreter conformance. Actual vscode.dev installation is not yet verified. See [Alpha testing](docs/alpha-testing.md) for installation and limitations.
+Early editing alpha. The extension recognizes `.chef` files, provides snippets and TextMate highlighting, and includes initial hover, go-to-definition, context-aware completion, outline, folding and structural diagnostics. Desktop and Chromium web provider integration have passed automated tests on VS Code 1.90.2. The extension does not execute Chef recipes or establish interpreter conformance. An unpublished VSIX has passed clean-profile desktop installation tests, and initial maintainer testing in GitHub Codespaces confirmed browser-accessible editing. Standalone vscode.dev installation is not yet verified. See [Alpha testing](docs/alpha-testing.md) for installation and limitations.
 
 ## Development transparency
 
