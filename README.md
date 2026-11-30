@@ -18,7 +18,7 @@ See [Development transparency](docs/development-transparency.md) for the scope o
 
 Open this repository in VS Code, then press F5 to launch the Extension Development Host using the supplied launch configuration. Open `examples/sweetened-butter.chef` in the new window and check that the language mode is Chef. Test snippets by typing `chef-recipe`, `chef-put` or `chef-pour` and invoking completion.
 
-The initial extension is declarative and has no npm dependencies. Run `npm test` with Node.js 22 or later to check its manifest and snippet files. These checks do not replace testing in VS Code.
+The initial extension is declarative and has no npm dependencies. Run `npm test` with Node.js 22 or later to check its manifest and snippet files. CI additionally runs an isolated VS Code 1.90.2 editor smoke test on Linux and packages a VSIX using Microsoft's external `@vscode/vsce` tool. These tools are not shipped with the extension. See the pull request checks for actual results; no interpreter conformance is implied.
 
 ## References
 
