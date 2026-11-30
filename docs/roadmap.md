@@ -18,14 +18,15 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement initial ingredient and auxiliary recipe resolution.
 - [x] Preserve overlapping built-in and loop interpretations until semantic resolution.
 - [ ] Add optional styling presets with distinct numeric and unit colors.
-- [ ] Implement completion, hover, go to definition, recipe symbols and folding.
+- [x] Implement initial completion, hover, go to definition, recipe symbols and folding.
 - [x] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
 
 ## Alpha checkpoint — desktop and web
 
-- [ ] Complete the semantic model and initial editor providers for desktop and vscode.dev.
-- [ ] Verify browser and desktop behavior with automated tests.
-- [ ] Verify an unpublished web-extension installation and provide an installable desktop build.
+- [x] Implement the initial semantic model and editor providers for desktop and web hosts, including structural diagnostics.
+- [x] Verify Chromium web host and desktop provider behavior with automated tests (PR #5).
+- [ ] Verify an unpublished web-extension installation on vscode.dev (browser host compatibility alone is insufficient).
+- [ ] Provide and verify an installable desktop VSIX.
 - [ ] Pause feature development for maintainer usability testing and fixes before advanced diagnostics or execution.
 
 ## 0.3 — Diagnostics
