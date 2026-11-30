@@ -118,6 +118,32 @@ async function run() {
     const mid = await complete(prefix + 'Put brown s|ugar into mixing bowl.', '|');
     assert.ok(!labels(mid.items).includes('brown sugar'));
     console.log('Chef semantic completion checks passed');
+    const structureSource = [
+      'Cream.', '', 'A brief note.', 'A second line.', '',
+      'Ingredients.', '2 g sugar', '3 ml sugar', '',
+      'Method.', 'Put sugar into mixing bowl.', 'Serve with Sauce.', '',
+      'Sauce.', '', 'Method.', 'Refrigerate.'
+    ].join('\n');
+    const structureDoc = await vscode.workspace.openTextDocument({ language: 'chef', content: structureSource });
+    const outline = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', structureDoc.uri);
+    assert.deepEqual(outline.map(s => s.name), ['Cream', 'Sauce']);
+    assert.deepEqual(outline[0].children.map(s => s.name), ['Ingredients', 'Method']);
+    const declarations = outline[0].children[0].children;
+    assert.deepEqual(declarations.map(s => s.name), ['sugar', 'sugar']);
+    assert.deepEqual(declarations.map(s => s.detail), ['2 g', '3 ml']);
+    assert.ok(declarations.every(s => structureDoc.getText(s.selectionRange) === 'sugar'));
+    assert.deepEqual(outline[1].children.map(s => s.name), ['Method']);
+    const folds = await vscode.commands.executeCommand('vscode.executeFoldingRangeProvider', structureDoc.uri);
+    const line = text => structureDoc.positionAt(structureSource.indexOf(text)).line;
+    const hasFold = (first, last) => folds.some(f => f.start === line(first) && f.end === line(last));
+    assert.ok(hasFold('Cream.', 'Serve with Sauce.'), 'main recipe fold');
+    assert.ok(hasFold('A brief note.', 'A second line.'), 'commentary fold');
+    assert.ok(hasFold('Ingredients.', '3 ml sugar'), 'ingredients fold');
+    assert.ok(hasFold('Method.', 'Serve with Sauce.'), 'method fold');
+    assert.ok(hasFold('\nSauce.', 'Refrigerate.') || folds.some(f =>
+      f.start === structureDoc.positionAt(structureSource.indexOf('\nSauce.') + 1).line &&
+      f.end === line('Refrigerate.')), 'auxiliary recipe fold');
+    console.log('Chef structure checks passed');
     console.log('Chef editor smoke checks passed');
     if (process.env.CHEF_SCREENSHOT_DIR) {
       const { execFileSync } = require('node:child_process');
