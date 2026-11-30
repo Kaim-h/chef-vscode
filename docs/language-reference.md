@@ -2,7 +2,7 @@
 
 ## Authority and access
 
-The authoritative reference is David Morgan-Mar's [Chef specification](https://www.dangermouse.net/esoteric/chef.html), including the July 2003 syntax additions and spelling correction. On 2026-11-30 direct retrieval returned HTTP 403, but indexed text from the original URL and its non-www variant was available for review. The maintainer subsequently supplied a complete Markdown copy of the main specification page (last updated 14 March 2022), which was reviewed on the same date. The linked sample recipes are separate pages and were not included in that copy. The copyrighted source is referenced rather than reproduced here. This is a reference review, not a native interpreter conformance test.
+The authoritative reference is David Morgan-Mar's [Chef specification](https://www.dangermouse.net/esoteric/chef.html), including the July 2003 syntax additions and spelling correction. On 2026-11-30 direct retrieval returned HTTP 403, but indexed text from the original URL and its non-www variant was available for review. The maintainer subsequently supplied a complete Markdown copy of the main specification page (last updated 14 March 2022), which was reviewed on the same date. The maintainer subsequently supplied the text of both linked author examples, Hello World Souffle and Fibonacci Numbers with Caramel Sauce, for comparison. The copyrighted source is referenced rather than reproduced here. This is a reference review, not a native interpreter conformance test.
 
 ## Initial implementation requirements
 
@@ -22,14 +22,25 @@ The authoritative reference is David Morgan-Mar's [Chef specification](https://w
 
 The initial recipe template and Sweetened Butter example follow the documented section structure and use the documented push, addition, transfer and serving operations. The other snippets cover clearing a bowl and invoking an auxiliary recipe. The expected numeric result of Sweetened Butter is 125 by inspection; actual interpreter output has not been tested.
 
-The formal instruction templates do not consistently include definite articles before utensil names, although published Chef examples use them. Retain natural articles in the initial snippets and document this discrepancy; do not turn the templates into restrictive validation rules without further examination of the author's examples.
+## Author examples
+
+References: [Hello World Souffle](https://www.dangermouse.net/esoteric/chef_hello.html) and [Fibonacci Numbers with Caramel Sauce](https://www.dangermouse.net/esoteric/chef_fib.html), supplied by the maintainer.
+
+- Both examples use continuous method prose. The first uses multiword names, ingredients without measures, several measure types and conversion of bowl contents to liquid output.
+- The examples demonstrate both presence and absence of definite articles before utensils; the Fibonacci example also demonstrates an article before a Fold ingredient and loop operands with and without an article. Accept the demonstrated forms rather than requiring one uniform article convention.
+- The Fibonacci example uses arithmetic instructions without an explicit destination and a Stir instruction without an explicit bowl. Preserve these abbreviated forms.
+- The Fibonacci example invokes an auxiliary recipe using different capitalization from its title. Resolve this demonstrated difference in recipe-name lookup; broader case rules remain open.
+- Its loop pairs use different opening and closing verbs, with conjugated opening verbs after the termination marker. Support regular conjugations, including verbs ending in e; do not restrict loop verbs to a culinary keyword list.
+- Its auxiliary recipe recursively calls itself, omits introductory comments and Serves, and uses immediate termination without an output duration. Recursion is not inherently a semantic error.
+
+These observations are source-level evidence, not execution results. Use original regression fixtures inspired by the demonstrated structures rather than redistributing the author examples.
 
 ## Open interpretation questions
 
 - The Serves section describes it as necessary for output, but Refrigerate with an explicit duration also outputs dishes. Do not require Serves for every output-producing recipe.
 - The source specifies conjugated loop endings without defining a complete conjugation algorithm. Avoid a fixed verb vocabulary or unsupported rejection of irregular forms.
 - The source says an unnumbered utensil is used when only one of that kind exists; behavior of mixed numbered and unnumbered references requires clarification.
-- Numeric lexical forms, case sensitivity and the precise boundary of a reasonable ingredient name are not fully specified. Record implementation decisions separately from source requirements.
+- Numeric lexical forms, broader case sensitivity beyond the demonstrated recipe-name lookup and the precise boundary of a reasonable ingredient name are not fully specified. Record implementation decisions separately from source requirements.
 
 ## Next milestone
 
