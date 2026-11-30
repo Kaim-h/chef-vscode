@@ -47,19 +47,22 @@ async function run() {
     const at = (text, shift = 0) => semantic.positionAt(source.indexOf(text) + shift);
     const definitions = position => vscode.commands.executeCommand('vscode.executeDefinitionProvider', semantic.uri, position);
     const hover = position => vscode.commands.executeCommand('vscode.executeHoverProvider', semantic.uri, position);
+    // appendText encodes spaces as HTML entities in VS Code's MarkdownString.
+    const hoverText = async position => (await hover(position)).flatMap(h => h.contents)
+      .map(c => typeof c === 'string' ? c : c.value).join('\n').replace(/&nbsp;|\u00a0/g, ' ');
     const ranges = locations => locations.map(location => location.range ?? location.targetSelectionRange);
     const names = locations => ranges(locations).map(range => semantic.getText(range)).sort();
     const sugar = at('Put sugar', 4);
     const sugarDefinitions = await definitions(sugar);
     assert.deepEqual(names(sugarDefinitions), ['sugar']);
     assert.equal(ranges(sugarDefinitions)[0].start.line, 4, 'latest declaration wins');
-    const sugarHover = (await hover(sugar)).flatMap(h => h.contents).map(c => typeof c === 'string' ? c : c.value).join('\n');
+    const sugarHover = await hoverText(sugar);
     assert.ok(sugarHover.includes('Declared initial value: 3'));
     assert.ok(sugarHover.includes('liquid'));
     assert.ok(sugarHover.includes('Latest of 2 declarations'));
     const ambiguous = at('Add the sugar', 8);
     assert.deepEqual(names(await definitions(ambiguous)), ['sugar', 'the sugar']);
-    const ambiguousHover = (await hover(ambiguous)).flatMap(h => h.contents).map(c => typeof c === 'string' ? c : c.value).join('\n');
+    const ambiguousHover = await hoverText(ambiguous);
     assert.ok(ambiguousHover.includes('Multiple possible declaration targets'));
     const call = at('Serve with sauce', 11);
     assert.deepEqual(names(await definitions(call)), ['Sauce']);
@@ -70,7 +73,7 @@ async function run() {
     const edit = new vscode.WorkspaceEdit();
     edit.replace(semantic.uri, new vscode.Range(4, 0, 4, 1), '8');
     assert.equal(await vscode.workspace.applyEdit(edit), true);
-    const updatedHover = (await hover(sugar)).flatMap(h => h.contents).map(c => typeof c === 'string' ? c : c.value).join('\n');
+    const updatedHover = await hoverText(sugar);
     assert.ok(updatedHover.includes('Declared initial value: 8'));
     console.log('Chef semantic navigation checks passed');
     console.log('Chef editor smoke checks passed');
