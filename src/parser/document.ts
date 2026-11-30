@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { scanParagraphs, scanSentences } from './source.ts';
+import { parseInstruction } from './instructions.ts';
+import type { Instruction } from './instructions.ts';
 import { parseIngredient, parseMetadata } from './declarations.ts';
 import type { IngredientDeclaration, Metadata } from './declarations.ts';
 import type { SourceRange, MethodSentence, SourceLine } from './source.ts';
@@ -11,6 +13,7 @@ export interface Section {
   readonly header: SourceLine;
   readonly lines: readonly SourceLine[];
   readonly sentences: readonly MethodSentence[];
+  readonly instructions: readonly Instruction[];
   readonly ingredients: readonly IngredientDeclaration[];
   readonly metadata: Metadata | null;
 }
@@ -101,7 +104,7 @@ export function parseDocument(source: string): ChefDocument {
       if ((kind === 'cookingTime' || kind === 'oven' || kind === 'serves') && !metadata)
         issues.push({ code: 'incomplete-metadata', range: first.range });
       recipe.sections.push({ kind, range: paragraph.range, header: first,
-        lines, sentences, ingredients, metadata });
+        lines, sentences, instructions: sentences.map(parseInstruction), ingredients, metadata });
       recipe.range = { start: recipe.range.start, end: paragraph.range.end };
     } else if (current!.sections.some(s => s.kind === 'method' || s.kind === 'serves') &&
         paragraph.lines.length === 1) {
