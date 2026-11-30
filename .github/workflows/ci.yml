@@ -40,6 +40,11 @@ jobs:
           curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
           mkdir "$RUNNER_TEMP/vscode"
           tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
+      - name: Install screenshot utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick
+          command -v import
       - name: Run editor smoke checks and capture theme previews
         run: |
           command -v import
