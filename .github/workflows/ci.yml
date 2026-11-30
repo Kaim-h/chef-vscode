@@ -80,7 +80,8 @@ jobs:
                           'extension/language-configuration.json', 'extension/readme.md',
                           'extension/LICENSE.txt', 'extension/docs/development-transparency.md'}
               assert required <= names, required - names
-              assert not any(n.startswith(('extension/tests/', 'extension/.github/')) for n in names)
+              assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/src/')) for n in names)
+              assert 'extension/tsconfig.json' not in names
               assert archive.read('extension/LICENSE.txt') == open('LICENSE', 'rb').read()
               assert archive.testzip() is None
           PY
