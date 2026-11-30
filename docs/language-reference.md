@@ -42,6 +42,8 @@ These observations are source-level evidence, not execution results. Use origina
 - The source says an unnumbered utensil is used when only one of that kind exists; behavior of mixed numbered and unnumbered references requires clarification.
 - Numeric lexical forms, broader case sensitivity beyond the demonstrated recipe-name lookup and the precise boundary of a reasonable ingredient name are not fully specified. Record implementation decisions separately from source requirements.
 
+- Built-in instruction words are not explicitly excluded from the general loop syntax. For example, Stir the cream. fits the loop opening form but neither documented Stir operation. Some forms (notably abbreviated arithmetic and liquid conversion) may overlap. The specification supplies no explicit precedence rule. Treat lexical coloring as provisional, preserve candidate interpretations in the future parser where appropriate, and investigate interpreter behavior before choosing a compatibility rule. Do not reject a loop solely because its verb is a built-in word.
+
 ## Next milestone
 
 The TextMate grammar should highlight recipe structure and method vocabulary without pretending to validate complete programs. Include original fixtures for continuous prose, wrapped sentences, multiword names, optional metadata, multiple recipes, and incomplete editor input. The subsequent parser should distinguish syntax, semantic errors and interpreter-specific behavior.
