@@ -210,6 +210,31 @@ async function runProviderChecks(assert) {
   assert.equal(await vscode.workspace.applyEdit(fixRefs), true);
   await until(() => chefDiagnostics(refs).some(d => d.code === 'incomplete-metadata'), 'fresh diagnostic after semantic repair');
   assert.deepEqual(chefDiagnostics(refs).map(d => d.code), ['incomplete-metadata']);
+  // Check exact messages and ranges, then rename a declaration without
+  // touching its reference. A fresh structural warning synchronizes refresh.
+  const lifecycle = await vscode.workspace.openTextDocument({language:'chef', content:
+    prefixForPeriods + 'Add honey.\n\nServes 1'});
+  await until(() => chefDiagnostics(lifecycle).length === 2, 'initial reference and metadata warnings');
+  const missing = chefDiagnostics(lifecycle).find(d => d.code === 'missing-ingredient');
+  assert.equal(missing.message, 'No declared ingredient matches this reference.');
+  assert.equal(lifecycle.getText(missing.range), 'honey');
+  assert.equal(missing.range.start.line, 6);
+  assert.equal(missing.range.start.character, 4);
+  assert.equal(missing.range.end.character, 9);
+  const declarationEdit = new vscode.WorkspaceEdit();
+  declarationEdit.replace(lifecycle.uri, new vscode.Range(3, 2, 3, 7), 'honey');
+  assert.equal(await vscode.workspace.applyEdit(declarationEdit), true);
+  await until(() => chefDiagnostics(lifecycle).some(d => d.code === 'incomplete-metadata'), 'refresh after declaration edit');
+  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code), ['incomplete-metadata']);
+  // Changing language must remove Chef diagnostics even though the text
+  // remains malformed. VS Code closes/reopens the language-specific document.
+  const plainLifecycle = await vscode.languages.setTextDocumentLanguage(lifecycle, 'plaintext');
+  await until(() => chefDiagnostics(plainLifecycle).length === 0, 'diagnostics cleared on language change');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.deepEqual(chefDiagnostics(plainLifecycle), []);
+  const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
+  await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
+  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
   console.log('Chef structural and semantic diagnostics checks passed');
 }
 
