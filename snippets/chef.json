@@ -5,12 +5,13 @@
       "${1:Recipe Title}.",
       "",
       "Ingredients.",
-      "${2:100 g sugar}",
+      "${2:100} g ${3:sugar}",
       "",
       "Method.",
-      "${3:Put sugar into the mixing bowl.}",
+      "Put ${3} into the mixing bowl.",
+      "Pour contents of the mixing bowl into the baking dish.",
       "",
-      "Serves ${4:1}.",
+      "Serves 1.",
       "$0"
     ],
     "description": "Create a basic recipe structure"
