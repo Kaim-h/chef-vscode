@@ -7,3 +7,4 @@ examples/**
 # Keep source with the bundled GPL extension.
 tsconfig*.json
 node_modules/**
+.vscode-test-web/**
