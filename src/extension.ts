@@ -4,6 +4,7 @@ import { analyzeDocument } from './semantic/model.ts';
 import type { SemanticDocument } from './semantic/model.ts';
 import { registerNavigation } from './providers/navigation.ts';
 import { registerCompletion } from './providers/completion.ts';
+import { registerStructure } from './providers/structure.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
 export function activate(context: vscode.ExtensionContext): void {
@@ -21,16 +22,6 @@ export function activate(context: vscode.ExtensionContext): void {
     registerCompletion(modelFor),
     vscode.workspace.onDidCloseTextDocument(document => cache.delete(document.uri.toString())),
     vscode.workspace.onDidChangeTextDocument(event => cache.delete(event.document.uri.toString())),
-    // First provider: recipe-level outline, shared by both extension hosts.
-    vscode.languages.registerDocumentSymbolProvider('chef', {
-      provideDocumentSymbols(document, token) {
-        if (token.isCancellationRequested) return [];
-        const model = modelFor(document);
-        return model.document.recipes.filter(recipe => recipe.title.length > 0).map(recipe =>
-          new vscode.DocumentSymbol(recipe.title, '', vscode.SymbolKind.Function,
-            new vscode.Range(document.positionAt(recipe.range.start), document.positionAt(recipe.range.end)),
-            new vscode.Range(document.positionAt(recipe.titleRange.start), document.positionAt(recipe.titleRange.end))));
-      }
-    })
+    ...registerStructure(modelFor)
   );
 }
