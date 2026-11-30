@@ -1,0 +1,220 @@
+{
+  "name": "Chef",
+  "scopeName": "source.chef",
+  "patterns": [
+    {
+      "include": "#document"
+    }
+  ],
+  "repository": {
+    "ingredients": {
+      "begin": "^[ \\t]*(Ingredients)(\\.)[ \\t]*$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.section.chef"
+        },
+        "2": {
+          "name": "punctuation.terminator.chef"
+        }
+      },
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "patterns": [
+        {
+          "match": "^[ \\t]*(?:(\\d+)[ \\t]+)?(?:(heaped|level)[ \\t]+)?(?:((?:g|kg|pinch(?:es)?|ml|l|dash(?:es)?|cups?|teaspoons?|tablespoons?))[ \\t]+)?(\\S.*?)[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.chef"
+            },
+            "2": {
+              "name": "storage.modifier.measure.chef"
+            },
+            "3": {
+              "name": "keyword.other.unit.chef"
+            },
+            "4": {
+              "name": "variable.other.ingredient.chef"
+            }
+          }
+        }
+      ]
+    },
+    "metadata": {
+      "patterns": [
+        {
+          "match": "^[ \\t]*(Cooking time:)[ \\t]+(\\d+)[ \\t]+(hours?|minutes?)(\\.)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.metadata.chef"
+            },
+            "2": {
+              "name": "constant.numeric.chef"
+            },
+            "3": {
+              "name": "keyword.other.unit.chef"
+            },
+            "4": {
+              "name": "punctuation.terminator.chef"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*(Pre-heat oven to)[ \\t]+(\\d+)[ \\t]+(degrees Celsius)(?:[ \\t]+\\((gas mark)[ \\t]+(\\d+)\\))?(\\.)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.metadata.chef"
+            },
+            "2": {
+              "name": "constant.numeric.chef"
+            },
+            "3": {
+              "name": "keyword.other.unit.chef"
+            },
+            "4": {
+              "name": "keyword.other.metadata.chef"
+            },
+            "5": {
+              "name": "constant.numeric.chef"
+            },
+            "6": {
+              "name": "punctuation.terminator.chef"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*(Serves)[ \\t]+(\\d+)(\\.)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.chef"
+            },
+            "2": {
+              "name": "constant.numeric.chef"
+            },
+            "3": {
+              "name": "punctuation.terminator.chef"
+            }
+          }
+        }
+      ]
+    },
+    "method": {
+      "begin": "^[ \\t]*(Method)(\\.)[ \\t]*$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.section.chef"
+        },
+        "2": {
+          "name": "punctuation.terminator.chef"
+        }
+      },
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "patterns": [
+        {
+          "include": "#sentence"
+        }
+      ]
+    },
+    "sentence": {
+      "begin": "[ \\t]*(?=\\S)",
+      "end": "(\\.)|(?=^[ \\t]*$)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.terminator.chef"
+        }
+      },
+      "patterns": [
+        {
+          "begin": "\\G(Serve with)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.chef"
+            }
+          },
+          "end": "(?=\\.)|(?=^[ \\t]*$)",
+          "contentName": "entity.name.function.reference.chef"
+        },
+        {
+          "match": "\\G(Set aside|Refrigerate)\\b",
+          "name": "keyword.control.chef"
+        },
+        {
+          "match": "\\G(Add dry ingredients|Liquefy|Liquify|Take|Put|Fold|Add|Remove|Combine|Divide|Stir|Mix|Clean|Pour)\\b",
+          "name": "keyword.operator.instruction.chef"
+        },
+        {
+          "match": "\\G([\\p{L}][\\p{L}'’-]*)\\b",
+          "name": "keyword.control.loop.candidate.chef"
+        },
+        {
+          "match": "\\b(until)[ \\t]+([\\p{L}][\\p{L}'’-]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.loop.chef"
+            },
+            "2": {
+              "name": "keyword.control.loop.chef"
+            }
+          }
+        },
+        {
+          "match": "\\b(?:(\\d+(?:st|nd|rd|th))[ \\t]+)?(mixing bowl|baking dish)\\b",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.ordinal.chef"
+            },
+            "2": {
+              "name": "support.type.utensil.chef"
+            }
+          }
+        },
+        {
+          "match": "\\b\\d+\\b",
+          "name": "constant.numeric.chef"
+        },
+        {
+          "match": "\\b(?:minutes?|hours?)\\b",
+          "name": "keyword.other.unit.chef"
+        }
+      ]
+    },
+    "prose": {
+      "begin": "^(?![ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))(?=\\S)",
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "name": "comment.block.prose.chef"
+    },
+    "document": {
+      "begin": "(?=^[ \\t]*\\S)",
+      "end": "(?!)",
+      "patterns": [
+        {
+          "include": "#ingredients"
+        },
+        {
+          "include": "#metadata"
+        },
+        {
+          "include": "#method"
+        },
+        {
+          "begin": "^([^\\s.][^.]*)(\\.)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.name.function.recipe.chef"
+            },
+            "2": {
+              "name": "punctuation.terminator.chef"
+            }
+          },
+          "end": "(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+          "patterns": [
+            {
+              "include": "#prose"
+            }
+          ]
+        },
+        {
+          "include": "#prose"
+        }
+      ]
+    }
+  }
+}
