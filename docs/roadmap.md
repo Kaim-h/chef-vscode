@@ -15,7 +15,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 ## 0.2 — Language intelligence
 
 - [x] Implement an initial source-range-aware parser with error recovery.
-- [ ] Resolve ingredients and auxiliary recipes.
+- [x] Implement initial ingredient and auxiliary recipe resolution.
 - [x] Preserve overlapping built-in and loop interpretations until semantic resolution.
 - [ ] Add optional styling presets with distinct numeric and unit colors.
 - [ ] Implement completion, hover, go to definition, recipe symbols and folding.
