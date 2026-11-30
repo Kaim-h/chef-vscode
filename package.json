@@ -20,7 +20,7 @@
     "url": "https://github.com/Kaim-h/chef-vscode/issues"
   },
   "scripts": {
-    "test": "node --test tests/manifest.test.cjs"
+    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs"
   },
   "contributes": {
     "languages": [

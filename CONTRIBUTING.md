@@ -2,9 +2,13 @@
 
 Changes should be proposed through focused pull requests. Explain the problem, the intended behavior, and how the change was tested. Keep the default branch releasable and avoid unrelated modifications.
 
+## Merge authorization
+
+Automated and AI-assisted development must never merge a pull request or enable automatic merging without an explicit instruction from the maintainer to merge that particular pull request. Approval of design, implementation, tests, or readiness is not merge authorization. The maintainer may instead merge manually.
+
 ## Development
 
-The initial scaffold uses Node.js 22+ for automated checks and VS Code for interactive testing. Run `npm test` before submitting changes. Press F5 in VS Code to test the extension in a separate Extension Development Host.
+The initial scaffold uses Node.js 22+ for automated checks and VS Code for interactive testing. Run `npm test` before submitting changes. CI also runs strict no-emit TypeScript checking using the pinned compiler (locally, `npx --yes --package=typescript@5.8.3 tsc --project tsconfig.json`). Press F5 in VS Code to test the extension in a separate Extension Development Host.
 
 ## AI-assisted contributions
 

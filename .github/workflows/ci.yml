@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Strict parser type checking
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-typescript" --no-save --ignore-scripts typescript@5.8.3
+          node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.json
       - run: npm test
       - name: Tokenize with TextMate and Oniguruma
         run: |
@@ -76,7 +80,8 @@ jobs:
                           'extension/language-configuration.json', 'extension/readme.md',
                           'extension/LICENSE.txt', 'extension/docs/development-transparency.md'}
               assert required <= names, required - names
-              assert not any(n.startswith(('extension/tests/', 'extension/.github/')) for n in names)
+              assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/src/')) for n in names)
+              assert 'extension/tsconfig.json' not in names
               assert archive.read('extension/LICENSE.txt') == open('LICENSE', 'rb').read()
               assert archive.testzip() is None
           PY

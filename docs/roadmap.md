@@ -7,17 +7,19 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Register the Chef language and .chef files.
 - [x] Add initial snippets and an example.
 - [x] Conduct initial review of indexed original specification; see [Language reference](language-reference.md).
-- [ ] Implement and test TextMate highlighting for recipe structure and method sentences.
-- [ ] Verify editor behavior in VS Code on Linux.
+- [x] Implement and test TextMate highlighting for recipe structure and method sentences.
+- [x] Verify editor behavior in VS Code on Linux.
 - [x] Establish repeatable scaffold CI checks.
-- [ ] Verify extension packaging.
+- [x] Verify extension packaging.
 
 ## 0.2 — Language intelligence
 
-- [ ] Implement a source-range-aware parser with error recovery.
+- [x] Implement an initial source-range-aware parser with error recovery.
 - [ ] Resolve ingredients and auxiliary recipes.
+- [x] Preserve overlapping built-in and loop interpretations until semantic resolution.
+- [ ] Add optional styling presets with distinct numeric and unit colors.
 - [ ] Implement completion, hover, go to definition, recipe symbols and folding.
-- [ ] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
+- [x] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
 
 ## 0.3 — Diagnostics
 
