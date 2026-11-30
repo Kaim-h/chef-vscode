@@ -97,9 +97,9 @@ jobs:
         run: |
           export CHEF_INSTALLED_ROOT="$RUNNER_TEMP/chef-installed-extensions"
           mkdir -p "$CHEF_INSTALLED_ROOT" "$RUNNER_TEMP/chef-installed-user" "$RUNNER_TEMP/chef-test-driver"
-          "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+          xvfb-run -a "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
             --extensions-dir="$CHEF_INSTALLED_ROOT" --install-extension "$RUNNER_TEMP/chef.vsix" --force
-          "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+          xvfb-run -a "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
             --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions | grep -ix 'Kaim-h.chef-vscode'
           # A separate development extension hosts the test runner, not Chef.
           printf '%s\n' '{"name":"chef-test-driver","publisher":"local-test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./index.js","activationEvents":[]}' > "$RUNNER_TEMP/chef-test-driver/package.json"
