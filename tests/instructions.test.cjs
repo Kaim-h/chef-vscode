@@ -70,3 +70,14 @@ test('arithmetic with a destination retains operand and ordinal', () => {
   assert.equal(add.ingredient.text, 'brown sugar');
   assert.equal(add.bowl.ordinal.text, '2nd');
 });
+
+test('preserve article-bearing names and alternate destination segmentation', () => {
+  const add = instructions('Add the sugar to the 2nd mixing bowl.')[0].candidates.filter(c => c.operation === 'add');
+  assert.equal(add.length, 2);
+  assert.equal(add[0].ingredient.text, 'sugar');
+  assert.equal(add[0].ingredientAlternatives[0].text, 'the sugar');
+  assert.equal(add[0].bowl.ordinal.text, '2nd');
+  assert.equal(add[1].ingredient.text, 'sugar to the 2nd mixing bowl');
+  assert.equal(add[1].ingredientAlternatives[0].text, 'the sugar to the 2nd mixing bowl');
+  assert.equal(add[1].bowl.ordinal, null);
+});
