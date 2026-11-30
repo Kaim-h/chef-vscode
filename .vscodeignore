@@ -3,3 +3,7 @@
 .vscode/**
 tests/**
 examples/**
+
+# Parser is not yet wired into the extension runtime.
+src/**
+tsconfig.json
