@@ -24,6 +24,13 @@ export function semanticIssues(model: SemanticDocument): SemanticIssue[] {
       if (selection.status !== 'unresolved') continue;
       // Narrow the underline only when every candidate agrees on the
       // reference kind and exact span, including article alternatives.
+      // A lone generic loop interpretation can also be the residue of a
+      // malformed built-in instruction (including a swallowed period).
+      // Do not claim a precise missing operand in that case.
+      if (candidates.every(candidate => candidate.interpretation.operation === 'loopStart')) {
+        issues.push({ code: 'unresolved-reference', range: sentence.range });
+        continue;
+      }
       let agreed = false;
       for (const kind of ['ingredient', 'recipe'] as const) {
         const first = candidates[0]?.[kind];
