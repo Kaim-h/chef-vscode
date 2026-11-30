@@ -6,6 +6,14 @@ Language support for Chef, the culinary esoteric programming language designed b
 
 Early development. The initial extension registers the `.chef` file type and provides a small collection of recipe and instruction snippets. Syntax highlighting, diagnostics, execution and debugging are planned; this is not yet a released extension or a Chef interpreter.
 
+## Development transparency
+
+This project is human-directed and substantially AI-developed. Most of its initial implementation is generated using AI, which also contributes to architectural proposals, testing, documentation and code review.
+
+The maintainer establishes objectives, evaluates design decisions, directs development and determines which changes are accepted. AI-generated contributions are subject to the same quality, licensing and verification requirements as human-written contributions.
+
+See [Development transparency](docs/development-transparency.md) for the scope of AI involvement and review limitations.
+
 ## Development
 
 Open this repository in VS Code, then press F5 to launch the Extension Development Host using the supplied launch configuration. Open `examples/sweetened-butter.chef` in the new window and check that the language mode is Chef. Test snippets by typing `chef-recipe`, `chef-put` or `chef-pour` and invoking completion.
