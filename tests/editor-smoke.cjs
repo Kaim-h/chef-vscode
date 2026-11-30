@@ -86,7 +86,12 @@ async function run() {
       assert.ok(offset >= 0);
       const doc = await vscode.workspace.openTextDocument({ language: 'chef', content: content.replace(marker, '') });
       const result = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, doc.positionAt(offset));
-      return { doc, items: result.items };
+      // The command aggregates all registered providers, including ordinary
+      // word suggestions and snippets. Test only Chef's semantic suggestions.
+      const items = result.items.filter(item =>
+        item.detail === 'Chef instruction' || item.detail === 'Recipe' ||
+        item.detail?.startsWith('Ingredient · initial value: '));
+      return { doc, items };
     }
     const prefix = 'Cream.\n\nIngredients.\n2 g brown sugar\n3 eggs\n\nMethod.\n';
     const labels = items => items.map(item => typeof item.label === 'string' ? item.label : item.label.label);
