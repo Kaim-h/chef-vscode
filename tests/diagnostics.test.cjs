@@ -43,3 +43,27 @@ test('ingredients are scoped to each recipe and missing values are not missing d
     ['missing-ingredient','sugar']
   ]);
 });
+
+test('instruction-shaped ingredient names are not presumed to be punctuation errors', () => {
+  const source = 'Cream.\n\nIngredients.\n2 sugar into mixing bowl Add sugar\n\nMethod.\nPut sugar into mixing bowl\nAdd sugar.';
+  assert.deepEqual(semanticIssues(analyzeDocument(source)), []);
+});
+test('CRLF, non-BMP characters and repeated references preserve exact offsets', () => {
+  const source = 'Cream.\r\n\r\nIngredients.\r\n2 sugar\r\n\r\nMethod.\r\nAdd 🍯 honey. Add 🍯 honey.';
+  const issues = semanticIssues(analyzeDocument(source));
+  const first = source.indexOf('🍯 honey');
+  const second = source.lastIndexOf('🍯 honey');
+  assert.deepEqual(issues, [first, second].map(start => ({
+    code:'missing-ingredient', range:{start, end:start+'🍯 honey'.length}
+  })));
+});
+test('a missing arbitrary loop condition remains a general warning', () => {
+  check('Whisk honey.', [['unresolved-reference','Whisk honey.']]);
+});
+test('an operand-free loop closing can remain plausible without proving balance', () => {
+  check('Beat until whisked.', []);
+});
+test('reference resolution does not assert initialization or duplicate declaration errors', () => {
+  const source = 'Cream.\n\nIngredients.\n2 sugar\nsugar\n\nMethod.\nAdd sugar.';
+  assert.deepEqual(semanticIssues(analyzeDocument(source)), []);
+});
