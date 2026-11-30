@@ -174,10 +174,10 @@ async function runProviderChecks(assert) {
   const prefixForPeriods = 'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\n';
   const cases = [
     ['final method period', 'Put sugar into mixing bowl\n\nServes 1.', ['incomplete-sentence']],
-    ['intermediate period (current structural limitation)', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', []],
+    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['unresolved-reference']],
     ['same-line sentences', 'Put sugar into mixing bowl. Add sugar.\n\nServes 1.', []],
     ['wrapped instruction', 'Put sugar into\n mixing bowl.\n\nServes 1.', []],
-    ['missing paragraph boundary (current structural limitation)', 'Put sugar into mixing bowl\nServes 1.', []],
+    ['missing paragraph boundary', 'Put sugar into mixing bowl\nServes 1.', ['unresolved-reference']],
     ['incomplete Serves', 'Put sugar into mixing bowl.\n\nServes 1', ['incomplete-metadata']],
     ['missing period at EOF', 'Put sugar into mixing bowl', ['incomplete-sentence']]
   ];
@@ -196,7 +196,21 @@ async function runProviderChecks(assert) {
     console.log('Chef punctuation baseline: ' + name + ': ' + JSON.stringify(codes));
   }
   assert.deepEqual(chefDiagnostics(plain), [], 'plaintext after debounce');
-  console.log('Chef structural diagnostics checks passed');
+  const refs = await vscode.workspace.openTextDocument({language:'chef', content:
+    prefixForPeriods + 'Add honey. Refridgerate. Serve with Sauce.'});
+  await until(() => chefDiagnostics(refs).length === 3, 'semantic diagnostics published');
+  assert.deepEqual(chefDiagnostics(refs).map(d => [d.code, refs.getText(d.range)]), [
+    ['missing-ingredient','honey'], ['unrecognized-instruction','Refridgerate.'],
+    ['unresolved-reference','Serve with Sauce.']
+  ]);
+  assert.ok(chefDiagnostics(refs).every(d => d.severity === vscode.DiagnosticSeverity.Warning));
+  const fixRefs = new vscode.WorkspaceEdit();
+  fixRefs.replace(refs.uri, new vscode.Range(refs.positionAt(0), refs.positionAt(refs.getText().length)),
+    prefixForPeriods + 'Add sugar. Refrigerate.\n\nServes 1');
+  assert.equal(await vscode.workspace.applyEdit(fixRefs), true);
+  await until(() => chefDiagnostics(refs).some(d => d.code === 'incomplete-metadata'), 'fresh diagnostic after semantic repair');
+  assert.deepEqual(chefDiagnostics(refs).map(d => d.code), ['incomplete-metadata']);
+  console.log('Chef structural and semantic diagnostics checks passed');
 }
 
 module.exports = { runProviderChecks };
