@@ -27,6 +27,8 @@ The parser should be independent of VS Code so it can be tested using ordinary N
 
 Coding is the primary editing use case. Balanced, restrained highlighting is the design reference; standard TextMate scopes leave actual colors to the active VS Code theme. Future high-contrast and literary styling presets should share the same grammar and semantic classifications, not fork language support.
 
+Numbers and ordinals retain numeric scopes. Units use the storage.modifier.unit family with dry, liquid, ambiguous, time and temperature subcategories; measure modifiers retain their own scope. This avoids default VS Code numeric coloring associated with keyword.other.unit while retaining independently themeable categories. A heaped or level modifier makes an otherwise ambiguous measure dry in the language model; lexical scopes describe the spelling, not the resolved runtime type. Exact colors and contrast remain theme-dependent.
+
 TextMate recognizes sentence structure and candidate loop verbs heuristically. Parser-backed semantic tokens will later resolve actual loop pairs and ingredient references. A separate morphology component may use licensed dictionary data, inflection rules, regional preferences and custom forms. Unknown words must not be rejected merely because they are absent from a dictionary. Regional spelling preferences are separate from interpreter compatibility. No dictionary or theme dependency is selected yet.
 
 ## Tokenizer test tooling
