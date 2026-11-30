@@ -129,6 +129,21 @@ async function main() {
   const loop = tokenize('Stock.\n\nMethod.\nBaste stock. Work until basted.');
   expect(loop[3], 'Baste', 'keyword.control.loop.candidate.chef');
   expect(loop[3], 'basted', 'keyword.control.loop.chef');
+
+  const wrapped = tokenize('Stock.\n\nMethod.\nWhisk stock. Beat stock until\nwhisked. Put stock into\n2nd mixing bowl.');
+  expect(wrapped[3], 'until', 'keyword.control.loop.chef');
+  expect(wrapped[4], 'whisked', 'keyword.control.loop.chef');
+  expect(wrapped[4], 'Put', 'keyword.operator.instruction.chef');
+  expect(wrapped[5], '2nd', 'constant.numeric.ordinal.chef');
+  const names = tokenize('Stock.\n\nIngredients.\nServes powder\n\nMethod.\nPut mixing bowl powder into mixing bowl. Add until golden sugar.');
+  expect(names[3], 'Serves powder', 'variable.other.ingredient.chef');
+  assert.equal(names[6].filter(t => t.scopes.includes('support.type.utensil.chef')).length, 1);
+  assert.ok(!names[6].some(t => t.scopes.includes('keyword.control.loop.chef')));
+  const noServes = tokenize('Stock.\n\nMethod.\nRefrigerate.\n\nWarm Stock.\n\nMethod.\nRefrigerate.');
+  expect(noServes[5], 'Warm Stock', 'entity.name.function.recipe.chef');
+  const ref = tokenize('Stock.\n\nMethod.\nServe with warm\nstock. Clean mixing bowl.');
+  assert.ok(ref[4].some(t => t.text.trim() === 'stock' && t.scopes.includes('entity.name.function.reference.chef')));
+  expect(ref[4], 'Clean', 'keyword.operator.instruction.chef');
   console.log('Expanded instruction, measurement and recovery checks passed');
   console.log('Chef TextMate tokenization checks passed');
 }
