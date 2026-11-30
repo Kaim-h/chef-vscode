@@ -34,6 +34,23 @@ async function run() {
     assert.ok(document.getText().includes('Put brown sugar into the mixing bowl.'));
     await document.save();
     console.log('Chef editor smoke checks passed');
+    if (process.env.CHEF_SCREENSHOT_DIR) {
+      const { execFileSync } = require('node:child_process');
+      const fixture = await vscode.workspace.openTextDocument(
+        vscode.Uri.file(path.join(__dirname, 'fixtures/highlighting.chef')));
+      await vscode.window.showTextDocument(fixture);
+      const config = vscode.workspace.getConfiguration();
+      await config.update('editor.minimap.enabled', false, vscode.ConfigurationTarget.Global);
+      await config.update('editor.fontSize', 17, vscode.ConfigurationTarget.Global);
+      await config.update('editor.wordWrap', 'on', vscode.ConfigurationTarget.Global);
+      await vscode.commands.executeCommand('workbench.action.maximizeEditor');
+      for (const [theme, name] of [['Dark+ (default dark)', 'dark-plus'], ['Light+ (default light)', 'light-plus']]) {
+        await config.update('workbench.colorTheme', theme, vscode.ConfigurationTarget.Global);
+        // Allow the renderer to apply the theme and tokenize the visible document.
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        execFileSync('import', ['-window', 'root', path.join(process.env.CHEF_SCREENSHOT_DIR, name + '.png')]);
+      }
+    }
   } finally {
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
     await fs.rm(dir, { recursive: true, force: true });
