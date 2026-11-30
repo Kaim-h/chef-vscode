@@ -10,7 +10,8 @@
   },
   "categories": [
     "Programming Languages",
-    "Snippets"
+    "Snippets",
+    "Themes"
   ],
   "repository": {
     "type": "git",
@@ -20,8 +21,9 @@
     "url": "https://github.com/Kaim-h/chef-vscode/issues"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs",
-    "build": "npx --yes --package=esbuild@0.25.5 esbuild src/extension.ts --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=dist/extension.js"
+    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs",
+    "build": "npx --yes --package=esbuild@0.25.5 esbuild src/extension.ts --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=dist/extension.js",
+    "generate:themes": "node scripts/generate-themes.cjs"
   },
   "contributes": {
     "languages": [
@@ -48,6 +50,49 @@
         "language": "chef",
         "scopeName": "source.chef",
         "path": "./syntaxes/chef.tmLanguage.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "Chef Sorbet",
+        "uiTheme": "vs-dark",
+        "path": "./themes/sorbet.json"
+      },
+      {
+        "label": "Chef Prismatic",
+        "uiTheme": "vs-dark",
+        "path": "./themes/prismatic.json"
+      },
+      {
+        "label": "Chef Orchard",
+        "uiTheme": "vs-dark",
+        "path": "./themes/orchard.json"
+      },
+      {
+        "label": "Chef Neon Confection",
+        "uiTheme": "vs-dark",
+        "path": "./themes/neon-confection.json"
+      },
+      {
+        "label": "Chef Bloom",
+        "uiTheme": "vs-dark",
+        "path": "./themes/bloom.json"
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "chefIngredient",
+        "description": "Resolved Chef ingredient reference"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "chef",
+        "scopes": {
+          "chefIngredient": [
+            "variable.other.ingredient.chef"
+          ]
+        }
       }
     ]
   },

@@ -60,7 +60,8 @@ async function run() {
       await config.update('window.autoDetectColorScheme', false, vscode.ConfigurationTarget.Global);
       for (const [theme, name, kind] of [
         ['Default Dark+', 'dark-plus', vscode.ColorThemeKind.Dark],
-        ['Default Light+', 'light-plus', vscode.ColorThemeKind.Light]
+        ['Default Light+', 'light-plus', vscode.ColorThemeKind.Light],
+        ...extension.packageJSON.contributes.themes.map(t => [t.label, t.path.split('/').pop().replace('.json',''), vscode.ColorThemeKind.Dark])
       ]) {
         await config.update('workbench.colorTheme', theme, vscode.ConfigurationTarget.Global);
         // Configuration writes are asynchronous with respect to the renderer.

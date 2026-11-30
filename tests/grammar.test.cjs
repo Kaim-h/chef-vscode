@@ -64,7 +64,7 @@ async function main() {
   has(18, 'until', 'keyword.control.loop.chef');
   has(18, 'whisked', 'keyword.control.loop.chef');
   has(19, 'Serve with', 'keyword.control.chef');
-  has(21, 'Serves', 'keyword.control.chef');
+  has(21, 'Serves', 'keyword.other.serves.chef');
   has(21, '1', 'constant.numeric.chef');
   has(23, 'Warm Sauce', 'entity.name.function.recipe.chef');
   has(26, 'Refrigerate', 'keyword.control.chef');
@@ -142,7 +142,7 @@ async function main() {
   assert.ok(!ambiguous[6].some(t => t.text === 'Add' && t.scopes.includes('keyword.other.instruction.chef')));
   const incomplete = tokenize('Stock.\n\nMethod.\nPut stock into\n\nServes 1.');
   expect(incomplete[3], 'Put', 'keyword.other.instruction.chef');
-  expect(incomplete[5], 'Serves', 'keyword.control.chef');
+  expect(incomplete[5], 'Serves', 'keyword.other.serves.chef');
   const loop = tokenize('Stock.\n\nMethod.\nBaste stock. Work until basted.');
   expect(loop[3], 'Baste', 'keyword.control.loop.candidate.chef');
   expect(loop[3], 'basted', 'keyword.control.loop.chef');
