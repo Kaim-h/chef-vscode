@@ -12,6 +12,8 @@ export interface Utensil {
 export interface Interpretation {
   readonly operation: Operation;
   readonly ingredient?: Token;
+  /** Other plausible ingredient spellings, pending symbol resolution. */
+  readonly ingredientAlternatives?: readonly Token[];
   readonly bowl?: Utensil;
   readonly dish?: Utensil;
   readonly amount?: Token;
@@ -25,7 +27,7 @@ export interface Instruction {
 }
 
 // Named groups preserve exact source offsets, including wrapped prose.
-const ingredient = '(?:the\\s+)?(?<ingredient>\\S(?:.*?\\S)?)';
+const ingredient = '(?<article>the\\s+)?(?<ingredient>\\S(?:.*?\\S)?)';
 const bowl = '(?:the\\s+)?(?:(?<bowl>\\d+(?:st|nd|rd|th))\\s+)?mixing\\s+bowl';
 const dish = '(?:the\\s+)?(?:(?<dish>\\d+(?:st|nd|rd|th))\\s+)?baking\\s+dish';
 const amount = '(?<amount>\\d+)';
@@ -76,8 +78,15 @@ export function parseInstruction(sentence: MethodSentence): Instruction {
     // Generic built-in alternatives also remain available for name resolution.
     const operand = token('ingredient'), value = token('amount'), recipe = token('recipe');
     const verb = token('verb'), conjugatedVerb = token('conjugatedVerb');
+    const alternatives: Token[] = [];
+    const article = token('article');
+    if (operand && article) {
+      alternatives.push({ text: sentence.text.slice(article.range.start - sentence.range.start,
+        operand.range.end - sentence.range.start), range: { start: article.range.start, end: operand.range.end } });
+    }
     candidates.push({ operation,
       ...(operand ? { ingredient: operand } : {}),
+      ...(alternatives.length ? { ingredientAlternatives: alternatives } : {}),
       ...(value ? { amount: value } : {}),
       ...(recipe ? { recipe } : {}),
       ...(verb ? { verb } : {}),
@@ -85,6 +94,19 @@ export function parseInstruction(sentence: MethodSentence): Instruction {
       ...(bowlOperations.has(operation) ? { bowl: { kind: 'bowl' as const, ordinal: token('bowl') ?? null } } : {}),
       ...(operation === 'pour' ? { dish: { kind: 'dish' as const, ordinal: token('dish') ?? null } } : {})
     });
+    // A destination-like suffix may instead be part of an ingredient name.
+    // This interpretation has an implicit bowl, not the explicit destination.
+    if (operand && ['add', 'remove', 'combine', 'divide'].includes(operation) &&
+        operand.range.end < sentence.range.end - 1) {
+      const end = sentence.range.end - 1;
+      const fullOperand = (start: number): Token => ({
+        text: sentence.text.slice(start - sentence.range.start, end - sentence.range.start),
+        range: { start, end }
+      });
+      candidates.push({ operation, ingredient: fullOperand(operand.range.start),
+        ...(article ? { ingredientAlternatives: [fullOperand(article.range.start)] } : {}),
+        bowl: { kind: 'bowl', ordinal: null } });
+    }
   }
   return { sentence, candidates };
 }
