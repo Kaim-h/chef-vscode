@@ -2,6 +2,7 @@
 import * as vscode from 'vscode';
 import { analyzeDocument } from './semantic/model.ts';
 import type { SemanticDocument } from './semantic/model.ts';
+import { registerNavigation } from './providers/navigation.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
 export function activate(context: vscode.ExtensionContext): void {
@@ -15,6 +16,7 @@ export function activate(context: vscode.ExtensionContext): void {
     return model;
   }
   context.subscriptions.push(
+    ...registerNavigation(modelFor),
     vscode.workspace.onDidCloseTextDocument(document => cache.delete(document.uri.toString())),
     vscode.workspace.onDidChangeTextDocument(event => cache.delete(event.document.uri.toString())),
     // First provider: recipe-level outline, shared by both extension hosts.
