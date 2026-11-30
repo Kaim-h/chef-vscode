@@ -5,6 +5,7 @@ import type { SemanticDocument } from './semantic/model.ts';
 import { registerNavigation } from './providers/navigation.ts';
 import { registerCompletion } from './providers/completion.ts';
 import { registerStructure } from './providers/structure.ts';
+import { registerHighlighting } from './providers/highlighting.ts';
 import { registerDiagnostics } from './providers/diagnostics.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     ...registerNavigation(modelFor),
     registerCompletion(modelFor),
+    registerHighlighting(modelFor),
     vscode.workspace.onDidCloseTextDocument(document => cache.delete(document.uri.toString())),
     vscode.workspace.onDidChangeTextDocument(event => cache.delete(event.document.uri.toString())),
     ...registerStructure(modelFor),
