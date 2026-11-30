@@ -33,6 +33,11 @@ async function run() {
     assert.ok(document.getText().includes('100 g brown sugar'));
     assert.ok(document.getText().includes('Put brown sugar into the mixing bowl.'));
     await document.save();
+    await extension.activate();
+    assert.equal(extension.isActive, true);
+    const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', document.uri);
+    assert.ok(symbols.some(symbol => symbol.name === 'Recipe Title'), 'semantic outline is available');
+    await require('./provider-checks.cjs').runProviderChecks(assert);
     console.log('Chef editor smoke checks passed');
     if (process.env.CHEF_SCREENSHOT_DIR) {
       const { execFileSync } = require('node:child_process');

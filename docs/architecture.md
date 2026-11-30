@@ -17,7 +17,7 @@
 | TextMate grammar | Fast lexical highlighting, including incomplete documents | Initial implementation |
 | TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Initial implementation |
 | Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Initial implementation; diagnostics deferred |
-| Editor providers | Completion, hover, definition, symbols and folding | Planned |
+| Editor providers | Completion, hover, definition, symbols, folding and structural diagnostics | Initial implementation |
 | Execution adapter | Explicit interpreter selection and safe argument passing | Planned |
 | Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
 
@@ -38,6 +38,14 @@ The symbol index is document-wide for recipe titles and recipe-local for ingredi
 Reference binding and candidate assessment preserve original interpretations. Loop analysis explores declaration-preferred candidates with a default cap of 128 paths, tracks nested opening/closing relationships and innermost exit targets, and prefers balanced paths when the search is exhaustive. Unknown or incomplete instructions interrupt structural analysis; truncation does not establish a unique result. Regular suffix heuristics provide provisional positive morphology evidence only, not a validator. Deterministic steps reuse path state; branching copies count against a default 100,000-unit work budget in addition to the path limit. This is a bounded search, not a wall-clock guarantee. The unified analyzeDocument interface falls back to local reference evidence when structural analysis is unavailable or unbalanced. Browser latency and incremental editor integration still require measurement. No interpreter precedence or full morphology rules are established.
 
 The semantic layer consumes the parser AST without depending on Node APIs, VS Code, a filesystem or process execution. Desktop and vscode.dev support are explicit goals for the first editing alpha; browser packaging, host tests and unpublished installation must be verified separately.
+
+## Editor runtime
+
+Both main and browser entry points use dist/extension.js, a CommonJS bundle targeting ES2022 with vscode external (supplied by the extension host). Navigation, completion, structure and structural diagnostics share a document-version cache invalidated on edits and close. Diagnostics publish parser issues only, with duplicate sections and missing ingredient names as errors and remaining parser issues as warnings. Refresh is debounced by 200 ms, stale diagnostics clear on content changes and close, and pending timers are disposed on deactivation. No unresolved-reference, loop-matching or termination claims are published. No Node-specific APIs are used by extension code. Browser host tests remain required; a browser-targeted bundle alone is not proof of compatibility.
+
+Build with npm run build using pinned esbuild 0.25.5 (MIT, published license: https://github.com/evanw/esbuild/blob/v0.25.5/LICENSE.md). CI separately type-checks editor source against @types/vscode 1.90.0 (MIT, https://www.npmjs.com/package/@types/vscode/v/1.90.0). These are build/test tools, not runtime packages. The esbuild npm installer uses its normal platform binary setup; type packages are installed with lifecycle scripts disabled. License declarations have been reviewed, not a complete transitive audit. The VSIX includes original TypeScript source and the generated bundle; the manifest retains the build command. No publishing is performed by CI.
+
+The desktop smoke harness and Chromium web harness share the provider integration scenarios in tests/provider-checks.cjs. The web runner bundles the tests separately from the extension and checks UIKind.Web. CI uses @vscode/test-web 0.0.62 (MIT, https://github.com/microsoft/vscode-test-web/tree/v0.0.62), with its Playwright dependency and a pinned VS Code 1.90.2 commit. Browser binaries and testing tools are CI-only, not extension contents; transitive dependencies are not lockfile-pinned or fully audited. Desktop-only file association, snippet UI and screenshots remain in the desktop harness. Browser tests are a locally served workbench, not a verified installation on vscode.dev.
 
 ## Highlighting and linguistic knowledge
 

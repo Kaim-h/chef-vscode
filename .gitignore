@@ -155,3 +155,7 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Browser integration build and downloaded workbench
+.vscode-test-web/
+tests/web-dist/

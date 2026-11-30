@@ -31,6 +31,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 ## 0.3 — Diagnostics
 
 - [ ] Detect syntax errors, unresolved references and mismatched loops.
+- [ ] Warn conservatively about potential nontermination using condition changes, decrement targets and alternative exits; distinguish unknown runtime behavior.
 - [ ] Document interpreter differences with verified fixtures.
 - [ ] Provide compatibility profiles where warranted.
 

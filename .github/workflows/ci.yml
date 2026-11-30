@@ -23,6 +23,10 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/chef-typescript" --no-save --ignore-scripts typescript@5.8.3
           node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.json
+      - name: Strict editor type checking
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-editor-types" --no-save --ignore-scripts @types/vscode@1.90.0
+          node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.editor.json --typeRoots "$RUNNER_TEMP/chef-editor-types/node_modules/@types"
       - run: npm test
       - name: Tokenize with TextMate and Oniguruma
         run: |
@@ -39,6 +43,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build shared desktop and web bundle
+        run: npm run build
       - name: Download minimum-series VS Code
         run: |
           curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
@@ -78,10 +84,39 @@ jobs:
               required = {'extension/package.json', 'extension/snippets/chef.json',
                           'extension/syntaxes/chef.tmLanguage.json',
                           'extension/language-configuration.json', 'extension/readme.md',
-                          'extension/LICENSE.txt', 'extension/docs/development-transparency.md'}
+                          'extension/LICENSE.txt', 'extension/docs/development-transparency.md',
+                          'extension/dist/extension.js', 'extension/src/extension.ts', 'extension/src/semantic/model.ts'}
               assert required <= names, required - names
-              assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/src/')) for n in names)
-              assert 'extension/tsconfig.json' not in names
+              assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/node_modules/')) for n in names)
+              assert not any(n.startswith('extension/tsconfig') for n in names)
               assert archive.read('extension/LICENSE.txt') == open('LICENSE', 'rb').read()
               assert archive.testzip() is None
           PY
+
+  web-editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build extension and browser test bundle
+        run: |
+          npm run build
+          npx --yes --package=esbuild@0.25.5 esbuild tests/web-smoke.cjs --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=tests/web-dist/suite.js
+      - name: Install web test harness and Chromium
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix "$RUNNER_TEMP/chef-web" --no-save --ignore-scripts @vscode/test-web@0.0.62
+          "$RUNNER_TEMP/chef-web/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run shared provider suite in VS Code for the Web
+        run: |
+          "$RUNNER_TEMP/chef-web/node_modules/.bin/vscode-test-web" \
+            --browserType=chromium --headless --quality=stable \
+            --commit=5437499feb04f7a586f677b155b039bc2b3669eb \
+            --extensionDevelopmentPath="$GITHUB_WORKSPACE" \
+            --extensionTestsPath="$GITHUB_WORKSPACE/tests/web-dist/suite.js" \
+            --testRunnerDataDir="$RUNNER_TEMP/chef-web-data" \
+            "$GITHUB_WORKSPACE/tests/fixtures"
