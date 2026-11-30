@@ -17,7 +17,8 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement an initial source-range-aware parser with error recovery.
 - [x] Implement initial ingredient and auxiliary recipe resolution.
 - [x] Preserve overlapping built-in and loop interpretations until semantic resolution.
-- [ ] Add optional styling presets with distinct numeric and unit colors.
+- [x] Add five optional dark styling presets with distinct numeric and unit colors, shared typography and resolved ingredient reference highlighting (PR #7).
+- [ ] Explore more restrained and light palettes after initial diagnostic improvements.
 - [x] Implement initial completion, hover, go to definition, recipe symbols and folding.
 - [x] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
 
@@ -29,7 +30,8 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Verify standalone vscode.dev installation separately; no longer a blocker for initial usability testing.
 - [x] Provide and verify an installable desktop VSIX (CI run 46503573073).
 - [x] Pause for initial maintainer usability testing; feedback received on color range and missing-period diagnostics.
-- [ ] Refine optional color styling and reproduce the diagnostic issue before advanced diagnostics or execution.
+- [x] Refine optional color styling; maintainer approved screenshots and Codespaces theme selection.
+- [ ] Reproduce the missing-period diagnostic issue before advanced diagnostics or execution.
 
 ## 0.3 — Diagnostics
 
