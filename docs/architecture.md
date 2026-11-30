@@ -29,6 +29,10 @@ Coding is the primary editing use case. Balanced, restrained highlighting is the
 
 TextMate recognizes sentence structure and candidate loop verbs heuristically. Parser-backed semantic tokens will later resolve actual loop pairs and ingredient references. A separate morphology component may use licensed dictionary data, inflection rules, regional preferences and custom forms. Unknown words must not be rejected merely because they are absent from a dictionary. Regional spelling preferences are separate from interpreter compatibility. No dictionary or theme dependency is selected yet.
 
+## Tokenizer test tooling
+
+The CI-only tokenizer harness uses Microsoft vscode-textmate 9.2.0 and vscode-oniguruma 2.0.1, both published under MIT (see https://www.npmjs.com/package/vscode-textmate and https://www.npmjs.com/package/vscode-oniguruma). Oniguruma includes upstream material covered by its notices. These packages are installed outside the extension tree with lifecycle scripts disabled; neither is distributed with the VSIX. MIT is compatible with GPL-3.0-only. This is a review of published license declarations, not a full audit of the embedded WASM or all CI tools. Any future redistribution requires checking the actual package notices.
+
 ## Compatibility policy
 
 The original specification is the authoritative baseline. Initially support only that baseline; defer interpreter-specific compatibility profiles until the parser and diagnostics are established. Document ambiguities explicitly. Later profiles should reuse the shared language model wherever practical, rather than fork the language. Build a documented compatibility matrix with reproducible examples when profiles are introduced. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. See [Language reference](language-reference.md) for the initial specification review and unresolved syntax questions. No interpreter conformance is claimed.
