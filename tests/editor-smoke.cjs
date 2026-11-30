@@ -81,6 +81,38 @@ async function run() {
     const updatedHover = await hoverText(sugar);
     assert.ok(updatedHover.includes('Declared initial value: 8'));
     console.log('Chef semantic navigation checks passed');
+    async function complete(content, marker) {
+      const offset = content.indexOf(marker);
+      assert.ok(offset >= 0);
+      const doc = await vscode.workspace.openTextDocument({ language: 'chef', content: content.replace(marker, '') });
+      const result = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, doc.positionAt(offset));
+      return { doc, items: result.items };
+    }
+    const prefix = 'Cream.\n\nIngredients.\n2 g brown sugar\n3 eggs\n\nMethod.\n';
+    const labels = items => items.map(item => typeof item.label === 'string' ? item.label : item.label.label);
+    const ingredient = await complete(prefix + 'Put brown su| into mixing bowl.', '|');
+    const brown = ingredient.items.find(item => item.label === 'brown sugar');
+    assert.ok(brown, 'multiword ingredient suggestion');
+    assert.equal(ingredient.doc.getText(brown.range.replacing ?? brown.range), 'brown su');
+    assert.equal(brown.insertText, 'brown sugar');
+    const article = await complete(prefix + 'Whisk the br|', '|');
+    assert.ok(labels(article.items).includes('the brown sugar'));
+    const callCompletion = await complete(prefix + 'Serve with warm sa|.\n\nWarm Sauce.\n\nIngredients.\n4 butter\n\nMethod.\nRefrigerate.', '|');
+    const sauceItem = callCompletion.items.find(item => item.label === 'Warm Sauce');
+    assert.ok(sauceItem, 'case-insensitive forward recipe completion');
+    assert.equal(callCompletion.doc.getText(sauceItem.range.replacing ?? sauceItem.range), 'warm sa');
+    const local = await complete(prefix + 'Refrigerate.\n\nSauce.\n\nIngredients.\n4 butter\n\nMethod.\nPut |', '|');
+    assert.ok(labels(local.items).includes('butter'));
+    assert.ok(!labels(local.items).includes('brown sugar'));
+    const opening = await complete(prefix + 'Refrigerate. Po|', '|');
+    assert.ok(labels(opening.items).includes('Pour'));
+    const empty = await complete(prefix + '|', '|');
+    assert.ok(labels(empty.items).includes('Put'));
+    const prose = await complete('Cream.\n\nPut |\n\nIngredients.\n2 sugar\n\nMethod.\nRefrigerate.', '|');
+    assert.ok(!labels(prose.items).includes('sugar'));
+    const mid = await complete(prefix + 'Put brown s|ugar into mixing bowl.', '|');
+    assert.ok(!labels(mid.items).includes('brown sugar'));
+    console.log('Chef semantic completion checks passed');
     console.log('Chef editor smoke checks passed');
     if (process.env.CHEF_SCREENSHOT_DIR) {
       const { execFileSync } = require('node:child_process');
