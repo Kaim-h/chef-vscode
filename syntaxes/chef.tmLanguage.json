@@ -17,7 +17,7 @@
           "name": "punctuation.terminator.chef"
         }
       },
-      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
       "patterns": [
         {
           "match": "^[ \\t]*(?:(\\d+)[ \\t]+)?(?:(heaped|level)[ \\t]+)?(?:((?:g|kg|pinch(?:es)?|ml|l|dash(?:es)?|cups?|teaspoons?|tablespoons?))[ \\t]+)?(\\S.*?)[ \\t]*$",
@@ -106,7 +106,7 @@
           "name": "punctuation.terminator.chef"
         }
       },
-      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
       "patterns": [
         {
           "include": "#sentence"
@@ -115,7 +115,7 @@
     },
     "sentence": {
       "begin": "[ \\t]*(?=\\S)",
-      "end": "(\\.)|(?=^[ \\t]*$)",
+      "end": "(\\.)|(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
       "endCaptures": {
         "1": {
           "name": "punctuation.terminator.chef"
@@ -129,7 +129,7 @@
               "name": "keyword.control.chef"
             }
           },
-          "end": "(?=\\.)|(?=^[ \\t]*$)",
+          "end": "(?=\\.)|(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
           "contentName": "entity.name.function.reference.chef"
         },
         {
@@ -141,11 +141,30 @@
           "name": "keyword.operator.instruction.chef"
         },
         {
-          "match": "\\G([\\p{L}][\\p{L}'’-]*)\\b",
+          "match": "\\b(until)[ \\t]+([\\p{L}][\\p{L}'’-]*)[ \\t]*(?=\\.)",
           "name": "keyword.control.loop.candidate.chef"
         },
         {
-          "match": "\\b(until)[ \\t]+([\\p{L}][\\p{L}'’-]*)\\b",
+          "begin": "\\b(until)[ \\t]*$",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.loop.chef"
+            }
+          },
+          "end": "(?=\\.)|(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
+          "patterns": [
+            {
+              "match": "^[ \\t]*([\\p{L}][\\p{L}'’-]*)[ \\t]*(?=\\.)",
+              "captures": {
+                "1": {
+                  "name": "keyword.control.loop.chef"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "match": "\\b(?:(\\d+(?:st|nd|rd|th))[ \\t]+)?(mixing bowl|baking dish)(?=[ \\t]*(?:\\.|$|(?:into|well|for)\\b))",
           "captures": {
             "1": {
               "name": "keyword.control.loop.chef"
@@ -167,7 +186,7 @@
           }
         },
         {
-          "match": "\\b\\d+\\b",
+          "match": "\\b(?:minutes?|hours?)(?=[ \\t]*\\.)",
           "name": "constant.numeric.chef"
         },
         {
@@ -178,7 +197,7 @@
     },
     "prose": {
       "begin": "^(?![ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))(?=\\S)",
-      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+      "end": "(?=^[ \\t]*$)|(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
       "name": "comment.block.prose.chef"
     },
     "document": {
@@ -204,7 +223,7 @@
               "name": "punctuation.terminator.chef"
             }
           },
-          "end": "(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:|Pre-heat oven to\\b|Serves\\b))",
+          "end": "(?=^[ \\t]*(?:Ingredients\\.|Method\\.|Cooking time:[ \\t]+\\d+[ \\t]+(?:hours?|minutes?)\\.|Pre-heat oven to[ \\t]+\\d+[ \\t]+degrees Celsius(?:[ \\t]+\\((?:gas mark)[ \\t]+\\d+\\))?\\.|Serves[ \\t]+\\d+\\.)[ \\t]*$)",
           "patterns": [
             {
               "include": "#prose"
