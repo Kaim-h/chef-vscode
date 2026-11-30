@@ -43,7 +43,6 @@ async function run() {
       await config.update('editor.minimap.enabled', false, vscode.ConfigurationTarget.Global);
       await config.update('editor.fontSize', 17, vscode.ConfigurationTarget.Global);
       await config.update('editor.wordWrap', 'on', vscode.ConfigurationTarget.Global);
-      await vscode.commands.executeCommand('workbench.action.maximizeEditor');
       for (const [theme, name] of [['Dark+ (default dark)', 'dark-plus'], ['Light+ (default light)', 'light-plus']]) {
         await config.update('workbench.colorTheme', theme, vscode.ConfigurationTarget.Global);
         // Allow the renderer to apply the theme and tokenize the visible document.
