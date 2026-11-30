@@ -48,9 +48,9 @@ async function main() {
   has(8, 'eggs', 'variable.other.ingredient.chef');
   has(10, 'Cooking time:', 'keyword.other.metadata.chef');
   has(12, '180', 'constant.numeric.chef');
-  has(15, 'Put', 'keyword.operator.instruction.chef');
-  has(15, 'Add', 'keyword.operator.instruction.chef');
-  has(16, 'Pour', 'keyword.operator.instruction.chef');
+  has(15, 'Put', 'keyword.other.instruction.chef');
+  has(15, 'Add', 'keyword.other.instruction.chef');
+  has(16, 'Pour', 'keyword.other.instruction.chef');
   has(17, '2nd', 'constant.numeric.ordinal.chef');
   has(17, 'mixing bowl', 'support.type.utensil.chef');
   has(18, 'Whisk', 'keyword.control.loop.candidate.chef');
@@ -97,7 +97,7 @@ async function main() {
   ];
   for (const [sentence, keyword] of instructionCases) {
     const tokens = tokenize('Stock.\n\nMethod.\n' + sentence)[3];
-    expect(tokens, keyword, 'keyword.operator.instruction.chef');
+    expect(tokens, keyword, 'keyword.other.instruction.chef');
   }
   const controls = [
     ['Set aside.', 'Set aside'],
@@ -122,9 +122,9 @@ async function main() {
   assert.deepEqual(tokenize(paragraph), tokenize(paragraph.replace(/\n/g, '\r\n')));
   const ambiguous = tokenize('Stock.\n\nIngredients.\n2 g Add powder\n\nMethod.\nPut Add powder into mixing bowl.');
   expect(ambiguous[3], 'Add powder', 'variable.other.ingredient.chef');
-  assert.ok(!ambiguous[6].some(t => t.text === 'Add' && t.scopes.includes('keyword.operator.instruction.chef')));
+  assert.ok(!ambiguous[6].some(t => t.text === 'Add' && t.scopes.includes('keyword.other.instruction.chef')));
   const incomplete = tokenize('Stock.\n\nMethod.\nPut stock into\n\nServes 1.');
-  expect(incomplete[3], 'Put', 'keyword.operator.instruction.chef');
+  expect(incomplete[3], 'Put', 'keyword.other.instruction.chef');
   expect(incomplete[5], 'Serves', 'keyword.control.chef');
   const loop = tokenize('Stock.\n\nMethod.\nBaste stock. Work until basted.');
   expect(loop[3], 'Baste', 'keyword.control.loop.candidate.chef');
@@ -133,7 +133,7 @@ async function main() {
   const wrapped = tokenize('Stock.\n\nMethod.\nWhisk stock. Beat stock until\nwhisked. Put stock into\n2nd mixing bowl.');
   expect(wrapped[3], 'until', 'keyword.control.loop.chef');
   expect(wrapped[4], 'whisked', 'keyword.control.loop.chef');
-  expect(wrapped[4], 'Put', 'keyword.operator.instruction.chef');
+  expect(wrapped[4], 'Put', 'keyword.other.instruction.chef');
   expect(wrapped[5], '2nd', 'constant.numeric.ordinal.chef');
   const names = tokenize('Stock.\n\nIngredients.\nServes powder\n\nMethod.\nPut mixing bowl powder into mixing bowl. Add until golden sugar.');
   expect(names[3], 'Serves powder', 'variable.other.ingredient.chef');
@@ -143,7 +143,7 @@ async function main() {
   expect(noServes[5], 'Warm Stock', 'entity.name.function.recipe.chef');
   const ref = tokenize('Stock.\n\nMethod.\nServe with warm\nstock. Clean mixing bowl.');
   assert.ok(ref[4].some(t => t.text.trim() === 'stock' && t.scopes.includes('entity.name.function.reference.chef')));
-  expect(ref[4], 'Clean', 'keyword.operator.instruction.chef');
+  expect(ref[4], 'Clean', 'keyword.other.instruction.chef');
   console.log('Expanded instruction, measurement and recovery checks passed');
   console.log('Chef TextMate tokenization checks passed');
 }
