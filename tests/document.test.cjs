@@ -50,3 +50,15 @@ test('retain out-of-order and duplicate sections for later diagnostics', () => {
   assert.deepEqual(doc.issues.map(i => i.code), ['section-order']);
   assert.equal(doc.recipes[0].sections.length, 2);
 });
+
+test('recover section headers missing their period', () => {
+  const doc = parseDocument('Cream.\n\nIngredients\n2 sugar\n\nMethod\nRefrigerate.');
+  assert.deepEqual(doc.issues.map(i => i.code), ['incomplete-header', 'incomplete-header']);
+  assert.equal(doc.recipes[0].sections[0].ingredients[0].name.text, 'sugar');
+  assert.equal(doc.recipes[0].sections[1].instructions[0].candidates[0].operation, 'refrigerate');
+});
+test('retain unexpected metadata body without silently accepting it', () => {
+  const doc = parseDocument('Cream.\n\nCooking time: 2 minutes.\nextra\n\nMethod.\nRefrigerate.');
+  assert.deepEqual(doc.issues.map(i => i.code), ['unexpected-section-body']);
+  assert.equal(doc.recipes[0].sections[0].lines[0].text, 'extra');
+});
