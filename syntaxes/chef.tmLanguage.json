@@ -138,7 +138,7 @@
         },
         {
           "match": "\\G(Add dry ingredients|Liquefy|Liquify|Take|Put|Fold|Add|Remove|Combine|Divide|Stir|Mix|Clean|Pour)\\b",
-          "name": "keyword.operator.instruction.chef"
+          "name": "keyword.other.instruction.chef"
         },
         {
           "match": "\\G([\\p{L}][\\p{L}'’-]*)\\b",
