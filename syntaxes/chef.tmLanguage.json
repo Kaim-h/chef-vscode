@@ -141,8 +141,19 @@
           "name": "keyword.operator.instruction.chef"
         },
         {
-          "match": "\\b(until)[ \\t]+([\\p{L}][\\p{L}'’-]*)[ \\t]*(?=\\.)",
+          "match": "\\G([\\p{L}][\\p{L}'’-]*)\\b",
           "name": "keyword.control.loop.candidate.chef"
+        },
+        {
+          "match": "\\b(until)[ \\t]+([\\p{L}][\\p{L}'’-]*)[ \\t]*(?=\\.)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.loop.chef"
+            },
+            "2": {
+              "name": "keyword.control.loop.chef"
+            }
+          }
         },
         {
           "begin": "\\b(until)[ \\t]*$",
@@ -167,17 +178,6 @@
           "match": "\\b(?:(\\d+(?:st|nd|rd|th))[ \\t]+)?(mixing bowl|baking dish)(?=[ \\t]*(?:\\.|$|(?:into|well|for)\\b))",
           "captures": {
             "1": {
-              "name": "keyword.control.loop.chef"
-            },
-            "2": {
-              "name": "keyword.control.loop.chef"
-            }
-          }
-        },
-        {
-          "match": "\\b(?:(\\d+(?:st|nd|rd|th))[ \\t]+)?(mixing bowl|baking dish)\\b",
-          "captures": {
-            "1": {
               "name": "constant.numeric.ordinal.chef"
             },
             "2": {
@@ -186,11 +186,11 @@
           }
         },
         {
-          "match": "\\b(?:minutes?|hours?)(?=[ \\t]*\\.)",
+          "match": "\\b\\d+\\b",
           "name": "constant.numeric.chef"
         },
         {
-          "match": "\\b(?:minutes?|hours?)\\b",
+          "match": "\\b(?:minutes?|hours?)(?=[ \\t]*\\.)",
           "name": "keyword.other.unit.chef"
         }
       ]
