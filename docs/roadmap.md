@@ -6,10 +6,11 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [x] Register the Chef language and .chef files.
 - [x] Add initial snippets and an example.
-- [ ] Obtain and review the full language specification.
+- [x] Conduct initial review of indexed original specification; see [Language reference](language-reference.md).
 - [ ] Implement and test TextMate highlighting for recipe structure and method sentences.
 - [ ] Verify editor behavior in VS Code on Linux.
-- [ ] Establish repeatable CI checks and packaging.
+- [x] Establish repeatable scaffold CI checks.
+- [ ] Verify extension packaging.
 
 ## 0.2 — Language intelligence
 
