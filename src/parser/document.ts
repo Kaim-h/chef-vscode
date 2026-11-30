@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { scanParagraphs, scanSentences } from './source.ts';
+import type { SourceRange, MethodSentence, SourceLine } from './source.ts';
+
+export type SectionKind = 'ingredients' | 'cookingTime' | 'oven' | 'method' | 'serves';
+export interface Section {
+  readonly kind: SectionKind;
+  readonly range: SourceRange;
+  readonly header: SourceLine;
+  readonly lines: readonly SourceLine[];
+  readonly sentences: readonly MethodSentence[];
+}
+export interface Recipe {
+  readonly title: string;
+  readonly titleRange: SourceRange;
+  readonly range: SourceRange;
+  readonly prose: readonly SourceRange[];
+  readonly sections: readonly Section[];
+}
+export interface ParseIssue {
+  readonly code: 'missing-title' | 'incomplete-title' | 'missing-method' |
+    'duplicate-section' | 'section-order' | 'incomplete-sentence' | 'unexpected-paragraph';
+  readonly range: SourceRange;
+}
+export interface ChefDocument {
+  readonly recipes: readonly Recipe[];
+  readonly issues: readonly ParseIssue[];
+}
+
+const order: readonly SectionKind[] = ['ingredients', 'cookingTime', 'oven', 'method', 'serves'];
+function classify(text: string): SectionKind | undefined {
+  const s = text.trim();
+  if (s === 'Ingredients.') return 'ingredients';
+  if (s === 'Method.') return 'method';
+  if (/^Cooking time:/.test(s)) return 'cookingTime';
+  if (/^Pre-heat oven to\b/.test(s)) return 'oven';
+  if (/^Serves(?:\s|\.|$)/.test(s)) return 'serves';
+  return undefined;
+}
+
+/** Parse paragraph-level structure; incomplete content remains available to the editor.
+ * Title recognition after a method is a recovery heuristic, not semantic validation.
+ */
+export function parseDocument(source: string): ChefDocument {
+  const recipes: Recipe[] = [];
+  const issues: ParseIssue[] = [];
+  let current: { title: string; titleRange: SourceRange; range: SourceRange;
+    prose: SourceRange[]; sections: Section[] } | undefined;
+  function finish(): void {
+    if (!current) return;
+    if (!current.sections.some(s => s.kind === 'method'))
+      issues.push({ code: 'missing-method', range: current.titleRange });
+    recipes.push(current);
+    current = undefined;
+  }
+  function begin(line: SourceLine, missing = false): void {
+    const title = missing ? '' : line.text.trim().replace(/\.$/, '');
+    const start = missing ? line.range.start : line.range.start + line.text.length - line.text.trimStart().length;
+    current = { title, titleRange: { start, end: start + title.length },
+      range: line.range, prose: [], sections: [] };
+    if (missing) issues.push({ code: 'missing-title', range: current.titleRange });
+    else if (!line.text.trimEnd().endsWith('.'))
+      issues.push({ code: 'incomplete-title', range: line.range });
+  }
+  for (const paragraph of scanParagraphs(source)) {
+    const first = paragraph.lines[0];
+    const kind = classify(first.text);
+    if (!current) {
+      begin(first, kind !== undefined);
+      if (!kind) {
+        if (paragraph.lines.length > 1) {
+          current!.prose.push({ start: paragraph.lines[1].range.start, end: paragraph.range.end });
+          current!.range = paragraph.range;
+        }
+        continue;
+      }
+    }
+    if (kind) {
+      const recipe = current!;
+      const previous = recipe.sections[recipe.sections.length - 1];
+      if (recipe.sections.some(s => s.kind === kind))
+        issues.push({ code: 'duplicate-section', range: first.range });
+      if (previous && order.indexOf(kind) < order.indexOf(previous.kind))
+        issues.push({ code: 'section-order', range: first.range });
+      const sentences = kind === 'method' ? scanSentences(source, {
+        start: first.fullRange.end > paragraph.range.end ? paragraph.range.end : first.fullRange.end,
+        end: paragraph.range.end
+      }) : [];
+      for (const sentence of sentences)
+        if (!sentence.terminated) issues.push({ code: 'incomplete-sentence', range: sentence.range });
+      recipe.sections.push({ kind, range: paragraph.range, header: first,
+        lines: paragraph.lines.slice(1), sentences });
+      recipe.range = { start: recipe.range.start, end: paragraph.range.end };
+    } else if (current!.sections.some(s => s.kind === 'method' || s.kind === 'serves') &&
+        paragraph.lines.length === 1) {
+      finish();
+      begin(first);
+    } else {
+      if (current!.sections.length)
+        issues.push({ code: 'unexpected-paragraph', range: paragraph.range });
+      current!.prose.push(paragraph.range);
+      current!.range = { start: current!.range.start, end: paragraph.range.end };
+    }
+  }
+  finish();
+  return { recipes, issues };
+}
