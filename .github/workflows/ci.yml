@@ -93,6 +93,58 @@ jobs:
               assert archive.testzip() is None
           PY
 
+      - name: Install VSIX into clean desktop profile
+        timeout-minutes: 4
+        run: |
+          export CHEF_INSTALLED_ROOT="$RUNNER_TEMP/chef-installed-extensions"
+          mkdir -p "$CHEF_INSTALLED_ROOT" "$RUNNER_TEMP/chef-installed-user" "$RUNNER_TEMP/chef-test-driver"
+          timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --install-extension "$RUNNER_TEMP/chef.vsix" --force
+          timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions | grep -ix 'Kaim-h.chef-vscode'
+          # A separate development extension hosts the test runner, not Chef.
+          printf '%s\n' '{"name":"chef-test-driver","publisher":"local-test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./index.js","activationEvents":[]}' > "$RUNNER_TEMP/chef-test-driver/package.json"
+          printf '%s\n' 'exports.activate = function () {};' > "$RUNNER_TEMP/chef-test-driver/index.js"
+          xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
+            --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
+            --disable-workspace-trust \
+            --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" \
+            --extensionDevelopmentPath="$RUNNER_TEMP/chef-test-driver" \
+            --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
+
+      - name: Prepare alpha download and extracted web extension
+        run: |
+          mkdir -p "$RUNNER_TEMP/chef-alpha/web"
+          cp "$RUNNER_TEMP/chef.vsix" "$RUNNER_TEMP/chef-alpha/chef.vsix"
+          python3 - <<'PY'
+          import os, pathlib, zipfile, json
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'chef-alpha'
+          with zipfile.ZipFile(root / 'chef.vsix') as archive:
+              for member in archive.infolist():
+                  if not member.filename.startswith('extension/') or member.is_dir():
+                      continue
+                  relative = pathlib.PurePosixPath(member.filename).relative_to('extension')
+                  assert not relative.is_absolute() and '..' not in relative.parts
+                  target = root / 'web' / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(member))
+          manifest = json.loads((root / 'web/package.json').read_text())
+          assert manifest['main'] == manifest['browser']
+          assert (root / 'web' / manifest['browser']).is_file()
+          assert not manifest.get('dependencies')
+          PY
+          cd "$RUNNER_TEMP/chef-alpha"
+          sha256sum chef.vsix > SHA256SUMS
+          printf 'Source commit: %s\nWorkflow run: %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt
+      - name: Upload unpublished alpha package
+        uses: actions/upload-artifact@v4
+        with:
+          name: chef-alpha-${{ github.sha }}
+          path: ${{ runner.temp }}/chef-alpha/
+          if-no-files-found: error
+          retention-days: 14
+
   web-editor:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

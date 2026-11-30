@@ -8,6 +8,14 @@ const vscode = require('vscode');
 async function run() {
   const extension = vscode.extensions.getExtension('Kaim-h.chef-vscode');
   assert.ok(extension, 'Chef extension is registered');
+  if (process.env.CHEF_INSTALLED_ROOT) {
+    const installedRoot = await fs.realpath(process.env.CHEF_INSTALLED_ROOT);
+    const extensionPath = await fs.realpath(extension.extensionPath);
+    const relative = path.relative(installedRoot, extensionPath);
+    assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative),
+      'Expected installed VSIX extension, got ' + extensionPath);
+    console.log('Verified installed Chef extension: ' + extensionPath);
+  }
   assert.ok((await vscode.languages.getLanguages()).includes('chef'));
 
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'chef-smoke-'));
