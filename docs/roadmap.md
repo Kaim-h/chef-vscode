@@ -26,7 +26,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement the initial semantic model and editor providers for desktop and web hosts, including structural diagnostics.
 - [x] Verify Chromium web host and desktop provider behavior with automated tests (PR #5).
 - [ ] Verify an unpublished web-extension installation on vscode.dev (browser host compatibility alone is insufficient).
-- [ ] Provide and verify an installable desktop VSIX.
+- [x] Provide and verify an installable desktop VSIX (CI run 46503573073).
 - [ ] Pause feature development for maintainer usability testing and fixes before advanced diagnostics or execution.
 
 ## 0.3 — Diagnostics
