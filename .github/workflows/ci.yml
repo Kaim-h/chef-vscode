@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Strict parser type checking
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-typescript" --no-save --ignore-scripts typescript@5.8.3
+          node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.json
       - run: npm test
       - name: Tokenize with TextMate and Oniguruma
         run: |
