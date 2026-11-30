@@ -35,6 +35,8 @@ CI runs the parser directly using Node 22 type stripping and separately checks s
 
 The symbol index is document-wide for recipe titles and recipe-local for ingredients. Repeated ingredient declarations retain their history, with the last declaration effective, including its measurement and optional initial value. Ingredient keys collapse whitespace while preserving case provisionally; recipe keys also fold case, following the author's example. Duplicate recipe titles remain ambiguous rather than choosing a target without specification evidence. Missing names do not create symbols. These lookup policies are not interpreter conformance claims.
 
+Reference binding and candidate assessment preserve original interpretations. Loop analysis explores declaration-preferred candidates with a default cap of 128 paths, tracks nested opening/closing relationships and innermost exit targets, and prefers balanced paths when the search is exhaustive. Unknown or incomplete instructions interrupt structural analysis; truncation does not establish a unique result. Regular suffix heuristics provide provisional positive morphology evidence only, not a validator. Path copying can be expensive for long methods; performance and incremental editor integration require review. No interpreter precedence or full morphology rules are established.
+
 The semantic layer consumes the parser AST without depending on Node APIs, VS Code, a filesystem or process execution. Desktop and vscode.dev support are explicit goals for the first editing alpha; browser packaging, host tests and unpublished installation must be verified separately.
 
 ## Highlighting and linguistic knowledge
