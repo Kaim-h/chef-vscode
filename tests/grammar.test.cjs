@@ -60,6 +60,76 @@ async function main() {
   has(21, 'Serves', 'keyword.control.chef');
   has(23, 'Warm Sauce', 'entity.name.function.recipe.chef');
   has(26, 'Refrigerate', 'keyword.control.chef');
+
+  // Each independent fixture starts with a fresh TextMate state.
+  function tokenize(text) {
+    let state = tm.INITIAL;
+    return text.split(/\r?\n/).map(line => {
+      const result = grammar.tokenizeLine(line, state);
+      state = result.ruleStack;
+      return result.tokens.map(t => ({
+        text: line.slice(t.startIndex, t.endIndex), scopes: t.scopes
+      }));
+    });
+  }
+  function expect(tokens, text, scope) {
+    assert.ok(tokens.some(t => t.text === text && t.scopes.includes(scope)),
+      JSON.stringify({expected: {text, scope}, actual: tokens}));
+  }
+  const instructionCases = [
+    ['Take stock from refrigerator.', 'Take'],
+    ['Put stock into mixing bowl.', 'Put'],
+    ['Fold the stock into the 2nd mixing bowl.', 'Fold'],
+    ['Add stock.', 'Add'],
+    ['Add stock to mixing bowl.', 'Add'],
+    ['Remove stock from mixing bowl.', 'Remove'],
+    ['Combine stock into mixing bowl.', 'Combine'],
+    ['Divide stock into mixing bowl.', 'Divide'],
+    ['Add dry ingredients.', 'Add dry ingredients'],
+    ['Liquefy stock.', 'Liquefy'],
+    ['Liquify contents of the mixing bowl.', 'Liquify'],
+    ['Stir for 2 minutes.', 'Stir'],
+    ['Stir stock into the mixing bowl.', 'Stir'],
+    ['Mix well.', 'Mix'],
+    ['Mix the 3rd mixing bowl well.', 'Mix'],
+    ['Clean mixing bowl.', 'Clean'],
+    ['Pour contents of the mixing bowl into the 4th baking dish.', 'Pour']
+  ];
+  for (const [sentence, keyword] of instructionCases) {
+    const tokens = tokenize('Stock.\n\nMethod.\n' + sentence)[3];
+    expect(tokens, keyword, 'keyword.operator.instruction.chef');
+  }
+  const controls = [
+    ['Set aside.', 'Set aside'],
+    ['Refrigerate.', 'Refrigerate'],
+    ['Refrigerate for 2 hours.', 'Refrigerate'],
+    ['Serve with warm stock.', 'Serve with']
+  ];
+  for (const [sentence, keyword] of controls) {
+    expect(tokenize('Stock.\n\nMethod.\n' + sentence)[3], keyword, 'keyword.control.chef');
+  }
+  const measures = ['g', 'kg', 'pinch', 'pinches', 'ml', 'l', 'dash', 'dashes',
+    'cup', 'cups', 'teaspoon', 'teaspoons', 'tablespoon', 'tablespoons'];
+  for (const measure of measures) {
+    const tokens = tokenize('Stock.\n\nIngredients.\n2 ' + measure + ' stock')[3];
+    expect(tokens, measure, 'keyword.other.unit.chef');
+    expect(tokens, 'stock', 'variable.other.ingredient.chef');
+  }
+  for (const declaration of ['stock', '2 stock', 'ml stock', '2 level cups stock']) {
+    expect(tokenize('Stock.\n\nIngredients.\n' + declaration)[3], 'stock', 'variable.other.ingredient.chef');
+  }
+  const paragraph = 'Stock.\n\nMethod.\nPut stock into mixing bowl. Add stock.';
+  assert.deepEqual(tokenize(paragraph), tokenize(paragraph.replace(/\n/g, '\r\n')));
+  const ambiguous = tokenize('Stock.\n\nIngredients.\n2 g Add powder\n\nMethod.\nPut Add powder into mixing bowl.');
+  expect(ambiguous[3], 'Add powder', 'variable.other.ingredient.chef');
+  assert.ok(!ambiguous[6].some(t => t.text === 'Add' && t.scopes.includes('keyword.operator.instruction.chef')));
+  const incomplete = tokenize('Stock.\n\nMethod.\nPut stock into\n\nServes 1.');
+  expect(incomplete[3], 'Put', 'keyword.operator.instruction.chef');
+  expect(incomplete[5], 'Serves', 'keyword.control.chef');
+  const loop = tokenize('Stock.\n\nMethod.\nBaste stock. Work until basted.');
+  expect(loop[3], 'Baste', 'keyword.control.loop.candidate.chef');
+  expect(loop[3], 'basted', 'keyword.control.loop.chef');
+  console.log('Expanded instruction, measurement and recovery checks passed');
   console.log('Chef TextMate tokenization checks passed');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
