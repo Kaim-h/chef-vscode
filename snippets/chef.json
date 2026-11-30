@@ -1,0 +1,44 @@
+{
+  "Recipe": {
+    "prefix": "chef-recipe",
+    "body": [
+      "${1:Recipe Title}.",
+      "",
+      "Ingredients.",
+      "${2:100} g ${3:sugar}",
+      "",
+      "Method.",
+      "Put ${3} into the mixing bowl.",
+      "Pour contents of the mixing bowl into the baking dish.",
+      "",
+      "Serves 1.",
+      "$0"
+    ],
+    "description": "Create a basic recipe structure"
+  },
+  "Put ingredient": {
+    "prefix": "chef-put",
+    "body": "Put ${1:ingredient} into the mixing bowl.",
+    "description": "Push an ingredient onto the mixing bowl"
+  },
+  "Add ingredient": {
+    "prefix": "chef-add",
+    "body": "Add ${1:ingredient} to the mixing bowl.",
+    "description": "Add an ingredient value to the top of the bowl"
+  },
+  "Pour contents": {
+    "prefix": "chef-pour",
+    "body": "Pour contents of the mixing bowl into the baking dish.",
+    "description": "Copy bowl contents into the baking dish"
+  },
+  "Clean bowl": {
+    "prefix": "chef-clean",
+    "body": "Clean the mixing bowl.",
+    "description": "Empty the mixing bowl"
+  },
+  "Serve with recipe": {
+    "prefix": "chef-serve-with",
+    "body": "Serve with ${1:Recipe Title}.",
+    "description": "Invoke an auxiliary recipe"
+  }
+}

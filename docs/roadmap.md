@@ -1,0 +1,47 @@
+# Roadmap
+
+This is a proposed sequence, not a release schedule. Each milestone should be reviewed and tested before release.
+
+## 0.1 — Language foundations
+
+- [x] Register the Chef language and .chef files.
+- [x] Add initial snippets and an example.
+- [x] Conduct initial review of indexed original specification; see [Language reference](language-reference.md).
+- [ ] Implement and test TextMate highlighting for recipe structure and method sentences.
+- [ ] Verify editor behavior in VS Code on Linux.
+- [x] Establish repeatable scaffold CI checks.
+- [ ] Verify extension packaging.
+
+## 0.2 — Language intelligence
+
+- [ ] Implement a source-range-aware parser with error recovery.
+- [ ] Resolve ingredients and auxiliary recipes.
+- [ ] Implement completion, hover, go to definition, recipe symbols and folding.
+- [ ] Cover multiline methods, multiple sentences per line and malformed documents with fixtures.
+
+## 0.3 — Diagnostics
+
+- [ ] Detect syntax errors, unresolved references and mismatched loops.
+- [ ] Document interpreter differences with verified fixtures.
+- [ ] Provide compatibility profiles where warranted.
+
+## 0.4 — Execution
+
+- [ ] Select and configure an external interpreter.
+- [ ] Implement an explicit Run Recipe command with input/output support.
+- [ ] Verify workspace trust, cancellation and error handling.
+
+## 0.5 — Debugging
+
+- [ ] Investigate interpreter instrumentation and the Debug Adapter Protocol.
+- [ ] Support breakpoints, stepping and ingredient inspection where feasible.
+- [ ] Show mixing bowl and baking dish state.
+
+## 1.0 — Release
+
+- [ ] Complete conformance and regression testing.
+- [ ] Audit dependencies and GPL compatibility.
+- [ ] Document installation, supported runtimes and limitations.
+- [ ] Package and publish only after maintainer approval.
+
+A cookbook-inspired theme is optional and does not block language support.

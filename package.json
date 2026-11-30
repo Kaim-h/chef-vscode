@@ -1,0 +1,46 @@
+{
+  "name": "chef-vscode",
+  "displayName": "Chef",
+  "description": "Language support for Chef, the culinary esoteric programming language.",
+  "version": "0.0.1",
+  "publisher": "Kaim-h",
+  "license": "GPL-3.0-only",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kaim-h/chef-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Kaim-h/chef-vscode/issues"
+  },
+  "scripts": {
+    "test": "node --test tests/manifest.test.cjs"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "chef",
+        "aliases": [
+          "Chef",
+          "chef"
+        ],
+        "extensions": [
+          ".chef"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "chef",
+        "path": "./snippets/chef.json"
+      }
+    ]
+  }
+}

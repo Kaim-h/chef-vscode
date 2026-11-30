@@ -1,0 +1,48 @@
+# Architecture
+
+## Principles
+
+- Treat Chef as a programming language: accurate diagnostics, predictable editor behavior and useful documentation.
+- Literary fidelity is a primary design requirement: source should remain readable as a recipe. Completion and formatting should preserve natural culinary prose, not impose conventional programming layout.
+- Preserve the original recipe format, including multiword ingredient names, prose, and methods that may span physical lines or contain several sentences on one line.
+- Use the published Chef specification as the reference. Document ambiguities and interpreter-specific differences instead of silently extending the language.
+- Use original implementation code and audit third-party licenses before incorporating code or dependencies.
+- Keep optional culinary styling separate from language functionality.
+
+## Layers
+
+| Layer | Responsibility | Status |
+| --- | --- | --- |
+| Extension manifest and language configuration | File association and editor defaults | Initial scaffold |
+| TextMate grammar | Fast lexical highlighting, including incomplete documents | Planned |
+| TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Planned |
+| Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Planned |
+| Editor providers | Completion, hover, definition, symbols and folding | Planned |
+| Execution adapter | Explicit interpreter selection and safe argument passing | Planned |
+| Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
+
+The parser should be independent of VS Code so it can be tested using ordinary Node.js tests. Start with direct VS Code providers; introduce a language server only when there is a clear need. Keep TextMate tokenization separate from parsing and do not use highlighting as evidence that a program is valid.
+
+## Compatibility policy
+
+The original specification is the authoritative baseline. Initially support only that baseline; defer interpreter-specific compatibility profiles until the parser and diagnostics are established. Document ambiguities explicitly. Later profiles should reuse the shared language model wherever practical, rather than fork the language. Build a documented compatibility matrix with reproducible examples when profiles are introduced. Pay special attention to loop verb matching, case sensitivity, optional articles, ingredient measures, auxiliary recipe calls and paragraph boundaries. Distinguish specification violations from runtime-specific warnings. See [Language reference](language-reference.md) for the initial specification review and unresolved syntax questions. No interpreter conformance is claimed.
+
+## Execution and security
+
+Running a recipe must be an explicit user action. Respect workspace trust; do not automatically execute code or download an interpreter. Prefer argument arrays over interpolated shell commands. Treat workspace-supplied executable paths as untrusted. Debug support must be based on actual runtime semantics, not a misleading approximation.
+
+## Suggested source layout
+
+```text
+syntaxes/       TextMate grammar
+snippets/       Editor snippets
+src/parser/     Lexer, AST and parser
+src/semantic/   Symbol resolution and diagnostics
+src/providers/  VS Code adapters
+src/execution/  Interpreter integration
+tests/          Fixtures and automated checks
+examples/       Original sample recipes
+docs/           Design and compatibility notes
+```
+
+Directories are introduced when implemented, not as empty placeholders.
