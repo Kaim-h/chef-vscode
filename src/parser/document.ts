@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { scanParagraphs, scanSentences } from './source.ts';
+import { parseIngredient, parseMetadata } from './declarations.ts';
+import type { IngredientDeclaration, Metadata } from './declarations.ts';
 import type { SourceRange, MethodSentence, SourceLine } from './source.ts';
 
 export type SectionKind = 'ingredients' | 'cookingTime' | 'oven' | 'method' | 'serves';
@@ -9,6 +11,8 @@ export interface Section {
   readonly header: SourceLine;
   readonly lines: readonly SourceLine[];
   readonly sentences: readonly MethodSentence[];
+  readonly ingredients: readonly IngredientDeclaration[];
+  readonly metadata: Metadata | null;
 }
 export interface Recipe {
   readonly title: string;
@@ -19,7 +23,7 @@ export interface Recipe {
 }
 export interface ParseIssue {
   readonly code: 'missing-title' | 'incomplete-title' | 'missing-method' |
-    'duplicate-section' | 'section-order' | 'incomplete-sentence' | 'unexpected-paragraph';
+    'duplicate-section' | 'section-order' | 'incomplete-sentence' | 'unexpected-paragraph' | 'missing-ingredient-name' | 'incomplete-metadata';
   readonly range: SourceRange;
 }
 export interface ChefDocument {
@@ -88,8 +92,16 @@ export function parseDocument(source: string): ChefDocument {
       }) : [];
       for (const sentence of sentences)
         if (!sentence.terminated) issues.push({ code: 'incomplete-sentence', range: sentence.range });
+      const lines = paragraph.lines.slice(1);
+      const ingredients = kind === 'ingredients' ? lines.map(parseIngredient) : [];
+      const metadata = kind === 'cookingTime' || kind === 'oven' || kind === 'serves'
+        ? parseMetadata(first) : null;
+      for (const ingredient of ingredients)
+        if (!ingredient.name) issues.push({ code: 'missing-ingredient-name', range: ingredient.range });
+      if ((kind === 'cookingTime' || kind === 'oven' || kind === 'serves') && !metadata)
+        issues.push({ code: 'incomplete-metadata', range: first.range });
       recipe.sections.push({ kind, range: paragraph.range, header: first,
-        lines: paragraph.lines.slice(1), sentences });
+        lines, sentences, ingredients, metadata });
       recipe.range = { start: recipe.range.start, end: paragraph.range.end };
     } else if (current!.sections.some(s => s.kind === 'method' || s.kind === 'serves') &&
         paragraph.lines.length === 1) {
