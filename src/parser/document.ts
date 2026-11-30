@@ -26,7 +26,7 @@ export interface Recipe {
 }
 export interface ParseIssue {
   readonly code: 'missing-title' | 'incomplete-title' | 'missing-method' |
-    'duplicate-section' | 'section-order' | 'incomplete-sentence' | 'unexpected-paragraph' | 'missing-ingredient-name' | 'incomplete-metadata';
+    'duplicate-section' | 'section-order' | 'incomplete-sentence' | 'unexpected-paragraph' | 'missing-ingredient-name' | 'incomplete-metadata' | 'incomplete-header' | 'unexpected-section-body';
   readonly range: SourceRange;
 }
 export interface ChefDocument {
@@ -37,8 +37,8 @@ export interface ChefDocument {
 const order: readonly SectionKind[] = ['ingredients', 'cookingTime', 'oven', 'method', 'serves'];
 function classify(text: string): SectionKind | undefined {
   const s = text.trim();
-  if (s === 'Ingredients.') return 'ingredients';
-  if (s === 'Method.') return 'method';
+  if (s === 'Ingredients.' || s === 'Ingredients') return 'ingredients';
+  if (s === 'Method.' || s === 'Method') return 'method';
   if (/^Cooking time:/.test(s)) return 'cookingTime';
   if (/^Pre-heat oven to\b/.test(s)) return 'oven';
   if (/^Serves(?:\s|\.|$)/.test(s)) return 'serves';
@@ -69,7 +69,9 @@ export function parseDocument(source: string): ChefDocument {
     else if (!line.text.trimEnd().endsWith('.'))
       issues.push({ code: 'incomplete-title', range: line.range });
   }
-  for (const paragraph of scanParagraphs(source)) {
+  const paragraphs = scanParagraphs(source);
+  for (let index = 0; index < paragraphs.length; index++) {
+    const paragraph = paragraphs[index];
     const first = paragraph.lines[0];
     const kind = classify(first.text);
     if (!current) {
@@ -84,6 +86,8 @@ export function parseDocument(source: string): ChefDocument {
     }
     if (kind) {
       const recipe = current!;
+      if ((kind === 'ingredients' || kind === 'method') && !first.text.trimEnd().endsWith('.'))
+        issues.push({ code: 'incomplete-header', range: first.range });
       const previous = recipe.sections[recipe.sections.length - 1];
       if (recipe.sections.some(s => s.kind === kind))
         issues.push({ code: 'duplicate-section', range: first.range });
@@ -99,6 +103,9 @@ export function parseDocument(source: string): ChefDocument {
       const ingredients = kind === 'ingredients' ? lines.map(parseIngredient) : [];
       const metadata = kind === 'cookingTime' || kind === 'oven' || kind === 'serves'
         ? parseMetadata(first) : null;
+      if ((kind === 'cookingTime' || kind === 'oven' || kind === 'serves') && lines.length)
+        issues.push({ code: 'unexpected-section-body',
+          range: { start: lines[0].range.start, end: paragraph.range.end } });
       for (const ingredient of ingredients)
         if (!ingredient.name) issues.push({ code: 'missing-ingredient-name', range: ingredient.range });
       if ((kind === 'cookingTime' || kind === 'oven' || kind === 'serves') && !metadata)
@@ -107,7 +114,9 @@ export function parseDocument(source: string): ChefDocument {
         lines, sentences, instructions: sentences.map(parseInstruction), ingredients, metadata });
       recipe.range = { start: recipe.range.start, end: paragraph.range.end };
     } else if (current!.sections.some(s => s.kind === 'method' || s.kind === 'serves') &&
-        paragraph.lines.length === 1) {
+        paragraph.lines.length === 1 &&
+        (first.text.trimEnd().endsWith('.') || index === paragraphs.length - 1 ||
+         classify(paragraphs[index + 1].lines[0].text) !== undefined)) {
       finish();
       begin(first);
     } else {
