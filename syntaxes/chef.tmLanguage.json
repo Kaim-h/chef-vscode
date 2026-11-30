@@ -90,7 +90,7 @@
           "match": "^[ \\t]*(Serves)[ \\t]+(\\d+)(\\.)",
           "captures": {
             "1": {
-              "name": "keyword.control.chef"
+              "name": "keyword.other.serves.chef"
             },
             "2": {
               "name": "constant.numeric.chef"
