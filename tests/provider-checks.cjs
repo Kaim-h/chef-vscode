@@ -160,7 +160,8 @@ async function runProviderChecks(assert) {
   repair.replace(broken.uri, new vscode.Range(broken.positionAt(0), broken.positionAt(brokenSource.length)),
     'Cream.\n\nIngredients.\n2 g sugar\n\nMethod.\nPut sugar into mixing bowl.');
   assert.equal(await vscode.workspace.applyEdit(repair), true);
-  await until(() => chefDiagnostics(broken).length === 0, 'stale diagnostics cleared after repair');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.deepEqual(chefDiagnostics(broken), [], 'repair remains clear after debounce');
   // A second invalid edit confirms that the document is still monitored.
   const damage = new vscode.WorkspaceEdit();
   const end = broken.positionAt(broken.getText().length);
@@ -169,6 +170,32 @@ async function runProviderChecks(assert) {
   await until(() => chefDiagnostics(broken).some(d => d.code === 'incomplete-sentence'), 'diagnostics refresh after subsequent edit');
   const plain = await vscode.workspace.openTextDocument({ language: 'plaintext', content: brokenSource });
   assert.deepEqual(chefDiagnostics(plain), []);
+  // Wait beyond debounce for negative cases; positive controls verify publication.
+  const prefixForPeriods = 'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\n';
+  const cases = [
+    ['final method period', 'Put sugar into mixing bowl\n\nServes 1.', ['incomplete-sentence']],
+    ['intermediate period (current structural limitation)', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', []],
+    ['same-line sentences', 'Put sugar into mixing bowl. Add sugar.\n\nServes 1.', []],
+    ['wrapped instruction', 'Put sugar into\n mixing bowl.\n\nServes 1.', []],
+    ['missing paragraph boundary (current structural limitation)', 'Put sugar into mixing bowl\nServes 1.', []],
+    ['incomplete Serves', 'Put sugar into mixing bowl.\n\nServes 1', ['incomplete-metadata']],
+    ['missing period at EOF', 'Put sugar into mixing bowl', ['incomplete-sentence']]
+  ];
+  const periodDocs = [];
+  for (const [name, body, codes] of cases) {
+    const doc = await vscode.workspace.openTextDocument({language:'chef', content:prefixForPeriods + body});
+    periodDocs.push({name, doc, codes});
+  }
+  for (const {name, doc, codes} of periodDocs.filter(c => c.codes.length)) {
+    await until(() => chefDiagnostics(doc).length > 0, name + ': diagnostics published');
+    assert.deepEqual(chefDiagnostics(doc).map(d => d.code).sort(), codes, name);
+  }
+  await new Promise(resolve => setTimeout(resolve, 500));
+  for (const {name, doc, codes} of periodDocs) {
+    assert.deepEqual(chefDiagnostics(doc).map(d => d.code).sort(), codes, name);
+    console.log('Chef punctuation baseline: ' + name + ': ' + JSON.stringify(codes));
+  }
+  assert.deepEqual(chefDiagnostics(plain), [], 'plaintext after debounce');
   console.log('Chef structural diagnostics checks passed');
 }
 
