@@ -6,6 +6,10 @@ Language support for Chef, the culinary esoteric programming language designed b
 
 Early editing alpha. The extension recognizes `.chef` files, provides snippets and TextMate highlighting, and includes initial hover, go-to-definition, context-aware completion, outline, folding and structural diagnostics. Desktop and Chromium web provider integration have passed automated tests on VS Code 1.90.2. The extension does not execute Chef recipes or establish interpreter conformance. An unpublished VSIX has passed clean-profile desktop installation tests, and initial maintainer testing in GitHub Codespaces confirmed browser-accessible editing. Standalone vscode.dev installation is not yet verified. See [Alpha testing](docs/alpha-testing.md) for installation and limitations.
 
+## Color themes
+
+Chef Sorbet is the recommended default of the optional dark theme collection. Choose it explicitly with Preferences: Color Theme, or select Chef Prismatic, Orchard, Neon Confection or Bloom. Installing Chef does not change your active theme. Palette data lives in `themes/palettes.json`; run `npm run generate:themes` to regenerate the shared theme rules. The initial themes customize editor foreground/background and Chef syntax, not the entire workbench.
+
 ## Development transparency
 
 This project is human-directed and substantially AI-developed. Most of its initial implementation is generated using AI, which also contributes to architectural proposals, testing, documentation and code review.
