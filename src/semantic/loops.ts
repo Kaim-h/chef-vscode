@@ -51,8 +51,10 @@ interface State {
  * Unrecognized/incomplete sentences terminate the analysis conservatively.
  */
 export function analyzeLoops(recipe: RecipeSelection, matcher: VerbMatcher = regularVerbEvidence,
-    maxPaths = 128): LoopAnalysis {
+    maxPaths = 128, maxWork = 100000): LoopAnalysis {
   if (!Number.isSafeInteger(maxPaths) || maxPaths < 1) throw new RangeError('Invalid path limit');
+  if (!Number.isSafeInteger(maxWork) || maxWork < 1) throw new RangeError('Invalid work limit');
+  let work = 0;
   let states: State[] = [{ choices: [], stack: [], pairs: [], exits: [], unmatchedClosings: [] }];
   let truncated = false;
   for (const [index, instruction] of recipe.instructions.entries()) {
@@ -61,8 +63,16 @@ export function analyzeLoops(recipe: RecipeSelection, matcher: VerbMatcher = reg
     for (const state of states) {
       for (const candidate of instruction.preferred) {
         if (next.length >= maxPaths) { truncated = true; break; }
-        const copy: State = { choices: [...state.choices, candidate], stack: [...state.stack],
-          pairs: [...state.pairs], exits: [...state.exits], unmatchedClosings: [...state.unmatchedClosings] };
+        // Single-choice steps own their state and need no array copying.
+        // Charge branching copies against a separate work budget.
+        work += instruction.preferred.length === 1 ? 1 :
+          1 + state.choices.length + state.stack.length + state.pairs.length +
+          state.exits.length + state.unmatchedClosings.length;
+        if (work > maxWork) return { paths: [], truncated: true };
+        const copy: State = instruction.preferred.length === 1 ? state :
+          { choices: [...state.choices], stack: [...state.stack], pairs: [...state.pairs],
+            exits: [...state.exits], unmatchedClosings: [...state.unmatchedClosings] };
+        copy.choices.push(candidate);
         const op = candidate.interpretation.operation;
         if (op === 'loopStart') copy.stack.push(index);
         else if (op === 'loopEnd') {
