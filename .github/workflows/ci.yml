@@ -40,15 +40,24 @@ jobs:
           curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
           mkdir "$RUNNER_TEMP/vscode"
           tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
-      - name: Run editor smoke checks
+      - name: Run editor smoke checks and capture theme previews
         run: |
-          xvfb-run -a "$RUNNER_TEMP/vscode/code" \
+          command -v import
+          export CHEF_SCREENSHOT_DIR="$RUNNER_TEMP/chef-screenshots"
+          mkdir -p "$CHEF_SCREENSHOT_DIR"
+          xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
             --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
             --disable-workspace-trust --disable-extensions \
             --user-data-dir="$RUNNER_TEMP/chef-user-data" \
             --extensions-dir="$RUNNER_TEMP/chef-extensions" \
             --extensionDevelopmentPath="$GITHUB_WORKSPACE" \
             --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
+      - name: Upload theme previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: chef-theme-previews
+          path: ${{ runner.temp }}/chef-screenshots/*.png
+          if-no-files-found: error
       - name: Package extension (no publishing)
         run: |
           npx --yes --package=@vscode/vsce@3.6.0 vsce package --no-dependencies --out "$RUNNER_TEMP/chef.vsix"
