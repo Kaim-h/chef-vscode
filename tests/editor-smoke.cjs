@@ -67,7 +67,12 @@ async function run() {
     const call = at('Serve with sauce', 11);
     assert.deepEqual(names(await definitions(call)), ['Sauce']);
     const auxSugar = semantic.positionAt(source.lastIndexOf('Put sugar') + 4);
-    assert.equal(ranges(await definitions(auxSugar))[0].start.line, 14, 'auxiliary scope is independent');
+    const auxDefinitions = await definitions(auxSugar);
+    assert.deepEqual(names(auxDefinitions), ['sugar']);
+    const expectedAux = at('9 g sugar', 4);
+    assert.ok(ranges(auxDefinitions)[0].start.isEqual(expectedAux),
+      'auxiliary scope is independent: expected ' + expectedAux.line + ':' + expectedAux.character +
+      ', got ' + ranges(auxDefinitions)[0].start.line + ':' + ranges(auxDefinitions)[0].start.character);
     assert.deepEqual(await definitions(at('Put sugar')), []);
     // Re-analysis after edits must use the new document version.
     const edit = new vscode.WorkspaceEdit();
