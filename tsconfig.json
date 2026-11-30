@@ -9,6 +9,7 @@
     "skipLibCheck": false
   },
   "include": [
-    "src/parser/**/*.ts"
+    "src/parser/**/*.ts",
+    "src/semantic/**/*.ts"
   ]
 }
