@@ -8,7 +8,7 @@ Early editing alpha. The extension recognizes `.chef` files, provides snippets a
 
 ## Color themes
 
-Chef Sorbet is the recommended default of the optional dark theme collection. Choose it explicitly with Preferences: Color Theme, or select Chef Prismatic, Orchard, Neon Confection or Bloom. Installing Chef does not change your active theme. Palette data lives in `themes/palettes.json`; run `npm run generate:themes` to regenerate the shared theme rules. The initial themes customize editor foreground/background and Chef syntax, not the entire workbench.
+Chef Sorbet is the recommended default of the optional dark theme collection. Choose it explicitly with Preferences: Color Theme, or select Chef Prismatic, Orchard, Neon Confection or Bloom. Installing Chef does not change your active theme. Palette data lives in `themes/palettes.json`; run `npm run generate:themes` to regenerate the shared theme rules. The initial themes customize editor foreground/background and Chef syntax, not the entire workbench. Resolved ingredient references receive semantic highlighting when enabled by the active theme. Maple Mono is an optional recommended typeface; install it locally and select it in editor.fontFamily if desired. No font is bundled.
 
 ## Development transparency
 
