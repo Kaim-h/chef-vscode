@@ -144,6 +144,36 @@ async function run() {
       f.start === structureDoc.positionAt(structureSource.indexOf('\nSauce.') + 1).line &&
       f.end === line('Refrigerate.')), 'auxiliary recipe fold');
     console.log('Chef structure checks passed');
+    const brokenSource = 'Cream.\n\nIngredients.\n2 g\n\nIngredients.\n3 sugar\n\nMethod\nPut sugar';
+    const broken = await vscode.workspace.openTextDocument({ language: 'chef', content: brokenSource });
+    const chefDiagnostics = doc => vscode.languages.getDiagnostics(doc.uri).filter(d => d.source === 'Chef');
+    async function until(predicate, description) {
+      const deadline = Date.now() + 10000;
+      while (!predicate() && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 50));
+      assert.ok(predicate(), description);
+    }
+    const expectedCodes = ['duplicate-section', 'incomplete-header', 'incomplete-sentence', 'missing-ingredient-name'];
+    await until(() => chefDiagnostics(broken).length === expectedCodes.length, 'structural diagnostics published');
+    const issues = chefDiagnostics(broken);
+    assert.deepEqual(issues.map(d => d.code).sort(), expectedCodes);
+    const missingName = issues.find(d => d.code === 'missing-ingredient-name');
+    assert.equal(broken.getText(missingName.range), '2 g');
+    assert.equal(missingName.severity, vscode.DiagnosticSeverity.Error);
+    assert.equal(issues.find(d => d.code === 'incomplete-sentence').severity, vscode.DiagnosticSeverity.Warning);
+    const repair = new vscode.WorkspaceEdit();
+    repair.replace(broken.uri, new vscode.Range(broken.positionAt(0), broken.positionAt(brokenSource.length)),
+      'Cream.\n\nIngredients.\n2 g sugar\n\nMethod.\nPut sugar into mixing bowl.');
+    assert.equal(await vscode.workspace.applyEdit(repair), true);
+    await until(() => chefDiagnostics(broken).length === 0, 'stale diagnostics cleared after repair');
+    // A second invalid edit confirms that the document is still monitored.
+    const damage = new vscode.WorkspaceEdit();
+    const end = broken.positionAt(broken.getText().length);
+    damage.delete(broken.uri, new vscode.Range(end.translate(0, -1), end));
+    assert.equal(await vscode.workspace.applyEdit(damage), true);
+    await until(() => chefDiagnostics(broken).some(d => d.code === 'incomplete-sentence'), 'diagnostics refresh after subsequent edit');
+    const plain = await vscode.workspace.openTextDocument({ language: 'plaintext', content: brokenSource });
+    assert.deepEqual(chefDiagnostics(plain), []);
+    console.log('Chef structural diagnostics checks passed');
     console.log('Chef editor smoke checks passed');
     if (process.env.CHEF_SCREENSHOT_DIR) {
       const { execFileSync } = require('node:child_process');
