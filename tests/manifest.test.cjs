@@ -33,3 +33,19 @@ test('registers valid snippets for Chef', () => {
 test('keeps the initial example available', () => {
   assert.ok(fs.existsSync(path.join(root, 'examples/sweetened-butter.chef')));
 });
+
+
+test('recipe snippet includes output and linked ingredient placeholders', () => {
+  const body = read('snippets/chef.json').Recipe.body;
+  assert.ok(body.includes('${2:100} g ${3:sugar}'));
+  assert.ok(body.includes('Put ${3} into the mixing bowl.'));
+  assert.ok(body.includes('Pour contents of the mixing bowl into the baking dish.'));
+  assert.ok(body.includes('Serves 1.'));
+});
+
+test('retains GPL-3.0-only and dependency-free scaffold', () => {
+  assert.equal(manifest.license, 'GPL-3.0-only');
+  for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+    assert.equal(Object.keys(manifest[field] || {}).length, 0);
+  }
+});
