@@ -93,6 +93,25 @@ jobs:
               assert archive.testzip() is None
           PY
 
+      - name: Install VSIX into clean desktop profile
+        run: |
+          export CHEF_INSTALLED_ROOT="$RUNNER_TEMP/chef-installed-extensions"
+          mkdir -p "$CHEF_INSTALLED_ROOT" "$RUNNER_TEMP/chef-installed-user" "$RUNNER_TEMP/chef-test-driver"
+          "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --install-extension "$RUNNER_TEMP/chef.vsix" --force
+          "$RUNNER_TEMP/vscode/code" --no-sandbox --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions | grep -ix 'Kaim-h.chef-vscode'
+          # A separate development extension hosts the test runner, not Chef.
+          printf '%s\n' '{"name":"chef-test-driver","publisher":"local-test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./index.js","activationEvents":[]}' > "$RUNNER_TEMP/chef-test-driver/package.json"
+          printf '%s\n' 'exports.activate = function () {};' > "$RUNNER_TEMP/chef-test-driver/index.js"
+          xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
+            --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
+            --disable-workspace-trust \
+            --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
+            --extensions-dir="$CHEF_INSTALLED_ROOT" \
+            --extensionDevelopmentPath="$RUNNER_TEMP/chef-test-driver" \
+            --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
+
       - name: Prepare alpha download and extracted web extension
         run: |
           mkdir -p "$RUNNER_TEMP/chef-alpha/web"
