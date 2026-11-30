@@ -41,6 +41,13 @@
         "language": "chef",
         "path": "./snippets/chef.json"
       }
+    ],
+    "grammars": [
+      {
+        "language": "chef",
+        "scopeName": "source.chef",
+        "path": "./syntaxes/chef.tmLanguage.json"
+      }
     ]
   }
 }
