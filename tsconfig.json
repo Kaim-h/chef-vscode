@@ -10,6 +10,7 @@
   },
   "include": [
     "src/parser/**/*.ts",
-    "src/semantic/**/*.ts"
+    "src/semantic/**/*.ts",
+    "src/runtime/**/*.ts"
   ]
 }
