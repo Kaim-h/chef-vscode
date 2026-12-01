@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const { palettes, default: recommended } = require('../themes/palettes.json');
+const editorColors = require('../themes/editor-colors.json');
 const rules = [
   ['recipe', ['entity.name.function.recipe.chef'], 'bold'],
   ['recipe', ['entity.name.function.reference.chef']],
@@ -24,7 +25,7 @@ function theme(p) {
   return {
     name: 'Chef ' + p.name,
     type: p.type || 'dark',
-    colors: {'editor.background': p.background, 'editor.foreground': p.foreground},
+    colors: {'editor.background': p.background, 'editor.foreground': p.foreground, ...editorColors[p.id]},
     tokenColors: rules.map(([key, scope, fontStyle]) => ({scope, settings: {foreground:p[key], fontStyle:fontStyle || ''}})),
     semanticHighlighting: true,
     semanticTokenColors: {'chefIngredient:chef': {foreground:p.ingredient, bold:false, italic:false}}
