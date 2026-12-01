@@ -224,7 +224,8 @@ async function runProviderChecks(assert) {
   const prefixForPeriods = 'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\n';
   const cases = [
     ['final method period', 'Put sugar into mixing bowl\n\nServes 1.', ['incomplete-sentence']],
-    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['unresolved-reference']],
+    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['possible-missing-period']],
+    ['missing period on same line', 'Put sugar into mixing bowl Add sugar.', ['possible-missing-period']],
     ['same-line sentences', 'Put sugar into mixing bowl. Add sugar.\n\nServes 1.', []],
     ['wrapped instruction', 'Put sugar into\n mixing bowl.\n\nServes 1.', []],
     ['missing paragraph boundary', 'Put sugar into mixing bowl\nServes 1.', ['unresolved-reference']],
@@ -251,12 +252,12 @@ async function runProviderChecks(assert) {
   await until(() => chefDiagnostics(refs).length === 3, 'semantic diagnostics published');
   assert.deepEqual(chefDiagnostics(refs).map(d => [d.code, refs.getText(d.range)]), [
     ['missing-ingredient','honey'], ['unrecognized-instruction','Refridgerate.'],
-    ['unresolved-reference','Serve with Sauce.']
+    ['missing-recipe','Sauce']
   ]);
   assert.ok(chefDiagnostics(refs).every(d => d.severity === vscode.DiagnosticSeverity.Warning));
   const fixRefs = new vscode.WorkspaceEdit();
   fixRefs.replace(refs.uri, new vscode.Range(refs.positionAt(0), refs.positionAt(refs.getText().length)),
-    prefixForPeriods + 'Add sugar. Refrigerate.\n\nServes 1');
+    prefixForPeriods + 'Put sugar into mixing bowl. Add sugar. Refrigerate.\n\nServes 1');
   assert.equal(await vscode.workspace.applyEdit(fixRefs), true);
   await until(() => chefDiagnostics(refs).some(d => d.code === 'incomplete-metadata'), 'fresh diagnostic after semantic repair');
   assert.deepEqual(chefDiagnostics(refs).map(d => d.code), ['incomplete-metadata']);
@@ -275,7 +276,7 @@ async function runProviderChecks(assert) {
   declarationEdit.replace(lifecycle.uri, new vscode.Range(3, 2, 3, 7), 'honey');
   assert.equal(await vscode.workspace.applyEdit(declarationEdit), true);
   await until(() => chefDiagnostics(lifecycle).some(d => d.code === 'incomplete-metadata'), 'refresh after declaration edit');
-  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code), ['incomplete-metadata']);
+  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code).sort(), ['incomplete-metadata','possible-bowl-underflow']);
   // Changing language must remove Chef diagnostics even though the text
   // remains malformed. VS Code closes/reopens the language-specific document.
   const plainLifecycle = await vscode.languages.setTextDocumentLanguage(lifecycle, 'plaintext');
@@ -284,7 +285,7 @@ async function runProviderChecks(assert) {
   assert.deepEqual(chefDiagnostics(plainLifecycle), []);
   const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
   await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
-  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
+  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code).sort(), ['incomplete-metadata','possible-bowl-underflow']);
   const loopDoc = await vscode.workspace.openTextDocument({language:'chef',content:
     prefixForPeriods + 'Set aside. Whisk sugar.'});
   await until(() => chefDiagnostics(loopDoc).length === 2, 'loop diagnostics published');
@@ -304,7 +305,54 @@ async function runProviderChecks(assert) {
   await until(()=>chefDiagnostics(loopDoc).length===2,'loop diagnostics restored');
   assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
     ['outside-loop-exit','Set aside.'],['unmatched-loop-closing','frozen']]);
-  console.log('Chef structural, semantic and loop diagnostics checks passed');
+  const morphologyDoc = await vscode.workspace.openTextDocument({language:'chef',content:
+    prefixForPeriods+'Freeze sugar. Beat until freezed.'});
+  await until(()=>chefDiagnostics(morphologyDoc).length===1,'morphology suggestion published');
+  const morph=chefDiagnostics(morphologyDoc)[0];
+  assert.equal(morph.code,'possible-participle-mismatch');
+  assert.equal(morphologyDoc.getText(morph.range),'freezed');
+  assert.equal(morph.severity,vscode.DiagnosticSeverity.Information);
+  assert.equal(morph.message,'Possible participle mismatch for Freeze: dictionary forms are frozen. Custom forms may be intentional.');
+  // Exercise the actual registered code-action and guarded application route.
+  for (const [body,code,title,expected] of [
+    ['Put sugar into mixing bowl','incomplete-sentence','Insert missing period','Put sugar into mixing bowl.'],
+    ['Put sugar into mixing bowl\nAdd sugar.','possible-missing-period','Insert possible missing period','Put sugar into mixing bowl.\nAdd sugar.'],
+    ['Freeze sugar. Beat until freezed.','possible-participle-mismatch','Replace with frozen','Freeze sugar. Beat until frozen.']
+  ]) {
+    const doc=await vscode.workspace.openTextDocument({language:'chef',content:prefixForPeriods+body});
+    await vscode.window.showTextDocument(doc);
+    await until(()=>chefDiagnostics(doc).some(d=>d.code===code),'quick fix diagnostic: '+code);
+    const diagnostic=chefDiagnostics(doc).find(d=>d.code===code);
+    const actions=await vscode.commands.executeCommand('vscode.executeCodeActionProvider',doc.uri,diagnostic.range,'quickfix');
+    const action=actions.find(a=>a.title===title);
+    assert.ok(action && action.command,'registered quick fix: '+title);
+    assert.equal(await vscode.commands.executeCommand(action.command.command,...action.command.arguments),true);
+    assert.equal(doc.getText(),prefixForPeriods+expected);
+    await new Promise(resolve=>setTimeout(resolve,450));
+    assert.ok(!chefDiagnostics(doc).some(d=>d.code===code),'fix clears diagnostic');
+    assert.equal(await vscode.commands.executeCommand(action.command.command,...action.command.arguments),false,'stale fix rejected');
+    assert.equal(doc.getText(),prefixForPeriods+expected);
+  }
+  for (const [source,code,span,repaired] of [
+    ['Cream.\n\nIngredients.\nsugar\n\nMethod.\nPut sugar into mixing bowl.',
+      'possible-uninitialized-ingredient','sugar','Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nPut sugar into mixing bowl.'],
+    [prefixForPeriods+'Clean mixing bowl. Add sugar.',
+      'possible-bowl-underflow','Add sugar.',prefixForPeriods+'Clean mixing bowl. Put sugar into mixing bowl. Add sugar.'],
+    [prefixForPeriods+'Freeze sugar. Beat until frozen.',
+      'possible-nontermination','Freeze',prefixForPeriods+'Freeze sugar. Beat sugar until frozen.']
+  ]) {
+    const doc=await vscode.workspace.openTextDocument({language:'chef',content:source});
+    await until(()=>chefDiagnostics(doc).some(d=>d.code===code),'runtime warning: '+code);
+    const issue=chefDiagnostics(doc).find(d=>d.code===code);
+    assert.equal(doc.getText(issue.range),span);
+    assert.equal(issue.severity,vscode.DiagnosticSeverity.Warning);
+    const edit=new vscode.WorkspaceEdit();
+    edit.replace(doc.uri,new vscode.Range(doc.positionAt(0),doc.positionAt(source.length)),repaired);
+    assert.equal(await vscode.workspace.applyEdit(edit),true);
+    await new Promise(resolve=>setTimeout(resolve,500));
+    assert.deepEqual(chefDiagnostics(doc),[],'runtime repair clears warning: '+code);
+  }
+  console.log('Chef structural, semantic, loop, quick-fix and runtime diagnostic checks passed');
 }
 
 module.exports = { runProviderChecks };

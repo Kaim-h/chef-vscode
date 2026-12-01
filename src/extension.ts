@@ -6,6 +6,7 @@ import { registerNavigation } from './providers/navigation.ts';
 import { registerCompletion } from './providers/completion.ts';
 import { registerStructure } from './providers/structure.ts';
 import { registerHighlighting } from './providers/highlighting.ts';
+import { registerFixes } from './providers/fixes.ts';
 import { registerDiagnostics } from './providers/diagnostics.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
@@ -26,6 +27,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidCloseTextDocument(document => cache.delete(document.uri.toString())),
     vscode.workspace.onDidChangeTextDocument(event => cache.delete(event.document.uri.toString())),
     ...registerStructure(modelFor),
-    ...registerDiagnostics(modelFor)
+    ...registerDiagnostics(modelFor),
+    ...registerFixes(modelFor)
   );
 }
