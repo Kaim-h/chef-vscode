@@ -348,6 +348,10 @@ export class ChefRuntime {
       this.active=false;
     }
   }
+  /** Lightweight status for execution drivers; does not copy utensil state. */
+  status(): Pick<RuntimeSnapshot,'done'|'awaitingInput'|'output'|'recipe'|'instruction'> {
+    return {done:this.done,awaitingInput:this.waiting,output:this.output,recipe:this.recipe.title,instruction:this.ip};
+  }
   snapshot():RuntimeSnapshot {
     const copy=(map:Map<number,Value[]>)=>new Map([...map].map(([k,v])=>[k,v.map(cell=>({...cell}))]));
     return {recipe:this.recipe.title,instruction:this.ip,done:this.done,
