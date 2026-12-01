@@ -131,6 +131,22 @@ async function runProviderChecks(assert) {
     const found=await vscode.commands.executeCommand('vscode.executeDefinitionProvider',loopFeatures.uri,loopAt(from));
     assert.deepEqual(ranges(found).map(range=>loopFeatures.getText(range)),[to]);
   }
+  // Unlike executeDefinitionProvider, this exercises the actual cursor jump.
+  const loopEditor = await vscode.window.showTextDocument(loopFeatures);
+  for (const [from,to] of [['Freeze','frozen'],['frozen','Freeze'],['Grind','ground'],['ground','Grind']]) {
+    const position = loopAt(from);
+    loopEditor.selection = new vscode.Selection(position,position);
+    await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+    assert.ok(loopEditor.selection.active.isEqual(loopAt(to)), 'actual cursor jump: '+from+' to '+to);
+  }
+  const endOfVerb = loopAt('Freeze').translate(0,'Freeze'.length);
+  loopEditor.selection = new vscode.Selection(endOfVerb,endOfVerb);
+  await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+  assert.ok(loopEditor.selection.active.isEqual(loopAt('frozen')), 'jump from end of verb');
+  const operandPosition = loopAt('Freeze').translate(0,'Freeze '.length);
+  loopEditor.selection = new vscode.Selection(operandPosition,operandPosition);
+  await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+  assert.ok(loopEditor.selection.active.isEqual(operandPosition), 'no jump on ingredient');
   const loopHover=await vscode.commands.executeCommand('vscode.executeHoverProvider',loopFeatures.uri,loopAt('Freeze'));
   const loopHoverText = loopHover.flatMap(h=>h.contents).map(c=>typeof c==='string'?c:c.value).join('\n').replace(/&nbsp;|\u00a0/g,' ');
   assert.ok(loopHoverText.includes('Loop opening'), 'loop hover describes opening: '+loopHoverText);
