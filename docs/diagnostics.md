@@ -53,6 +53,10 @@ Warnings are suppressed if the recipe contains unresolved or incomplete instruct
 
 A possible-participle-mismatch is informational, not a syntax error. Only agreed structural loop partners with known dictionary forms and an unmatched simple regularized ending (such as Freeze/freezed) qualify. The message lists known participles and acknowledges intentional custom forms. Unknown verb roots, other unusual endings, unresolved or truncated structures do not trigger it.
 
+## Quick fixes
+
+Chef offers individual Quick Fix actions for incomplete title/header/sentence periods, a unique possible missing period, and dictionary regularization hints. Actions preserve surrounding whitespace, present dictionary variants separately, and preserve ordinary uppercase/title-case spelling. They do not invent declarations or rewrite unknown custom verbs. Application rechecks the current document version, source range, replacement, language and active editor; stale actions are rejected rather than applying to a changed document. No automatic fixes or fix-all are offered.
+
 ## Deferred checks
 
 Comprehensive negative morphology validation, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
