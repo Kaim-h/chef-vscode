@@ -50,7 +50,7 @@ async function runProviderChecks(assert) {
   // Exercise the registered semantic-token provider, including refresh after edits.
   const highlightDoc = await vscode.workspace.openTextDocument({language:'chef',content:
     'Cream.\n\nIngredients.\n2 brown sugar\n3 eggs\n4 the eggs\n\nMethod.\nPut brown sugar into mixing bowl. Add the eggs. Put missing into mixing bowl.'});
-  async function highlighted(doc) {
+  async function highlighted(doc, typed = false) {
     const legend = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend',doc.uri);
     assert.ok(legend);
     const result = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens',doc.uri);
@@ -61,9 +61,10 @@ async function runProviderChecks(assert) {
       const [dl,dc,length,type,modifiers]=result.data.slice(i,i+5);
       line+=dl;
       column=dl?dc:column+dc;
-      assert.equal(legend.tokenTypes[type],'chefIngredient');
+      if (!typed) assert.equal(legend.tokenTypes[type],'chefIngredient');
       assert.equal(modifiers,0);
-      texts.push(doc.lineAt(line).text.slice(column,column+length));
+      const text = doc.lineAt(line).text.slice(column,column+length);
+      texts.push(typed ? [legend.tokenTypes[type], text] : text);
     }
     return texts;
   }
@@ -86,7 +87,7 @@ async function runProviderChecks(assert) {
     // word suggestions and snippets. Test only Chef's semantic suggestions.
     const items = result.items.filter(item =>
       item.detail === 'Chef instruction' || item.detail === 'Recipe' ||
-      item.detail?.startsWith('Ingredient · initial value: '));
+      item.detail?.startsWith('Ingredient · initial value: ') || item.detail?.startsWith('Loop participle · '));
     return { doc, items };
   }
   const prefix = 'Cream.\n\nIngredients.\n2 g brown sugar\n3 eggs\n\nMethod.\n';
@@ -113,7 +114,34 @@ async function runProviderChecks(assert) {
   assert.ok(!labels(prose.items).includes('sugar'));
   const mid = await complete(prefix + 'Put brown s|ugar into mixing bowl.', '|');
   assert.ok(!labels(mid.items).includes('brown sugar'));
-  console.log('Chef semantic completion checks passed');
+  const inner = await complete(prefix+'Freeze eggs. Grind brown sugar. Beat until gr|','|');
+  assert.deepEqual(labels(inner.items),['ground']);
+  assert.equal(inner.doc.getText(inner.items[0].range.replacing ?? inner.items[0].range),'gr');
+  const outer = await complete(prefix+'Freeze eggs. Grind brown sugar. Beat until ground. Beat until fr|.','|');
+  assert.deepEqual(labels(outer.items),['frozen']);
+  const ambiguousLoop = await complete(prefix+'Add eggs. Beat until ad|','|');
+  assert.deepEqual(labels(ambiguousLoop.items),[]);
+  const loopSource = prefix+'Freeze eggs.\nGrind brown sugar.\nSet aside.\nBeat until ground.\nBeat until frozen.';
+  const loopFeatures = await vscode.workspace.openTextDocument({language:'chef',content:loopSource});
+  const loopAt = word=>loopFeatures.positionAt(loopSource.indexOf(word));
+  for(const [from,to] of [['Freeze','frozen'],['frozen','Freeze'],['Grind','ground'],['ground','Grind']]){
+    const found=await vscode.commands.executeCommand('vscode.executeDefinitionProvider',loopFeatures.uri,loopAt(from));
+    assert.deepEqual(ranges(found).map(range=>loopFeatures.getText(range)),[to]);
+  }
+  const loopHover=await vscode.commands.executeCommand('vscode.executeHoverProvider',loopFeatures.uri,loopAt('Freeze'));
+  assert.ok(loopHover.some(h=>h.contents.some(c=>(typeof c==='string'?c:c.value).includes('dictionary-match'))));
+  assert.deepEqual(await highlighted(loopFeatures,true),[
+    ['chefLoopOpening','Freeze'],['chefIngredient','eggs'],
+    ['chefLoopOpening','Grind'],['chefIngredient','brown sugar'],
+    ['chefLoopClosing','ground'],['chefLoopClosing','frozen']]);
+  const loopFolds=await vscode.commands.executeCommand('vscode.executeFoldingRangeProvider',loopFeatures.uri);
+  assert.ok(loopFolds.some(f=>f.start===loopAt('Freeze').line&&f.end===loopAt('frozen').line));
+  assert.ok(loopFolds.some(f=>f.start===loopAt('Grind').line&&f.end===loopAt('ground').line));
+  const inlineLoop=await vscode.workspace.openTextDocument({language:'chef',content:
+    prefix+'Refrigerate. Freeze eggs.\nBeat until frozen. Refrigerate.'});
+  const inlineFolds=await vscode.commands.executeCommand('vscode.executeFoldingRangeProvider',inlineLoop.uri);
+  assert.ok(!inlineFolds.some(f=>f.start===prefix.split('\n').length-1),'do not fold unrelated inline instructions');
+  console.log('Chef semantic completion and loop editing checks passed');
   const structureSource = [
     'Cream.', '', 'A brief note.', 'A second line.', '',
     'Ingredients.', '2 g sugar', '3 ml sugar', '',
