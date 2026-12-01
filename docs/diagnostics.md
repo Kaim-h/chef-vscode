@@ -47,10 +47,14 @@ Valid wrapped instructions and multiple sentences on a line remain supported. Be
 | unmatched-loop-closing | No opening is paired with the closing in any retained exhaustive path. |
 | outside-loop-exit | Set aside has no enclosing loop in any retained exhaustive path. |
 
-Warnings are suppressed if the recipe contains unresolved or incomplete instructions, relevant structural errors or a truncated search. Known dictionary forms and provisional spelling rules are positive evidence; unknown morphology never alone proves a mismatch. Structurally paired verbs may still have unknown morphology. A balanced path does not establish runtime validity.
+Warnings are suppressed if the recipe contains unresolved or incomplete instructions, relevant structural errors or a truncated search. Known dictionary forms and provisional spelling rules are positive evidence; unknown morphology never alone proves a mismatch; a separate informational hint covers likely regularization mistakes. Structurally paired verbs may still have unknown morphology. A balanced path does not establish runtime validity.
+
+## Linguistic hints
+
+A possible-participle-mismatch is informational, not a syntax error. Only agreed structural loop partners with known dictionary forms and an unmatched simple regularized ending (such as Freeze/freezed) qualify. The message lists known participles and acknowledges intentional custom forms. Unknown verb roots, other unusual endings, unresolved or truncated structures do not trigger it.
 
 ## Deferred checks
 
-Negative morphology validation, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
+Comprehensive negative morphology validation, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
 
 The same cached semantic model is used by desktop and web providers. Diagnostics are cleared on edits and refreshed after a 200 ms debounce; close cancels pending work. Tests cover actual provider publication, source ranges, edits and language changes. See the PR checks for verification of each build and the alpha guide for manual evaluation.
