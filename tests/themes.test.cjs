@@ -6,9 +6,9 @@ const path=require('node:path');
 const {theme,contributions}=require('../scripts/generate-themes.cjs');
 const data=require('../themes/palettes.json');
 const manifest=require('../package.json');
-test('five optional themes, Sorbet recommended first, no automatic theme setting',()=>{
+test('ten optional themes, Sorbet recommended first, no automatic theme setting',()=>{
   assert.equal(data.default,'sorbet');
-  assert.equal(data.palettes.length,5);
+  assert.equal(data.palettes.length,10);
   assert.deepEqual(manifest.contributes.themes,contributions());
   assert.equal(contributions()[0].label,'Chef Sorbet');
   assert.equal(manifest.contributes.configurationDefaults?.['workbench.colorTheme'],undefined);
@@ -17,7 +17,27 @@ test('generated themes match palette data and shared rules',()=>{
   for(const p of data.palettes){
     assert.equal(fs.readFileSync(path.join(__dirname,'../themes',p.id+'.json'),'utf8'),JSON.stringify(theme(p),null,2)+'\n');
     for(const [key,value] of Object.entries(p)){
-      if(key!=='id'&&key!=='name') assert.match(value,/^#[0-9a-f]{6}$/i);
+      if(key!=='id'&&key!=='name'&&key!=='type') assert.match(value,/^#[0-9a-f]{6}$/i);
+    }
+  }
+});
+
+function luminance(hex) {
+  const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+    .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b;
+}
+test('light counterparts preserve hue roles and meet 4.5:1 editor text contrast floor',()=>{
+  const light=data.palettes.filter(p=>p.type==='light');
+  assert.equal(light.length,5);
+  for(const p of light){
+    assert.ok(data.palettes.some(d=>d.id+'-light'===p.id&&!d.type));
+    assert.equal(theme(p).type,'light');
+    assert.equal(contributions().find(c=>c.path==='./themes/'+p.id+'.json').uiTheme,'vs');
+    for(const [k,v] of Object.entries(p)){
+      if(['id','name','type','background'].includes(k)) continue;
+      const a=luminance(v),b=luminance(p.background);
+      assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,p.id+' '+k);
     }
   }
 });
