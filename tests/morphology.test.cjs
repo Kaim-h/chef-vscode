@@ -32,3 +32,39 @@ test('default semantic model uses dictionary evidence without rejecting custom m
     assert.equal(model.recipes[0].paths[0].pairs[0].evidence,evidence);
   }
 });
+
+test('broad AGID data supplies additional irregular and regular verb forms', () => {
+  for (const [base,form] of [['Overeat','overeaten'],['Rewrite','rewritten'],
+    ['Misunderstand','misunderstood'],['Proofread','proofread'],['Admit','admitted'],
+    ['Format','formatted'],['Enrol','enrolled']]) {
+    assert.equal(verbEvidence(base,form),'dictionary-match');
+  }
+  assert.equal(verbEvidence('Overeat','overate'),'unknown');
+  assert.equal(verbEvidence('Rewrite','rewrote'),'unknown');
+  assert.equal(verbEvidence('Format','formated'),'unknown');
+  assert.equal(verbEvidence('Glorp','glorped'),'regular-match');
+});
+test('AGID extraction rejects uncertain POS, flagged forms and obscure variants', () => {
+  const {extract} = require('../scripts/generate-agid.cjs');
+  const result = extract([
+    'freeze V: froze | frozen | freezing | freezes',
+    'glorp V?: glorped | glorping | glorps',
+    'mix V: mixed, mixt 2, mixxed?, mixed< 1 | mixing | mixes',
+    'travel V: traveled, travelled 1 | traveling | travels',
+    'be V: was | were | been | being | am | are | is | are',
+    'wit V: wist | witting | wot | wit | wit',
+    'may V: might | may'
+  ].join('\n'));
+  assert.deepEqual(result,{be:['been'],freeze:['frozen'],mix:['mixed'],travel:['traveled','travelled'],wit:['wist']});
+});
+test('vendored AGID dataset and original notice remain intact', () => {
+  const {agidParticiples}=require('../src/semantic/agid-participles.ts');
+  const {createHash}=require('node:crypto');
+  const fs=require('node:fs'),path=require('node:path');
+  assert.equal(Object.keys(agidParticiples).length,8704);
+  assert.equal(Object.values(agidParticiples).reduce((n,forms)=>n+forms.length,0),9026);
+  const readme=fs.readFileSync(path.join(__dirname,'../data/agid/README'));
+  assert.equal(createHash('sha256').update(readme).digest('hex'),'d7e5fee4bd2d370c231581679e9d4f4a099cef0629f44aa64e0b0b46ed8a8167');
+  const {render}=require('../scripts/generate-agid.cjs');
+  assert.equal(fs.readFileSync(path.join(__dirname,'../src/semantic/agid-participles.ts'),'utf8'),render(agidParticiples));
+});
