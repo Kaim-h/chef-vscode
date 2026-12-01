@@ -103,3 +103,21 @@ test('recovery search is bounded and ambiguous insertion points are suppressed',
   assert.equal(recoverPeriod(r.selection.instructions[0].references.instruction.sentence,
     m.selection.references.symbols,r.selection.references.scope),undefined);
 });
+
+test('dictionary hints flag likely regularization without rejecting arbitrary morphology', () => {
+  const {morphologyIssues}=require('../src/semantic/morphology-diagnostics.ts');
+  for (const [opening,closing,forms] of [
+    ['Freeze','freezed',['frozen']],['Overeat','overeated',['overeaten']],
+    ['Freeze','frozen',[]],['Glorp','glorped',[]],['Freeze','frozzen',[]],
+    ['Hurt','hurt',[]],['Burn','burnt',[]]
+  ]) {
+    const source=prefix+opening+' sugar. Beat until '+closing+'.';
+    const issues=morphologyIssues(analyzeDocument(source),source);
+    assert.deepEqual(issues.flatMap(i=>i.forms),forms,opening+' / '+closing);
+    if(forms.length) assert.equal(source.slice(issues[0].range.start,issues[0].range.end),closing);
+  }
+  const broken=prefix+'Freeze sugar. Beat until freezed';
+  assert.deepEqual(morphologyIssues(analyzeDocument(broken),broken),[]);
+  const ambiguous=prefix+'Add sugar. Freeze sugar. Beat until freezed.';
+  assert.deepEqual(morphologyIssues(analyzeDocument(ambiguous,{maxPaths:1}),ambiguous),[]);
+});
