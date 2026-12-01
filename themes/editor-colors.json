@@ -1,0 +1,122 @@
+{
+  "sorbet": {
+    "editorLineNumber.foreground": "#A694AE",
+    "editorLineNumber.activeForeground": "#B980F5",
+    "editor.lineHighlightBorder": "#583F76",
+    "editor.selectionBackground": "#29273D",
+    "editor.selectionForeground": "#FFFFFF",
+    "editor.inactiveSelectionBackground": "#232134",
+    "editor.selectionHighlightBackground": "#1D2327",
+    "editor.wordHighlightBackground": "#261E34",
+    "editor.wordHighlightStrongBackground": "#2D1E37",
+    "editorCursor.foreground": "#F3E6F1"
+  },
+  "prismatic": {
+    "editorLineNumber.foreground": "#94A0AE",
+    "editorLineNumber.activeForeground": "#55B8E8",
+    "editor.lineHighlightBorder": "#30546E",
+    "editor.selectionBackground": "#292639",
+    "editor.selectionForeground": "#FFFFFF",
+    "editor.inactiveSelectionBackground": "#232030",
+    "editor.selectionHighlightBackground": "#1F2122",
+    "editor.wordHighlightBackground": "#1D212E",
+    "editor.wordHighlightStrongBackground": "#281C33",
+    "editorCursor.foreground": "#E6EDF3"
+  },
+  "orchard": {
+    "editorLineNumber.foreground": "#AE9C94",
+    "editorLineNumber.activeForeground": "#F59980",
+    "editor.lineHighlightBorder": "#6E493F",
+    "editor.selectionBackground": "#36292D",
+    "editor.selectionForeground": "#FFFFFF",
+    "editor.inactiveSelectionBackground": "#292123",
+    "editor.selectionHighlightBackground": "#1E1F24",
+    "editor.wordHighlightBackground": "#28201E",
+    "editor.wordHighlightStrongBackground": "#2C291E",
+    "editorCursor.foreground": "#F3F0E6"
+  },
+  "neon-confection": {
+    "editorLineNumber.foreground": "#AE94A6",
+    "editorLineNumber.activeForeground": "#F084D9",
+    "editor.lineHighlightBorder": "#6C3E60",
+    "editor.selectionBackground": "#342634",
+    "editor.selectionForeground": "#FFFFFF",
+    "editor.inactiveSelectionBackground": "#261C24",
+    "editor.selectionHighlightBackground": "#1A1E1D",
+    "editor.wordHighlightBackground": "#281A21",
+    "editor.wordHighlightStrongBackground": "#2C1A1C",
+    "editorCursor.foreground": "#F3E6E8"
+  },
+  "bloom": {
+    "editorLineNumber.foreground": "#A392AC",
+    "editorLineNumber.activeForeground": "#A080F5",
+    "editor.lineHighlightBorder": "#4C4075",
+    "editor.selectionBackground": "#232737",
+    "editor.selectionForeground": "#FFFFFF",
+    "editor.inactiveSelectionBackground": "#212433",
+    "editor.selectionHighlightBackground": "#1B2424",
+    "editor.wordHighlightBackground": "#211F32",
+    "editor.wordHighlightStrongBackground": "#2A1F35",
+    "editorCursor.foreground": "#DCD5E1"
+  },
+  "sorbet-light": {
+    "editorLineNumber.foreground": "#67586F",
+    "editorLineNumber.activeForeground": "#6631A5",
+    "editor.lineHighlightBorder": "#BE9FD3",
+    "editor.selectionBackground": "#EBDDEC",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#E8DAEA",
+    "editor.selectionHighlightBackground": "#E7DEE3",
+    "editor.wordHighlightBackground": "#EBD8EB",
+    "editor.wordHighlightStrongBackground": "#ECD4E8",
+    "editorCursor.foreground": "#302638"
+  },
+  "prismatic-light": {
+    "editorLineNumber.foreground": "#545B6A",
+    "editorLineNumber.activeForeground": "#00658D",
+    "editor.lineHighlightBorder": "#8AB7CE",
+    "editor.selectionBackground": "#D9E1F2",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#D8DFF1",
+    "editor.selectionHighlightBackground": "#D9E3E7",
+    "editor.wordHighlightBackground": "#D1E1EF",
+    "editor.wordHighlightStrongBackground": "#DBDAF1",
+    "editorCursor.foreground": "#292633"
+  },
+  "orchard-light": {
+    "editorLineNumber.foreground": "#6B5A50",
+    "editorLineNumber.activeForeground": "#A4452C",
+    "editor.lineHighlightBorder": "#D6A98E",
+    "editor.selectionBackground": "#F1DEC9",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#EFDBC6",
+    "editor.selectionHighlightBackground": "#E9DFCC",
+    "editor.wordHighlightBackground": "#F0DCC1",
+    "editor.wordHighlightStrongBackground": "#EBDDBB",
+    "editorCursor.foreground": "#302D24"
+  },
+  "neon-confection-light": {
+    "editorLineNumber.foreground": "#6B5364",
+    "editorLineNumber.activeForeground": "#9F277F",
+    "editor.lineHighlightBorder": "#D699B9",
+    "editor.selectionBackground": "#F2D9DB",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#F0D5D9",
+    "editor.selectionHighlightBackground": "#E7DCD5",
+    "editor.wordHighlightBackground": "#F3D4D6",
+    "editor.wordHighlightStrongBackground": "#F4D2D1",
+    "editorCursor.foreground": "#34272D"
+  },
+  "bloom-light": {
+    "editorLineNumber.foreground": "#60576F",
+    "editorLineNumber.activeForeground": "#6134AD",
+    "editor.lineHighlightBorder": "#B59EDB",
+    "editor.selectionBackground": "#E0DBF4",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#DDD8F2",
+    "editor.selectionHighlightBackground": "#DEDBEA",
+    "editor.wordHighlightBackground": "#E0D5F3",
+    "editor.wordHighlightStrongBackground": "#E3D1F1",
+    "editorCursor.foreground": "#302B3C"
+  }
+}
