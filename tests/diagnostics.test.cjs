@@ -147,3 +147,42 @@ test('quick fixes do not invent declarations or rewrite unknown custom forms', (
     assert.deepEqual(suggestedFixes(analyzeDocument(source),source),[]);
   }
 });
+
+test('runtime prefix analysis tracks initialization and independent bowl depth', () => {
+  const {runtimeIssues}=require('../src/semantic/runtime-diagnostics.ts');
+  const pre='Cream.\n\nIngredients.\nsugar\n2 butter\n\nMethod.\n';
+  for(const [body,codes] of [
+    ['Put sugar into mixing bowl.',['possible-uninitialized-ingredient']],
+    ['Take sugar from refrigerator. Put sugar into mixing bowl.',[]],
+    ['Put butter into mixing bowl. Fold sugar into mixing bowl. Put sugar into mixing bowl.',[]],
+    ['Fold sugar into mixing bowl.',['possible-bowl-underflow']],
+    ['Add butter.',['possible-bowl-underflow']],
+    ['Put butter into mixing bowl. Clean mixing bowl. Remove butter.',['possible-bowl-underflow']],
+    ['Put butter into 1st mixing bowl. Fold sugar into 2nd mixing bowl.',['possible-bowl-underflow']],
+    ['Put butter into 1st mixing bowl. Fold sugar into mixing bowl.',[]],
+    ['Refrigerate. Put sugar into mixing bowl.',[]]
+  ]) assert.deepEqual(runtimeIssues(analyzeDocument(pre+body)).map(i=>i.code),codes,body);
+});
+test('runtime loop hints require known nonzero condition, unchanged value and no possible exit', () => {
+  const {runtimeIssues}=require('../src/semantic/runtime-diagnostics.ts');
+  const pre='Cream.\n\nIngredients.\n2 sugar\n3 butter\n0 salt\n\nMethod.\n';
+  for(const [body,codes] of [
+    ['Freeze sugar. Beat until frozen.',['possible-nontermination']],
+    ['Freeze sugar. Beat butter until frozen.',['possible-nontermination']],
+    ['Freeze sugar. Beat sugar until frozen.',[]],
+    ['Freeze sugar. Set aside. Beat until frozen.',[]],
+    ['Freeze sugar. Take sugar from refrigerator. Beat until frozen.',[]],
+    ['Freeze salt. Beat until frozen.',[]],
+    ['Glorp sugar. Beat until glorpt.',[]],
+    ['Take sugar from refrigerator. Freeze sugar. Beat until frozen.',[]],
+    ['Freeze sugar. Refrigerate. Beat until frozen.',[]]
+  ]) assert.deepEqual(runtimeIssues(analyzeDocument(pre+body)).map(i=>i.code),codes,body);
+});
+test('runtime analysis suppresses unknown auxiliary bowl depth and broken structure', () => {
+  const {runtimeIssues}=require('../src/semantic/runtime-diagnostics.ts');
+  const source='Cream.\n\nMethod.\nServe with Sauce.\n\nSauce.\n\nIngredients.\n2 sugar\n\nMethod.\nAdd sugar.';
+  assert.deepEqual(runtimeIssues(analyzeDocument(source)),[]);
+  assert.deepEqual(runtimeIssues(analyzeDocument(source.replace('Add sugar.','Clean mixing bowl. Add sugar.'))).map(i=>i.code),['possible-bowl-underflow']);
+  assert.deepEqual(runtimeIssues(analyzeDocument(prefix+'Add sugar. Freeze sugar.')),[]);
+  assert.deepEqual(runtimeIssues(analyzeDocument(prefix+'Add sugar.',{maxPaths:1})),[]);
+});
