@@ -316,7 +316,7 @@ async function runProviderChecks(assert) {
   // Exercise the actual registered code-action and guarded application route.
   for (const [body,code,title,expected] of [
     ['Put sugar into mixing bowl','incomplete-sentence','Insert missing period','Put sugar into mixing bowl.'],
-    ['Put sugar into mixing bowl\\nAdd sugar.','possible-missing-period','Insert possible missing period','Put sugar into mixing bowl.\\nAdd sugar.'],
+    ['Put sugar into mixing bowl\nAdd sugar.','possible-missing-period','Insert possible missing period','Put sugar into mixing bowl.\nAdd sugar.'],
     ['Freeze sugar. Beat until freezed.','possible-participle-mismatch','Replace with frozen','Freeze sugar. Beat until frozen.']
   ]) {
     const doc=await vscode.workspace.openTextDocument({language:'chef',content:prefixForPeriods+body});
