@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { participles } from './participles.ts';
+import { agidParticiples } from './agid-participles.ts';
 
 export type VerbEvidence = 'dictionary-match' | 'regular-match' | 'unknown';
 export type VerbMatcher = (opening: string, closing: string) => VerbEvidence;
@@ -18,7 +19,8 @@ function key(word: string): string {
 export function participleSuggestions(opening: string): readonly ParticipleSuggestion[] {
   const base = key(opening);
   if (!base) return [];
-  const known = Object.hasOwn(participles, base) ? participles[base] : undefined;
+  const known = Object.hasOwn(participles, base) ? participles[base] :
+    Object.hasOwn(agidParticiples, base) ? agidParticiples[base] : undefined;
   if (known) return known.map(form => ({ form, evidence: 'dictionary-match' }));
   // Only suggest regular spellings for ASCII alphabetic bases. Stress and
   // irregularity are not inferable from spelling; suggestions are provisional.
