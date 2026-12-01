@@ -2,7 +2,7 @@
   "name": "Chef Neon Confection Light",
   "type": "light",
   "colors": {
-    "editor.background": "#FFF6F5",
+    "editor.background": "#FBE5DF",
     "editor.foreground": "#34272D"
   },
   "tokenColors": [
@@ -40,7 +40,7 @@
         "keyword.other.instruction.chef"
       ],
       "settings": {
-        "foreground": "#726400",
+        "foreground": "#6F6200",
         "fontStyle": ""
       }
     },
@@ -70,7 +70,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#4D721F",
+        "foreground": "#496C1D",
         "fontStyle": ""
       }
     },
@@ -79,7 +79,7 @@
         "storage.modifier.unit.dry.chef"
       ],
       "settings": {
-        "foreground": "#267333",
+        "foreground": "#257031",
         "fontStyle": ""
       }
     },
@@ -126,7 +126,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#795D71",
+        "foreground": "#73596B",
         "fontStyle": "italic"
       }
     },
