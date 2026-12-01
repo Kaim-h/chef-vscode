@@ -2,7 +2,7 @@
   "name": "Chef Orchard Light",
   "type": "light",
   "colors": {
-    "editor.background": "#FFFBEF",
+    "editor.background": "#F7EBD0",
     "editor.foreground": "#302D24"
   },
   "tokenColors": [
@@ -11,7 +11,7 @@
         "entity.name.function.recipe.chef"
       ],
       "settings": {
-        "foreground": "#886100",
+        "foreground": "#825D00",
         "fontStyle": "bold"
       }
     },
@@ -20,7 +20,7 @@
         "entity.name.function.reference.chef"
       ],
       "settings": {
-        "foreground": "#886100",
+        "foreground": "#825D00",
         "fontStyle": ""
       }
     },
@@ -70,7 +70,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#00735A",
+        "foreground": "#007058",
         "fontStyle": ""
       }
     },
@@ -97,7 +97,7 @@
         "storage.modifier.unit.ambiguous.chef"
       ],
       "settings": {
-        "foreground": "#586B30",
+        "foreground": "#56682F",
         "fontStyle": ""
       }
     },
@@ -106,7 +106,7 @@
         "storage.modifier.measure.chef"
       ],
       "settings": {
-        "foreground": "#586B30",
+        "foreground": "#56682F",
         "fontStyle": "italic"
       }
     },
@@ -126,7 +126,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#79645A",
+        "foreground": "#736056",
         "fontStyle": "italic"
       }
     },
