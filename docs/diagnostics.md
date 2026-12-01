@@ -35,7 +35,7 @@ Put sugar into mixing bowl
 Serves 1.
 ```
 
-Both now receive unresolved-reference warnings in the automated regression fixtures. The warning suggests checking names and punctuation; it does not assert a definite missing period. The second example also lacks the required paragraph boundary. The exact source of the maintainer's original alpha report was not captured, so these are reproduced blind spots rather than proof of the identical original bug.
+The first receives a possible-missing-period warning at the final character before the likely insertion point. The second still receives an unresolved-reference warning because it also lacks a paragraph boundary. Recovery tests candidate splits before capitalized words, on the same line or across lines. Both resulting instructions must have a declaration-supported built-in reading, the original sentence must have no supported reading, and exactly one split must qualify. Sentences longer than 2,048 UTF-16 code units or with more than 32 candidate boundaries are skipped. The AST is not rewritten; this is a suggestion, not a proven syntax error. The exact source of the maintainer's original alpha report was not captured, so these are reproduced blind spots rather than proof of the identical original bug.
 
 Valid wrapped instructions and multiple sentences on a line remain supported. Because ingredient names and loop verbs can overlap ordinary instruction text, not every missing period is detectable; a declared instruction-shaped ingredient can support an alternative reading. The parser does not infer sentence boundaries from newlines.
 
