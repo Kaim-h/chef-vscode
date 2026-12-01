@@ -121,3 +121,29 @@ test('dictionary hints flag likely regularization without rejecting arbitrary mo
   const ambiguous=prefix+'Add sugar. Freeze sugar. Beat until freezed.';
   assert.deepEqual(morphologyIssues(analyzeDocument(ambiguous,{maxPaths:1}),ambiguous),[]);
 });
+
+test('quick fixes preserve whitespace and repair only the supported diagnostic span', () => {
+  const {suggestedFixes}=require('../src/semantic/fixes.ts');
+  for (const [source,code,expected] of [
+    ['Cream  \n\nMethod.\nRefrigerate.','incomplete-title','Cream.  \n\nMethod.\nRefrigerate.'],
+    ['Cream.\n\nMethod  \nRefrigerate.','incomplete-header','Cream.\n\nMethod.  \nRefrigerate.'],
+    [prefix+'Put sugar into mixing bowl','incomplete-sentence',prefix+'Put sugar into mixing bowl.'],
+    [prefix+'Put sugar into mixing bowl\r\nAdd sugar.','possible-missing-period',prefix+'Put sugar into mixing bowl.\r\nAdd sugar.'],
+    [prefix+'Freeze sugar. Beat until FREEZED.','possible-participle-mismatch',prefix+'Freeze sugar. Beat until FROZEN.']
+  ]) {
+    const fixes=suggestedFixes(analyzeDocument(source),source).filter(f=>f.code===code);
+    assert.equal(fixes.length,1,code);
+    const f=fixes[0];
+    const repaired=source.slice(0,f.range.start)+f.replacement+source.slice(f.range.end);
+    assert.equal(repaired,expected);
+    assert.ok(!suggestedFixes(analyzeDocument(repaired),repaired).some(x=>x.code===code));
+  }
+});
+test('quick fixes do not invent declarations or rewrite unknown custom forms', () => {
+  const {suggestedFixes}=require('../src/semantic/fixes.ts');
+  for (const body of ['Add honey.','Serve with Sauce.','Glorp sugar. Beat until glorpt.',
+    'Put sugar into mixing bowl\nServes 1.','Refridgerate.']) {
+    const source=prefix+body;
+    assert.deepEqual(suggestedFixes(analyzeDocument(source),source),[]);
+  }
+});
