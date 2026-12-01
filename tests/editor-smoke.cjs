@@ -75,11 +75,13 @@ async function run() {
         await config.update('workbench.colorTheme', theme, vscode.ConfigurationTarget.Global);
         // Configuration writes are asynchronous with respect to the renderer.
         const deadline = Date.now() + 10000;
-        while (vscode.window.activeColorTheme.kind !== kind && Date.now() < deadline) {
+        while ((vscode.window.activeColorTheme.kind !== kind ||
+            vscode.workspace.getConfiguration().get('workbench.colorTheme') !== theme) && Date.now() < deadline) {
           await new Promise(resolve => setTimeout(resolve, 100));
         }
         assert.equal(vscode.window.activeColorTheme.kind, kind, 'Expected active theme: ' + theme);
-        assert.equal(config.get('workbench.colorTheme'), theme, 'Expected configured theme label');
+        assert.equal(vscode.workspace.getConfiguration().get('workbench.colorTheme'), theme,
+          'Expected configured theme label: ' + theme);
         console.log('Verified configured theme and active theme kind: ' + theme);
         // Allow the renderer to repaint and tokenize the visible document.
         await new Promise(resolve => setTimeout(resolve, 1800));
