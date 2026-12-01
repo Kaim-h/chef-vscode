@@ -160,7 +160,8 @@ async function runProviderChecks(assert) {
   repair.replace(broken.uri, new vscode.Range(broken.positionAt(0), broken.positionAt(brokenSource.length)),
     'Cream.\n\nIngredients.\n2 g sugar\n\nMethod.\nPut sugar into mixing bowl.');
   assert.equal(await vscode.workspace.applyEdit(repair), true);
-  await until(() => chefDiagnostics(broken).length === 0, 'stale diagnostics cleared after repair');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.deepEqual(chefDiagnostics(broken), [], 'repair remains clear after debounce');
   // A second invalid edit confirms that the document is still monitored.
   const damage = new vscode.WorkspaceEdit();
   const end = broken.positionAt(broken.getText().length);
@@ -169,7 +170,72 @@ async function runProviderChecks(assert) {
   await until(() => chefDiagnostics(broken).some(d => d.code === 'incomplete-sentence'), 'diagnostics refresh after subsequent edit');
   const plain = await vscode.workspace.openTextDocument({ language: 'plaintext', content: brokenSource });
   assert.deepEqual(chefDiagnostics(plain), []);
-  console.log('Chef structural diagnostics checks passed');
+  // Wait beyond debounce for negative cases; positive controls verify publication.
+  const prefixForPeriods = 'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\n';
+  const cases = [
+    ['final method period', 'Put sugar into mixing bowl\n\nServes 1.', ['incomplete-sentence']],
+    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['unresolved-reference']],
+    ['same-line sentences', 'Put sugar into mixing bowl. Add sugar.\n\nServes 1.', []],
+    ['wrapped instruction', 'Put sugar into\n mixing bowl.\n\nServes 1.', []],
+    ['missing paragraph boundary', 'Put sugar into mixing bowl\nServes 1.', ['unresolved-reference']],
+    ['incomplete Serves', 'Put sugar into mixing bowl.\n\nServes 1', ['incomplete-metadata']],
+    ['missing period at EOF', 'Put sugar into mixing bowl', ['incomplete-sentence']]
+  ];
+  const periodDocs = [];
+  for (const [name, body, codes] of cases) {
+    const doc = await vscode.workspace.openTextDocument({language:'chef', content:prefixForPeriods + body});
+    periodDocs.push({name, doc, codes});
+  }
+  for (const {name, doc, codes} of periodDocs.filter(c => c.codes.length)) {
+    await until(() => chefDiagnostics(doc).length > 0, name + ': diagnostics published');
+    assert.deepEqual(chefDiagnostics(doc).map(d => d.code).sort(), codes, name);
+  }
+  await new Promise(resolve => setTimeout(resolve, 500));
+  for (const {name, doc, codes} of periodDocs) {
+    assert.deepEqual(chefDiagnostics(doc).map(d => d.code).sort(), codes, name);
+    console.log('Chef punctuation baseline: ' + name + ': ' + JSON.stringify(codes));
+  }
+  assert.deepEqual(chefDiagnostics(plain), [], 'plaintext after debounce');
+  const refs = await vscode.workspace.openTextDocument({language:'chef', content:
+    prefixForPeriods + 'Add honey. Refridgerate. Serve with Sauce.'});
+  await until(() => chefDiagnostics(refs).length === 3, 'semantic diagnostics published');
+  assert.deepEqual(chefDiagnostics(refs).map(d => [d.code, refs.getText(d.range)]), [
+    ['missing-ingredient','honey'], ['unrecognized-instruction','Refridgerate.'],
+    ['unresolved-reference','Serve with Sauce.']
+  ]);
+  assert.ok(chefDiagnostics(refs).every(d => d.severity === vscode.DiagnosticSeverity.Warning));
+  const fixRefs = new vscode.WorkspaceEdit();
+  fixRefs.replace(refs.uri, new vscode.Range(refs.positionAt(0), refs.positionAt(refs.getText().length)),
+    prefixForPeriods + 'Add sugar. Refrigerate.\n\nServes 1');
+  assert.equal(await vscode.workspace.applyEdit(fixRefs), true);
+  await until(() => chefDiagnostics(refs).some(d => d.code === 'incomplete-metadata'), 'fresh diagnostic after semantic repair');
+  assert.deepEqual(chefDiagnostics(refs).map(d => d.code), ['incomplete-metadata']);
+  // Check exact messages and ranges, then rename a declaration without
+  // touching its reference. A fresh structural warning synchronizes refresh.
+  const lifecycle = await vscode.workspace.openTextDocument({language:'chef', content:
+    prefixForPeriods + 'Add honey.\n\nServes 1'});
+  await until(() => chefDiagnostics(lifecycle).length === 2, 'initial reference and metadata warnings');
+  const missing = chefDiagnostics(lifecycle).find(d => d.code === 'missing-ingredient');
+  assert.equal(missing.message, 'No declared ingredient matches this reference.');
+  assert.equal(lifecycle.getText(missing.range), 'honey');
+  assert.equal(missing.range.start.line, 6);
+  assert.equal(missing.range.start.character, 4);
+  assert.equal(missing.range.end.character, 9);
+  const declarationEdit = new vscode.WorkspaceEdit();
+  declarationEdit.replace(lifecycle.uri, new vscode.Range(3, 2, 3, 7), 'honey');
+  assert.equal(await vscode.workspace.applyEdit(declarationEdit), true);
+  await until(() => chefDiagnostics(lifecycle).some(d => d.code === 'incomplete-metadata'), 'refresh after declaration edit');
+  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code), ['incomplete-metadata']);
+  // Changing language must remove Chef diagnostics even though the text
+  // remains malformed. VS Code closes/reopens the language-specific document.
+  const plainLifecycle = await vscode.languages.setTextDocumentLanguage(lifecycle, 'plaintext');
+  await until(() => chefDiagnostics(plainLifecycle).length === 0, 'diagnostics cleared on language change');
+  await new Promise(resolve => setTimeout(resolve, 500));
+  assert.deepEqual(chefDiagnostics(plainLifecycle), []);
+  const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
+  await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
+  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
+  console.log('Chef structural and semantic diagnostics checks passed');
 }
 
 module.exports = { runProviderChecks };

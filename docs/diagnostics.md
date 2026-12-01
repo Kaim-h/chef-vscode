@@ -1,0 +1,46 @@
+# Diagnostic behavior
+
+The editing alpha is not an interpreter. These warnings describe evidence from the current parser and document-local symbol model, not guaranteed specification violations or runtime failures.
+
+## Structural diagnostics
+
+Missing titles, section headers or sentence periods, incomplete metadata, absent Method sections, unexpected paragraphs and section ordering issues are reported by the parser. Duplicate sections and missing ingredient names are errors; other structural issues are warnings. Recovery on malformed documents is heuristic.
+
+## Instruction and reference warnings
+
+| Code | Meaning |
+| --- | --- |
+| unrecognized-instruction | A terminated sentence has no recognized interpretation. |
+| missing-ingredient | All recognized interpretations agree on the exact missing ingredient span, and the interpretations are not solely generic loop openings. |
+| unresolved-reference | Every recognized interpretation has a missing reference, but a precise intended operand cannot safely be selected. |
+| missing-recipe | Reserved by the analysis for unanimous missing recipe references at the same span; the current generic loop alternative generally causes an unresolved-reference warning instead. |
+
+A supported alternative suppresses missing-reference warnings even if other interpretations fail. Ambiguous but matching references count as supported. Uninitialized declared ingredients are not treated as missing. Ingredient lookup is recipe-local and provisionally case-preserving; recipe title lookup is document-wide and case-insensitive. No runtime or cross-file validation is implied. Incomplete sentences retain structural diagnostics but do not receive semantic warnings.
+
+## Punctuation
+
+The original specification requires blank paragraphs between sections and period-delimited Method sentences, with line breaks insignificant inside the Method. The two examples below assume a recipe declaring sugar and no ingredient whose name resembles the merged sentence.
+
+```chef
+Method.
+Put sugar into mixing bowl
+Add sugar.
+
+Serves 1.
+```
+
+```chef
+Method.
+Put sugar into mixing bowl
+Serves 1.
+```
+
+Both now receive unresolved-reference warnings in the automated regression fixtures. The warning suggests checking names and punctuation; it does not assert a definite missing period. The second example also lacks the required paragraph boundary. The exact source of the maintainer's original alpha report was not captured, so these are reproduced blind spots rather than proof of the identical original bug.
+
+Valid wrapped instructions and multiple sentences on a line remain supported. Because ingredient names and loop verbs can overlap ordinary instruction text, not every missing period is detectable; a declared instruction-shaped ingredient can support an alternative reading. The parser does not infer sentence boundaries from newlines.
+
+## Deferred checks
+
+Loop balance and morphology, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
+
+The same cached semantic model is used by desktop and web providers. Diagnostics are cleared on edits and refreshed after a 200 ms debounce; close cancels pending work. Tests cover actual provider publication, source ranges, edits and language changes. See the PR checks for verification of each build and the alpha guide for manual evaluation.

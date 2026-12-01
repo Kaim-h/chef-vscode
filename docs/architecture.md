@@ -16,8 +16,8 @@
 | Extension manifest and language configuration | File association and editor defaults | Initial scaffold |
 | TextMate grammar | Fast lexical highlighting, including incomplete documents | Initial implementation |
 | TypeScript parser | Recipe sections, declarations, instructions, source ranges and recovery | Initial implementation |
-| Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Initial implementation; diagnostics deferred |
-| Editor providers | Completion, hover, definition, symbols, folding and structural diagnostics | Initial implementation |
+| Semantic model | Ingredient and recipe resolution, loop structure, semantic diagnostics | Initial implementation; conservative reference diagnostics |
+| Editor providers | Completion, hover, definition, symbols, folding and structural/semantic diagnostics | Initial implementation |
 | Execution adapter | Explicit interpreter selection and safe argument passing | Planned |
 | Debug adapter | Stepping and runtime state, if an interpreter exposes suitable hooks | Exploratory |
 
@@ -41,7 +41,7 @@ The semantic layer consumes the parser AST without depending on Node APIs, VS Co
 
 ## Editor runtime
 
-Both main and browser entry points use dist/extension.js, a CommonJS bundle targeting ES2022 with vscode external (supplied by the extension host). Navigation, completion, structure and structural diagnostics share a document-version cache invalidated on edits and close. Diagnostics publish parser issues only, with duplicate sections and missing ingredient names as errors and remaining parser issues as warnings. Refresh is debounced by 200 ms, stale diagnostics clear on content changes and close, and pending timers are disposed on deactivation. No unresolved-reference, loop-matching or termination claims are published. No Node-specific APIs are used by extension code. Browser host tests remain required; a browser-targeted bundle alone is not proof of compatibility.
+Both main and browser entry points use dist/extension.js, a CommonJS bundle targeting ES2022 with vscode external (supplied by the extension host). Navigation, completion, structure, highlighting and diagnostics share a document-version cache invalidated on edits and close. Diagnostics combine parser issues with pure semanticIssues analysis, with duplicate sections and missing ingredient names as errors and remaining issues as warnings. Semantic warnings use local candidate evidence, not a particular loop path; any supported candidate suppresses missing-reference warnings. Refresh is debounced by 200 ms, stale diagnostics clear on content changes and close, and pending timers are disposed on deactivation. No loop-matching or termination claims are published. See [Diagnostic behavior](diagnostics.md). No Node-specific APIs are used by extension code. Browser host tests remain required; a browser-targeted bundle alone is not proof of compatibility.
 
 Build with npm run build using pinned esbuild 0.25.5 (MIT, published license: https://github.com/evanw/esbuild/blob/v0.25.5/LICENSE.md). CI separately type-checks editor source against @types/vscode 1.90.0 (MIT, https://www.npmjs.com/package/@types/vscode/v/1.90.0). These are build/test tools, not runtime packages. The esbuild npm installer uses its normal platform binary setup; type packages are installed with lifecycle scripts disabled. License declarations have been reviewed, not a complete transitive audit. The VSIX includes original TypeScript source and the generated bundle; the manifest retains the build command. No publishing is performed by CI.
 

@@ -31,11 +31,12 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Provide and verify an installable desktop VSIX (CI run 46503573073).
 - [x] Pause for initial maintainer usability testing; feedback received on color range and missing-period diagnostics.
 - [x] Refine optional color styling; maintainer approved screenshots and Codespaces theme selection.
-- [ ] Reproduce the missing-period diagnostic issue before advanced diagnostics or execution.
+- [x] Reproduce two missing-period diagnostic blind spots in automated desktop/web fixtures; exact original alpha source unavailable.
 
 ## 0.3 — Diagnostics
 
-- [ ] Detect syntax errors, unresolved references and mismatched loops.
+- [x] Add initial unrecognized-instruction and conservative unresolved-reference warnings (PR #8; verification recorded in PR checks).
+- [ ] Improve ambiguous instruction recovery and detect mismatched loops conservatively.
 - [ ] Warn conservatively about potential nontermination using condition changes, decrement targets and alternative exits; distinguish unknown runtime behavior.
 - [ ] Document interpreter differences with verified fixtures.
 - [ ] Provide compatibility profiles where warranted.
