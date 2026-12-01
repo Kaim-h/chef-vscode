@@ -369,6 +369,31 @@ async function runProviderChecks(assert) {
   assert.ok(recipeHighlights.every(h=>occurrenceDoc.getText(h.range).replace(/\.$/,'')==='Velvet Sauce'));
   const loopHighlights=await highlightsAt(occurrenceSource.indexOf('Freeze eggs'));
   assert.deepEqual(loopHighlights.map(h=>occurrenceDoc.getText(h.range)),['Freeze','frozen']);
+  const executionDoc=await vscode.workspace.openTextDocument({language:'chef',content:'Cream.\n\nIngredients.\n65 ml sugar\n\nMethod.\nPut sugar into mixing bowl. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.'});
+  await vscode.window.showTextDocument(executionDoc);
+  const result=await vscode.commands.executeCommand('chef.runRecipe');
+  if(vscode.workspace.isTrusted) {
+    assert.equal(result.status,'completed');
+    assert.equal(result.output,'A');
+    const broken=await vscode.workspace.openTextDocument({language:'chef',content:'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nPut missing into mixing bowl.'});
+    await vscode.window.showTextDocument(broken);
+    assert.equal((await vscode.commands.executeCommand('chef.runRecipe')).status,'rejected');
+    const failure=await vscode.workspace.openTextDocument({language:'chef',content:'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nFold sugar into mixing bowl.'});
+    await vscode.window.showTextDocument(failure);
+    const failed=await vscode.commands.executeCommand('chef.runRecipe');
+    assert.equal(failed.status,'failed');
+    assert.ok(failed.message.includes('line 7'));
+    const endless=await vscode.workspace.openTextDocument({language:'chef',content:'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nFreeze sugar. Beat until frozen.'});
+    await vscode.window.showTextDocument(endless);
+    const pending=vscode.commands.executeCommand('chef.runRecipe');
+    await new Promise(resolve=>setTimeout(resolve,20));
+    assert.equal(await vscode.commands.executeCommand('chef.cancelRecipe'),true);
+    assert.equal((await pending).status,'cancelled');
+    assert.equal(await vscode.commands.executeCommand('chef.cancelRecipe'),false);
+  } else {
+    assert.equal(result.status,'rejected');
+    assert.equal(result.message,'Workspace is not trusted.');
+  }
   console.log('Chef structural, semantic, loop, quick-fix and runtime diagnostic checks passed');
 }
 
