@@ -54,7 +54,8 @@ export function registerNavigation(modelFor: ModelFor): vscode.Disposable[] {
           const content = new vscode.MarkdownString();
           content.appendText(opening ? 'Loop opening' : 'Loop closing').appendMarkdown('\n\n');
           content.appendText('Structural partner: ' + document.getText(editorRange(document, opening ? boundary.closing : boundary.opening))).appendMarkdown('\n\n');
-          content.appendText('Morphology: ' + (boundary.evidence === 'unknown' ? 'Unknown; structural pairing only' : boundary.evidence));
+          content.appendText('Morphology: ' + (boundary.evidence === 'unknown' ? 'Unknown; structural pairing only' :
+            boundary.evidence === 'dictionary-match' ? 'Dictionary match' : 'Provisional regular form'));
           return new vscode.Hover(content, editorRange(document, opening ? boundary.opening : boundary.closing));
         }
         const hits = hitsAt(model, offset);
