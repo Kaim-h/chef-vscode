@@ -251,7 +251,7 @@ async function runProviderChecks(assert) {
   await until(() => chefDiagnostics(refs).length === 3, 'semantic diagnostics published');
   assert.deepEqual(chefDiagnostics(refs).map(d => [d.code, refs.getText(d.range)]), [
     ['missing-ingredient','honey'], ['unrecognized-instruction','Refridgerate.'],
-    ['unresolved-reference','Serve with Sauce.']
+    ['missing-recipe','Sauce']
   ]);
   assert.ok(chefDiagnostics(refs).every(d => d.severity === vscode.DiagnosticSeverity.Warning));
   const fixRefs = new vscode.WorkspaceEdit();
