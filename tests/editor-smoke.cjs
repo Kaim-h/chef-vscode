@@ -14,6 +14,15 @@ async function run() {
     const relative = path.relative(installedRoot, extensionPath);
     assert.ok(relative && !relative.startsWith('..') && !path.isAbsolute(relative),
       'Expected installed VSIX extension, got ' + extensionPath);
+    const notice = await fs.readFile(path.join(extensionPath,'data/agid/README'));
+    assert.equal(require('node:crypto').createHash('sha256').update(notice).digest('hex'),
+      'd7e5fee4bd2d370c231581679e9d4f4a099cef0629f44aa64e0b0b46ed8a8167',
+      'installed VSIX preserves original AGID notices byte-for-byte');
+    const provenance = await fs.readFile(path.join(extensionPath,'data/agid/NOTICE.md'),'utf8');
+    assert.ok(provenance.includes('J Ross Beresford 1993-1999'));
+    const bundle = await fs.readFile(path.join(extensionPath,'dist/extension.js'),'utf8');
+    assert.ok(bundle.includes('AGID 2016.01.19, Copyright 2000-2016 and 2000-2014 Kevin Atkinson.'));
+    console.log('Verified installed AGID notices and bundled copyright header');
     console.log('Verified installed Chef extension: ' + extensionPath);
   }
   assert.ok((await vscode.languages.getLanguages()).includes('chef'));
