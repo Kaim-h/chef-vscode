@@ -305,6 +305,14 @@ async function runProviderChecks(assert) {
   await until(()=>chefDiagnostics(loopDoc).length===2,'loop diagnostics restored');
   assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
     ['outside-loop-exit','Set aside.'],['unmatched-loop-closing','frozen']]);
+  const morphologyDoc = await vscode.workspace.openTextDocument({language:'chef',content:
+    prefixForPeriods+'Freeze sugar. Beat until freezed.'});
+  await until(()=>chefDiagnostics(morphologyDoc).length===1,'morphology suggestion published');
+  const morph=chefDiagnostics(morphologyDoc)[0];
+  assert.equal(morph.code,'possible-participle-mismatch');
+  assert.equal(morphologyDoc.getText(morph.range),'freezed');
+  assert.equal(morph.severity,vscode.DiagnosticSeverity.Information);
+  assert.equal(morph.message,'Possible participle mismatch for Freeze: dictionary forms are frozen. Custom forms may be intentional.');
   console.log('Chef structural, semantic and loop diagnostics checks passed');
 }
 
