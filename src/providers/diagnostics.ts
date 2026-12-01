@@ -2,6 +2,7 @@
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
 import { semanticIssues } from '../semantic/diagnostics.ts';
+import { morphologyIssues } from '../semantic/morphology-diagnostics.ts';
 import { loopIssues } from '../semantic/loop-diagnostics.ts';
 import type { LoopIssue } from '../semantic/loop-diagnostics.ts';
 import type { SemanticIssue } from '../semantic/diagnostics.ts';
@@ -44,12 +45,13 @@ export function registerDiagnostics(modelFor: ModelFor): vscode.Disposable[] {
       return;
     }
     const model = modelFor(document);
-    const issues = [...model.document.issues, ...semanticIssues(model), ...loopIssues(model)];
+    const issues = [...model.document.issues, ...semanticIssues(model), ...loopIssues(model), ...morphologyIssues(model, document.getText())];
     collection.set(document.uri, issues.map(issue => {
       const range = new vscode.Range(document.positionAt(issue.range.start), document.positionAt(issue.range.end));
-      const severity = issue.code === 'duplicate-section' || issue.code === 'missing-ingredient-name'
+      const severity = issue.code === 'possible-participle-mismatch' ? vscode.DiagnosticSeverity.Information :
+        issue.code === 'duplicate-section' || issue.code === 'missing-ingredient-name'
         ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning;
-      const diagnostic = new vscode.Diagnostic(range, messages[issue.code], severity);
+      const diagnostic = new vscode.Diagnostic(range, issue.code === 'possible-participle-mismatch' ? issue.message : messages[issue.code], severity);
       diagnostic.source = 'Chef';
       diagnostic.code = issue.code;
       return diagnostic;
