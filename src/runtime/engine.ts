@@ -16,8 +16,10 @@ export interface RuntimeLimits {
   readonly cells: number;
   readonly output: number;
   readonly bits: number;
+  readonly depth: number;
+  readonly input: number;
 }
-const defaults: RuntimeLimits = {steps:100000,work:1000000,cells:10000,output:65536,bits:4096};
+const defaults: RuntimeLimits = {steps:100000,work:1000000,cells:10000,output:65536,bits:4096,depth:64,input:65536};
 export class ChefRuntimeError extends Error {
   readonly range: SourceRange;
   readonly recipe: string;
@@ -36,38 +38,107 @@ export interface RuntimeSnapshot {
   readonly bowls: ReadonlyMap<number,readonly Value[]>;
   readonly dishes: ReadonlyMap<number,readonly Value[]>;
   readonly output: string;
+  readonly depth: number;
+  readonly awaitingInput: string | null;
 }
 export interface RuntimeOptions {
   readonly limits?: Partial<RuntimeLimits>;
   readonly random?: ()=>number;
+  readonly input?: string;
 }
-/** One explicit instruction per step. No host APIs, automatic execution or
- * blocking input. Control flow and auxiliary frames are a subsequent checkpoint.
+interface Frame {
+  recipe: ExecutableRecipe;
+  ip: number;
+  ingredients: Map<string,Ingredient>;
+  bowls: Map<number,Value[]>;
+  dishes: Map<number,Value[]>;
+}
+/** One explicit instruction per step. Input can suspend without consuming a step.
+ * All frames share budgets and output; no host APIs or recursive JS calls.
  */
 export class ChefRuntime {
-  private readonly recipe: ExecutableRecipe;
+  private readonly program: ExecutableProgram;
+  private readonly frames: Frame[] = [];
+  private get frame(): Frame { return this.frames[this.frames.length-1]; }
+  private get recipe(): ExecutableRecipe { return this.frame.recipe; }
+  private get ingredients() { return this.frame.ingredients; }
+  private get bowls() { return this.frame.bowls; }
+  private get dishes() { return this.frame.dishes; }
+  private get ip() { return this.frame.ip; }
+  private set ip(value:number) { this.frame.ip=value; }
   private readonly limits: RuntimeLimits;
   private readonly random: ()=>number;
-  private readonly ingredients = new Map<string,Ingredient>();
-  private readonly bowls = new Map<number,Value[]>();
-  private readonly dishes = new Map<number,Value[]>();
-  private ip=0;
+  private inputQueue: string[] = [];
+  private inputIndex=0;
+  private inputSize=0;
+  private inputClosed=false;
+  private waiting: string | null=null;
   private steps=0;
   private work=0;
   private cells=0;
   private output='';
   private done=false;
-  private failure: unknown = null;
+  private failure: unknown;
+  private failed=false;
   constructor(program:ExecutableProgram, options:RuntimeOptions={}) {
     if (!program.recipes.length) throw new RangeError('No executable recipe');
-    this.recipe=program.recipes[0];
+    this.program=program;
     this.limits={...defaults,...options.limits};
     for (const n of Object.values(this.limits))
       if (!Number.isSafeInteger(n)||n<1) throw new RangeError('Invalid runtime limit');
     this.random=options.random??Math.random;
-    for (const i of this.recipe.ingredients) {
-      if (i.initial!==null) this.checkNumber(i.initial,this.recipe.range);
+    this.frames.push({recipe:program.recipes[0],ip:0,ingredients:new Map(),bowls:new Map(),dishes:new Map()});
+    this.initialize();
+    if(options.input!==undefined) {this.supplyInput(options.input);this.closeInput();}
+  }
+  private initialize():void {
+    this.charge(this.recipe.ingredients.length,this.recipe.range);
+    for(const i of this.recipe.ingredients) {
+      if(i.initial!==null) this.checkNumber(i.initial,this.recipe.range);
       this.ingredients.set(i.name,{value:i.initial,measure:i.measure});
+    }
+  }
+  /** Supply complete whitespace-delimited integer tokens, not partial chunks. */
+  supplyInput(text:string):void {
+    if(this.done||this.failed||this.inputClosed) throw new Error('Input is closed.');
+    if(text.length>this.limits.input-this.inputSize) this.fail('Input size limit exceeded.',this.recipe.instructions[this.ip]?.range??this.recipe.range);
+    this.inputSize+=text.length;
+    for(const token of text.trim().split(/\s+/)) if(token) this.inputQueue.push(token);
+    this.waiting=null;
+  }
+  closeInput():void {this.inputClosed=true;this.waiting=null;}
+  private enter(target:number,range:SourceRange):void {
+    const recipe=this.program.recipes[target];
+    if(!recipe) this.fail('Invalid auxiliary recipe target.',range);
+    if(this.frames.length>=this.limits.depth) this.fail('Recipe call depth limit exceeded.',range);
+    const copy=(map:Map<number,Value[]>):Map<number,Value[]>=>{
+      this.charge(map.size,range);
+      const result=new Map<number,Value[]>();
+      for(const [key,stack] of map) {
+        this.charge(stack.length,range);
+        this.reserve(stack.length,range);
+        result.set(key,stack.map(v=>({...v})));
+      }
+      return result;
+    };
+    const bowls=copy(this.bowls),dishes=copy(this.dishes);
+    this.ip++;
+    this.frames.push({recipe,ip:0,ingredients:new Map(),bowls,dishes});
+    this.initialize();
+  }
+  private finish(count:bigint,range:SourceRange):void {
+    this.emit(count,range);
+    if(this.frames.length===1) {this.done=true;return;}
+    const child=this.frame;
+    const returned=child.bowls.get(1)??[];
+    this.charge(child.bowls.size+child.dishes.size+returned.length,range);
+    for(const map of [child.bowls,child.dishes])
+      for(const stack of map.values()) this.cells-=stack.length;
+    this.frames.pop();
+    this.reserve(returned.length,range);
+    if(returned.length) {
+      const parent=this.stack(this.bowls,1);
+      for(const value of returned) parent.push({...value});
     }
   }
   private fail(message:string,range:SourceRange):never {
@@ -134,6 +205,29 @@ export class ChefRuntime {
     const range=i.range;
     const bowl=()=>this.stack(this.bowls,i.bowl??1);
     switch(i.operation) {
+      case 'take': {
+        const token=this.inputQueue[this.inputIndex];
+        if(token===undefined) this.fail('End of numeric input.',range);
+        if(!/^[+-]?\d+$/.test(token)) this.fail('Invalid integer input.',range);
+        this.charge(token.length,range);
+        this.ingredient(i).value=this.checkNumber(BigInt(token),range);
+        this.inputIndex++;
+        break;
+      }
+      case 'loopStart':
+        if(this.read(i).number===0n) {this.ip=i.partner!+1;return;}
+        break;
+      case 'loopEnd': {
+        if(i.ingredient!==undefined) {
+          const target=this.ingredient(i);
+          target.value=this.checkNumber(this.read(i).number-1n,range);
+        }
+        const opening=this.recipe.instructions[i.partner!];
+        if(this.read(opening).number!==0n) {this.ip=i.partner!+1;return;}
+        break;
+      }
+      case 'setAside': this.ip=i.partner!+1;return;
+      case 'serveWith': this.enter(i.recipe!,range);return;
       case 'put': {
         const value=this.read(i);
         this.reserve(1,range);
@@ -213,31 +307,35 @@ export class ChefRuntime {
         break;
       }
       case 'refrigerate':
-        this.emit(i.amount??0n,range);
-        this.done=true;
-        break;
-      default: this.fail('Operation not implemented in this runtime checkpoint: '+i.operation,range);
+        this.finish(i.amount??0n,range);
+        return;
+      default: this.fail('Unsupported operation: '+i.operation,range);
     }
+    this.ip++;
   }
   /** Errors are terminal; no retry of a partially performed instruction. */
   step():boolean {
-    if (this.failure!==null) throw this.failure;
+    if (this.failed) throw this.failure;
     if (this.done) return false;
     const instruction=this.recipe.instructions[this.ip];
     const range=instruction?.range??this.recipe.range;
     try {
+      if(instruction?.operation==='take'&&this.inputIndex>=this.inputQueue.length&&!this.inputClosed) {
+        this.waiting=instruction.ingredient??'';
+        return false;
+      }
+      this.waiting=null;
       if (this.steps>=this.limits.steps) this.fail('Instruction limit exceeded.',range);
       this.steps++;
       this.charge(1,range);
       if (!instruction) {
-        this.emit(this.recipe.serves,range);
-        this.done=true;
+        this.finish(this.recipe.serves,range);
       } else {
         this.execute(instruction);
-        this.ip++;
       }
       return !this.done;
     } catch(error) {
+      this.failed=true;
       this.failure=error;
       throw error;
     }
@@ -246,6 +344,7 @@ export class ChefRuntime {
     const copy=(map:Map<number,Value[]>)=>new Map([...map].map(([k,v])=>[k,v.map(cell=>({...cell}))]));
     return {recipe:this.recipe.title,instruction:this.ip,done:this.done,
       ingredients:new Map([...this.ingredients].map(([k,v])=>[k,{...v}])),
-      bowls:copy(this.bowls),dishes:copy(this.dishes),output:this.output};
+      bowls:copy(this.bowls),dishes:copy(this.dishes),output:this.output,
+      depth:this.frames.length,awaitingInput:this.waiting};
   }
 }
