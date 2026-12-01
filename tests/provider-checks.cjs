@@ -257,7 +257,7 @@ async function runProviderChecks(assert) {
   assert.ok(chefDiagnostics(refs).every(d => d.severity === vscode.DiagnosticSeverity.Warning));
   const fixRefs = new vscode.WorkspaceEdit();
   fixRefs.replace(refs.uri, new vscode.Range(refs.positionAt(0), refs.positionAt(refs.getText().length)),
-    prefixForPeriods + 'Add sugar. Refrigerate.\n\nServes 1');
+    prefixForPeriods + 'Put sugar into mixing bowl. Add sugar. Refrigerate.\n\nServes 1');
   assert.equal(await vscode.workspace.applyEdit(fixRefs), true);
   await until(() => chefDiagnostics(refs).some(d => d.code === 'incomplete-metadata'), 'fresh diagnostic after semantic repair');
   assert.deepEqual(chefDiagnostics(refs).map(d => d.code), ['incomplete-metadata']);
@@ -276,7 +276,7 @@ async function runProviderChecks(assert) {
   declarationEdit.replace(lifecycle.uri, new vscode.Range(3, 2, 3, 7), 'honey');
   assert.equal(await vscode.workspace.applyEdit(declarationEdit), true);
   await until(() => chefDiagnostics(lifecycle).some(d => d.code === 'incomplete-metadata'), 'refresh after declaration edit');
-  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code), ['incomplete-metadata']);
+  assert.deepEqual(chefDiagnostics(lifecycle).map(d => d.code).sort(), ['incomplete-metadata','possible-bowl-underflow']);
   // Changing language must remove Chef diagnostics even though the text
   // remains malformed. VS Code closes/reopens the language-specific document.
   const plainLifecycle = await vscode.languages.setTextDocumentLanguage(lifecycle, 'plaintext');
@@ -285,7 +285,7 @@ async function runProviderChecks(assert) {
   assert.deepEqual(chefDiagnostics(plainLifecycle), []);
   const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
   await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
-  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
+  assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code).sort(), ['incomplete-metadata','possible-bowl-underflow']);
   const loopDoc = await vscode.workspace.openTextDocument({language:'chef',content:
     prefixForPeriods + 'Set aside. Whisk sugar.'});
   await until(() => chefDiagnostics(loopDoc).length === 2, 'loop diagnostics published');
@@ -333,7 +333,26 @@ async function runProviderChecks(assert) {
     assert.equal(await vscode.commands.executeCommand(action.command.command,...action.command.arguments),false,'stale fix rejected');
     assert.equal(doc.getText(),prefixForPeriods+expected);
   }
-  console.log('Chef structural, semantic, loop and quick-fix checks passed');
+  for (const [source,code,span,repaired] of [
+    ['Cream.\n\nIngredients.\nsugar\n\nMethod.\nPut sugar into mixing bowl.',
+      'possible-uninitialized-ingredient','sugar','Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nPut sugar into mixing bowl.'],
+    [prefixForPeriods+'Clean mixing bowl. Add sugar.',
+      'possible-bowl-underflow','Add sugar.',prefixForPeriods+'Clean mixing bowl. Put sugar into mixing bowl. Add sugar.'],
+    [prefixForPeriods+'Freeze sugar. Beat until frozen.',
+      'possible-nontermination','Freeze',prefixForPeriods+'Freeze sugar. Beat sugar until frozen.']
+  ]) {
+    const doc=await vscode.workspace.openTextDocument({language:'chef',content:source});
+    await until(()=>chefDiagnostics(doc).some(d=>d.code===code),'runtime warning: '+code);
+    const issue=chefDiagnostics(doc).find(d=>d.code===code);
+    assert.equal(doc.getText(issue.range),span);
+    assert.equal(issue.severity,vscode.DiagnosticSeverity.Warning);
+    const edit=new vscode.WorkspaceEdit();
+    edit.replace(doc.uri,new vscode.Range(doc.positionAt(0),doc.positionAt(source.length)),repaired);
+    assert.equal(await vscode.workspace.applyEdit(edit),true);
+    await new Promise(resolve=>setTimeout(resolve,500));
+    assert.deepEqual(chefDiagnostics(doc),[],'runtime repair clears warning: '+code);
+  }
+  console.log('Chef structural, semantic, loop, quick-fix and runtime diagnostic checks passed');
 }
 
 module.exports = { runProviderChecks };
