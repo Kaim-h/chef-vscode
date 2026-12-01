@@ -313,7 +313,27 @@ async function runProviderChecks(assert) {
   assert.equal(morphologyDoc.getText(morph.range),'freezed');
   assert.equal(morph.severity,vscode.DiagnosticSeverity.Information);
   assert.equal(morph.message,'Possible participle mismatch for Freeze: dictionary forms are frozen. Custom forms may be intentional.');
-  console.log('Chef structural, semantic and loop diagnostics checks passed');
+  // Exercise the actual registered code-action and guarded application route.
+  for (const [body,code,title,expected] of [
+    ['Put sugar into mixing bowl','incomplete-sentence','Insert missing period','Put sugar into mixing bowl.'],
+    ['Put sugar into mixing bowl\\nAdd sugar.','possible-missing-period','Insert possible missing period','Put sugar into mixing bowl.\\nAdd sugar.'],
+    ['Freeze sugar. Beat until freezed.','possible-participle-mismatch','Replace with frozen','Freeze sugar. Beat until frozen.']
+  ]) {
+    const doc=await vscode.workspace.openTextDocument({language:'chef',content:prefixForPeriods+body});
+    await vscode.window.showTextDocument(doc);
+    await until(()=>chefDiagnostics(doc).some(d=>d.code===code),'quick fix diagnostic: '+code);
+    const diagnostic=chefDiagnostics(doc).find(d=>d.code===code);
+    const actions=await vscode.commands.executeCommand('vscode.executeCodeActionProvider',doc.uri,diagnostic.range,'quickfix');
+    const action=actions.find(a=>a.title===title);
+    assert.ok(action && action.command,'registered quick fix: '+title);
+    assert.equal(await vscode.commands.executeCommand(action.command.command,...action.command.arguments),true);
+    assert.equal(doc.getText(),prefixForPeriods+expected);
+    await new Promise(resolve=>setTimeout(resolve,450));
+    assert.ok(!chefDiagnostics(doc).some(d=>d.code===code),'fix clears diagnostic');
+    assert.equal(await vscode.commands.executeCommand(action.command.command,...action.command.arguments),false,'stale fix rejected');
+    assert.equal(doc.getText(),prefixForPeriods+expected);
+  }
+  console.log('Chef structural, semantic, loop and quick-fix checks passed');
 }
 
 module.exports = { runProviderChecks };
