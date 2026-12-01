@@ -83,6 +83,14 @@
       {
         "id": "chefIngredient",
         "description": "Resolved Chef ingredient reference"
+      },
+      {
+        "id": "chefLoopOpening",
+        "description": "Structurally resolved Chef loop opening verb"
+      },
+      {
+        "id": "chefLoopClosing",
+        "description": "Structurally resolved Chef loop closing participle"
       }
     ],
     "semanticTokenScopes": [
@@ -91,6 +99,12 @@
         "scopes": {
           "chefIngredient": [
             "variable.other.ingredient.chef"
+          ],
+          "chefLoopOpening": [
+            "keyword.control.loop.chef"
+          ],
+          "chefLoopClosing": [
+            "keyword.control.loop.chef"
           ]
         }
       }
