@@ -2,7 +2,7 @@
   "name": "Chef Sorbet Light",
   "type": "light",
   "colors": {
-    "editor.background": "#FFF7FC",
+    "editor.background": "#F8E8F2",
     "editor.foreground": "#302638"
   },
   "tokenColors": [
@@ -70,7 +70,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#856000",
+        "foreground": "#825E00",
         "fontStyle": ""
       }
     },
@@ -126,7 +126,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#74637C",
+        "foreground": "#6E5F76",
         "fontStyle": "italic"
       }
     },
