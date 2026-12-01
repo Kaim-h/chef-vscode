@@ -49,7 +49,7 @@ export function registerExecution():vscode.Disposable[] {
       const status=await driveRuntime(runtime,{
         cancelled:()=>cancellation.token.isCancellationRequested||disposed,
         yieldControl:()=>new Promise<void>(resolve=>setTimeout(resolve,0)),
-        requestInput:ingredient=>vscode.window.showInputBox({
+        requestInput:async ingredient=>vscode.window.showInputBox({
           title:'Chef: Take from refrigerator',
           prompt:'Enter signed integer input for '+ingredient+' (Escape cancels the run)',
           ignoreFocusOut:true,
