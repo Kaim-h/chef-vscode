@@ -28,7 +28,7 @@ test('supported alternatives suppress warnings, including operand-free instructi
 });
 test('merged sentences warn without treating newlines as terminators', () => {
   check('Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', [
-    ['unresolved-reference','Put sugar into mixing bowl\nAdd sugar.']
+    ['possible-missing-period','l']
   ]);
   check('Put sugar into mixing bowl\nServes 1.', [
     ['unresolved-reference','Put sugar into mixing bowl\nServes 1.']
@@ -74,4 +74,32 @@ test('explicit built-in hints never override a supported generic loop', () => {
 });
 test('explicit built-in operand with article ambiguity stays conservative', () => {
   check('Put the butter into mixing bowl.', [['unresolved-reference','Put the butter into mixing bowl.']]);
+});
+
+test('same-line and CRLF recovery point immediately before the separating whitespace', () => {
+  for (const separator of [' ', '\r\n', '\n  ', '\t']) {
+    const body = 'Put sugar into mixing bowl'+separator+'Add sugar.';
+    const source = prefix+body;
+    const [issue] = semanticIssues(analyzeDocument(source));
+    assert.equal(issue.code,'possible-missing-period');
+    assert.equal(issue.insertion,source.indexOf(separator+'Add sugar.'));
+    assert.equal(source.slice(issue.range.start,issue.range.end),'l');
+    const repaired = source.slice(0,issue.insertion)+'.'+source.slice(issue.insertion);
+    assert.deepEqual(semanticIssues(analyzeDocument(repaired)),[]);
+  }
+});
+test('recovery does not assume an undefined operand or split arbitrary loop prose', () => {
+  check('Put sugar into mixing bowl Add honey.',[['unresolved-reference','Put sugar into mixing bowl Add honey.']]);
+  check('Whisk sugar Add sugar.',[['unresolved-reference','Whisk sugar Add sugar.']]);
+});
+test('recovery search is bounded and ambiguous insertion points are suppressed', () => {
+  const {recoverPeriod}=require('../src/semantic/recovery.ts');
+  const source='Cream.\n\nIngredients.\n2 sugar\n3 sugar Add sugar\n4 sugar Add sugar Add sugar\n\nMethod.\nAdd sugar Add sugar Add sugar Add sugar.';
+  const model=analyzeDocument(source), recipe=model.recipes[0];
+  assert.equal(recoverPeriod(recipe.selection.instructions[0].references.instruction.sentence,
+    model.selection.references.symbols,recipe.selection.references.scope),undefined);
+  const long='Put sugar into mixing bowl '+('X '.repeat(33))+'Add sugar.';
+  const m=analyzeDocument(prefix+long),r=m.recipes[0];
+  assert.equal(recoverPeriod(r.selection.instructions[0].references.instruction.sentence,
+    m.selection.references.symbols,r.selection.references.scope),undefined);
 });
