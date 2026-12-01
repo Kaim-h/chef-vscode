@@ -6,7 +6,7 @@ The maintainer selected a native TypeScript interpreter as the primary execution
 
 - Parser and semantic analysis: tolerant editor-facing source model.
 - Runtime compiler: strict executable lowering, source ranges, resolved operands and jump addresses.
-- Runtime engine (planned): isolated recipe frames, sparse numbered utensil stacks, explicit value/designation copies, bounded execution and injectable I/O/randomness.
+- Runtime engine (in progress): core single-frame stepping, sparse numbered utensil stacks, explicit value/designation copies, bounded execution and injectable randomness. Auxiliary frames and input remain pending.
 - Editor adapter (planned): explicit run/cancel, source snapshot, input/output and error presentation.
 - Debug adapter (future PR): controlled stepping and inspection of runtime state.
 
@@ -25,3 +25,17 @@ Implement value copies (not aliases), stack order, all built-in operations, cond
 Verify pure compiler and runtime fixtures, strict TypeScript, Linux desktop and Chromium web providers, installed VSIX, and combined maintainer Codespaces acceptance. Carry forward PR #11 occurrence retest: full multiword ingredient ranges, scope isolation, auxiliary titles and exact loop pairs. Correct showcase instruction to Add cinnamon (pinches is a measure). PR #11 CI #176 passed all jobs; manual 22/22 acceptance predates occurrence provider; targeted manual retest deferred by maintainer.
 
 No claim of a working interpreter until runtime and integration are implemented and verified.
+
+## Core runtime checkpoint
+
+Provisional profile choices, subject to review and external comparison:
+- Signed BigInt arithmetic, division truncates toward zero, zero divisor errors. Arithmetic preserves the top cell's measure.
+- Put and Pour copy value and designation. Fold transfers both into the target ingredient. Liquefy changes only the addressed designation. Add dry ingredients sums explicitly dry ingredients, excluding ambiguous or unspecified measures; result is dry.
+- Numeric output is decimal followed by one space; liquid output is a Unicode scalar value, with invalid scalars rejected. Dishes are drained by ascending ordinal, top first. Refrigerate without hours emits nothing and suppresses normal Serves.
+- Omitted utensil ordinal maps to 1, even alongside explicit ordinals. This is a provisional compatibility choice, not an assertion that the original specification permits mixed naming.
+- Stir moves the top down the requested number of positions, clamped at the bottom; negative depths are errors. Mix uses Fisher–Yates with injectable randomness.
+- Default limits: 100000 steps, 1000000 work units, 10000 live utensil cells, 65536 output UTF-16 units, 4096 bits per stored integer. Source limit remains 262144 units. Sparse dish output avoids iterating missing ordinals. Errors terminate the runtime, with recipe and source range.
+- Snapshots are detached copies of the single recipe frame, instruction pointer and output. The step API does not itself schedule execution; cooperative host yielding and cancellation are still required before exposing Run Recipe.
+- Take, loop instructions, Set aside and Serve with intentionally fail closed until implemented. Auxiliary frames, recursion and global frame resource accounting are the next checkpoint.
+
+No external comparisons or installed execution UI yet. These policies are initial implementation choices, not demonstrated universal Chef interpreter behavior.
