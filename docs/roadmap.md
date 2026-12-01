@@ -36,15 +36,16 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [x] Add initial unrecognized-instruction and conservative unresolved-reference warnings (PR #8; verification recorded in PR checks).
 - [x] Implement offline AGID-based participle evidence, conservative loop boundary warnings, completion, navigation, folding and semantic loop roles (PR #9; verification tracked in PR checks).
-- [ ] Improve ambiguous instruction recovery, morphology mismatch classification, wording and quick fixes; PR #8 manual message mismatches remain a follow-up.
-- [ ] Warn conservatively about potential nontermination using condition changes, decrement targets and alternative exits; distinguish unknown runtime behavior.
+- [x] Initial bounded punctuation recovery, morphology hints, wording and quick fixes (PR #10; CI and 14/14 maintainer scenarios passed). Broader recovery and exact PR #8 message discrepancies remain follow-ups.
+- [x] Initial bounded static runtime warnings for uninitialized reads, known-empty bowls and unchanged nonzero first-loop conditions (PR #10); comprehensive control-flow analysis remains deferred.
 - [ ] Document interpreter differences with verified fixtures.
 - [ ] Provide compatibility profiles where warranted.
 
 ## 0.4 — Styling and accessibility (PR #11)
 
-- [ ] Introduce light counterparts to the five existing dark themes.
-- [ ] Preserve dark palette identity; review contrast and semantic highlighting.
+- [x] Introduce five light counterparts, including Pastel Confection; maintainer approved core screenshots.
+- [x] Preserve dark syntax palette identity; add coordinated editor interaction colors for all ten themes and verify contrast regression tests (CI #173).
+- [ ] Verify native theme picker preview and cancellation in Codespaces, and live interaction styling.
 - [ ] Explore restrained palettes and typography/customization guidance.
 
 ## 0.5 — Execution (PR #12)
@@ -63,7 +64,16 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
 
-## 1.0 — Release (PR #15)
+## 0.8 — Chef Theme Studio (proposed PR #15)
+
+- [ ] Provide an accessible visual palette editor starting from any of the ten presets, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
+- [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
+- [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
+- [ ] Support validated palette import/export; investigate portable named custom palettes without modifying installed extension files.
+- [ ] Verify desktop and browser/Codespaces operation, keyboard accessibility and settings lifecycle; avoid runtime dependencies unless explicitly approved.
+- [ ] Keep a general-purpose VS Code theme editor outside the initial Chef-specific scope.
+
+## 1.0 — Release (proposed PR #16)
 
 - [ ] Complete conformance and regression testing.
 - [ ] Audit dependencies and GPL compatibility.

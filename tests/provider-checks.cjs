@@ -352,6 +352,23 @@ async function runProviderChecks(assert) {
     await new Promise(resolve=>setTimeout(resolve,500));
     assert.deepEqual(chefDiagnostics(doc),[],'runtime repair clears warning: '+code);
   }
+  const occurrenceSource='Cream.\n\nIngredients.\n2 molten caramel\n3 eggs\n\nMethod.\nPut molten caramel into mixing bowl. Add molten caramel. Freeze eggs. Beat eggs until frozen.\nServe with Velvet Sauce.\n\nVelvet Sauce.\n\nIngredients.\n4 molten caramel\n\nMethod.\nPut molten caramel into mixing bowl.';
+  const occurrenceDoc=await vscode.workspace.openTextDocument({language:'chef',content:occurrenceSource});
+  async function highlightsAt(offset) {
+    const highlights=await vscode.commands.executeCommand('vscode.executeDocumentHighlights',occurrenceDoc.uri,occurrenceDoc.positionAt(offset));
+    return highlights || [];
+  }
+  const first=occurrenceSource.indexOf('molten caramel');
+  for(const offset of [first,first+7,occurrenceSource.indexOf('Add molten')+11]){
+    const highlights=await highlightsAt(offset);
+    assert.deepEqual(highlights.map(h=>occurrenceDoc.getText(h.range)),['molten caramel','molten caramel','molten caramel']);
+    assert.ok(highlights.every(h=>occurrenceDoc.offsetAt(h.range.start)<occurrenceSource.indexOf('\nVelvet Sauce.')));
+  }
+  const recipeHighlights=await highlightsAt(occurrenceSource.indexOf('Serve with Velvet')+12);
+  assert.equal(recipeHighlights.length,2);
+  assert.ok(recipeHighlights.every(h=>occurrenceDoc.getText(h.range).replace(/\.$/,'')==='Velvet Sauce'));
+  const loopHighlights=await highlightsAt(occurrenceSource.indexOf('Freeze eggs'));
+  assert.deepEqual(loopHighlights.map(h=>occurrenceDoc.getText(h.range)),['Freeze','frozen']);
   console.log('Chef structural, semantic, loop, quick-fix and runtime diagnostic checks passed');
 }
 

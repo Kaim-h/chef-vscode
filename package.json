@@ -77,6 +77,31 @@
         "label": "Chef Bloom",
         "uiTheme": "vs-dark",
         "path": "./themes/bloom.json"
+      },
+      {
+        "label": "Chef Sorbet Light",
+        "uiTheme": "vs",
+        "path": "./themes/sorbet-light.json"
+      },
+      {
+        "label": "Chef Prismatic Light",
+        "uiTheme": "vs",
+        "path": "./themes/prismatic-light.json"
+      },
+      {
+        "label": "Chef Orchard Light",
+        "uiTheme": "vs",
+        "path": "./themes/orchard-light.json"
+      },
+      {
+        "label": "Chef Pastel Confection",
+        "uiTheme": "vs",
+        "path": "./themes/neon-confection-light.json"
+      },
+      {
+        "label": "Chef Bloom Light",
+        "uiTheme": "vs",
+        "path": "./themes/bloom-light.json"
       }
     ],
     "semanticTokenTypes": [

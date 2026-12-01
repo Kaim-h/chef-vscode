@@ -70,16 +70,19 @@ async function run() {
       for (const [theme, name, kind] of [
         ['Default Dark+', 'dark-plus', vscode.ColorThemeKind.Dark],
         ['Default Light+', 'light-plus', vscode.ColorThemeKind.Light],
-        ...extension.packageJSON.contributes.themes.map(t => [t.label, t.path.split('/').pop().replace('.json',''), vscode.ColorThemeKind.Dark])
+        ...extension.packageJSON.contributes.themes.map(t => [t.label, t.path.split('/').pop().replace('.json',''), t.uiTheme === 'vs' ? vscode.ColorThemeKind.Light : vscode.ColorThemeKind.Dark])
       ]) {
         await config.update('workbench.colorTheme', theme, vscode.ConfigurationTarget.Global);
         // Configuration writes are asynchronous with respect to the renderer.
         const deadline = Date.now() + 10000;
-        while (vscode.window.activeColorTheme.kind !== kind && Date.now() < deadline) {
+        while ((vscode.window.activeColorTheme.kind !== kind ||
+            vscode.workspace.getConfiguration().get('workbench.colorTheme') !== theme) && Date.now() < deadline) {
           await new Promise(resolve => setTimeout(resolve, 100));
         }
         assert.equal(vscode.window.activeColorTheme.kind, kind, 'Expected active theme: ' + theme);
-        console.log('Verified active theme kind: ' + theme);
+        assert.equal(vscode.workspace.getConfiguration().get('workbench.colorTheme'), theme,
+          'Expected configured theme label: ' + theme);
+        console.log('Verified configured theme and active theme kind: ' + theme);
         // Allow the renderer to repaint and tokenize the visible document.
         await new Promise(resolve => setTimeout(resolve, 1800));
         execFileSync('import', ['-window', 'root', path.join(process.env.CHEF_SCREENSHOT_DIR, name + '.png')]);
