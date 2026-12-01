@@ -12,6 +12,7 @@ const messages: Record<ParseIssue['code'] | SemanticIssue['code'] | LoopIssue['c
   'unmatched-loop-opening': 'No matching loop closing instruction found for this opening.',
   'unmatched-loop-closing': 'No matching loop opening instruction found for this closing.',
   'outside-loop-exit': 'Set aside has no enclosing loop to exit.',
+  'possible-missing-period': 'Possible missing period between two instructions.',
   'unrecognized-instruction': 'Instruction is not recognized by the current Chef parser.',
   'missing-ingredient': 'No declared ingredient matches this reference.',
   'missing-recipe': 'No recipe title matches this reference. Check the auxiliary recipe name.',
