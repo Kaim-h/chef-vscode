@@ -2,7 +2,7 @@
   "name": "Chef Bloom Light",
   "type": "light",
   "colors": {
-    "editor.background": "#F8F7FF",
+    "editor.background": "#EDE5FA",
     "editor.foreground": "#302B3C"
   },
   "tokenColors": [
@@ -40,7 +40,7 @@
         "keyword.other.instruction.chef"
       ],
       "settings": {
-        "foreground": "#B63E20",
+        "foreground": "#AE3A1E",
         "fontStyle": ""
       }
     },
@@ -60,7 +60,7 @@
         "variable.other.ingredient.chef"
       ],
       "settings": {
-        "foreground": "#30702D",
+        "foreground": "#2F6D2C",
         "fontStyle": ""
       }
     },
@@ -70,7 +70,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#8A5C00",
+        "foreground": "#845800",
         "fontStyle": ""
       }
     },
@@ -79,7 +79,7 @@
         "storage.modifier.unit.dry.chef"
       ],
       "settings": {
-        "foreground": "#626D20",
+        "foreground": "#5E671E",
         "fontStyle": ""
       }
     },
@@ -126,7 +126,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#70637F",
+        "foreground": "#675D76",
         "fontStyle": "italic"
       }
     },
@@ -143,7 +143,7 @@
   "semanticHighlighting": true,
   "semanticTokenColors": {
     "chefIngredient:chef": {
-      "foreground": "#30702D",
+      "foreground": "#2F6D2C",
       "bold": false,
       "italic": false
     }
