@@ -91,7 +91,79 @@ test('sparse high ordinals do not iterate absent dishes; snapshots are detached'
   snap.ingredients.get('sugar').value=999n;
   assert.equal(run(runtime).output,'2 ');
 });
-test('unimplemented control flow fails closed in this checkpoint',()=>{
-  assert.throws(()=>run(engine('2 sugar','Freeze sugar. Beat sugar until frozen.')),/not implemented/);
-  assert.throws(()=>run(engine('2 sugar','Take sugar from refrigerator.')),/not implemented/);
+test('loop skips zero, decrements and rechecks the opening condition',()=>{
+  const state=run(engine('3 sugar\n0 eggs\n7 flour','Freeze eggs. Put flour into mixing bowl. Beat eggs until frozen. Weave sugar. Put sugar into mixing bowl. Beat sugar until woven. Pour contents of the mixing bowl into the baking dish.','1'));
+  assert.equal(state.output,'1 2 3 ');
+  assert.equal(state.ingredients.get('sugar').value,0n);
+});
+test('independent decrement and condition updates, closing verb is arbitrary',()=>{
+  const state=run(engine('2 sugar\n4 eggs\n0 cream','Weave sugar. Put cream into mixing bowl. Fold sugar into mixing bowl. Bake eggs until woven.'));
+  assert.equal(state.ingredients.get('sugar').value,0n);
+  assert.equal(state.ingredients.get('eggs').value,3n);
+});
+test('nested Set aside skips inner decrement, preserves outer loop',()=>{
+  const state=run(engine('2 sugar\n3 eggs','Freeze sugar. Break eggs. Put eggs into mixing bowl. Set aside. Beat eggs until broken. Beat sugar until frozen.'));
+  assert.deepEqual(values(state.bowls.get(1)),[3n,3n]);
+  assert.equal(state.ingredients.get('eggs').value,3n);
+  assert.equal(state.ingredients.get('sugar').value,0n);
+});
+test('nonterminating and undefined loops are bounded or fail explicitly',()=>{
+  assert.throws(()=>run(engine('2 sugar','Freeze sugar. Beat until frozen.','',{limits:{steps:8}})),/Instruction limit/);
+  assert.throws(()=>run(engine('sugar','Freeze sugar. Beat sugar until frozen.')), /Undefined ingredient/);
+});
+test('input suspends without advancing and resumes with signed integer tokens',()=>{
+  const runtime=engine('ml sugar\ncream','Take sugar from refrigerator. Take cream from refrigerator. Put sugar into mixing bowl. Put cream into mixing bowl.');
+  assert.equal(runtime.step(),false);
+  assert.equal(runtime.snapshot().awaitingInput,'sugar');
+  assert.equal(runtime.snapshot().done,false);
+  assert.equal(runtime.snapshot().instruction,0);
+  runtime.supplyInput('  +65\n-2 ');
+  const state=run(runtime);
+  assert.deepEqual(values(state.bowls.get(1)),[65n,-2n]);
+  assert.equal(state.ingredients.get('sugar').measure,'liquid');
+  assert.equal(state.awaitingInput,null);
+});
+test('finite input reports exhaustion, invalid tokens, size and numeric overflow',()=>{
+  const method='Take sugar from refrigerator.';
+  for(const [input,pattern] of [['',/End of numeric input/],['2.5',/Invalid integer/],['oops',/Invalid integer/]])
+    assert.throws(()=>run(engine('sugar',method,'',{input})),pattern);
+  assert.throws(()=>run(engine('sugar',method,'',{input:'999',limits:{bits:3}})),/Numeric size/);
+  assert.throws(()=>engine('sugar',method,'',{input:'123',limits:{input:2}}),/Input size/);
+  const runtime=engine('sugar',method);
+  runtime.step();
+  runtime.closeInput();
+  assert.throws(()=>runtime.step(),/End of numeric input/);
+});
+function program(source,options={}){
+  const result=compileRecipe(source);
+  assert.equal(result.ok,true,JSON.stringify(result.issues));
+  return new ChefRuntime(result.program,options);
+}
+test('auxiliary receives isolated bowl/dish copies and returns first bowl in order',()=>{
+  const runtime=program(source('1 sugar\n2 eggs','Put sugar into mixing bowl. Put eggs into the 2nd mixing bowl. Pour contents of the 2nd mixing bowl into the baking dish. Serve with Sauce. Pour contents of the mixing bowl into the baking dish.','1')+'\n\nSauce.\n\nIngredients.\n3 sugar\n4 cream\n\nMethod.\nPut sugar into mixing bowl. Put cream into mixing bowl. Clean the 2nd mixing bowl. Pour contents of the mixing bowl into the baking dish.');
+  for(let i=0;i<4;i++)runtime.step();
+  assert.equal(runtime.snapshot().recipe,'Sauce');
+  assert.equal(runtime.snapshot().depth,2);
+  assert.deepEqual(values(runtime.snapshot().bowls.get(1)),[1n]);
+  const state=run(runtime);
+  assert.equal(state.recipe,'Cream');
+  assert.equal(state.depth,1);
+  assert.equal(state.ingredients.get('sugar').value,1n);
+  assert.deepEqual(values(state.bowls.get(1)),[1n,1n,3n,4n]);
+  assert.deepEqual(values(state.bowls.get(2)),[2n]);
+  assert.equal(state.output,'4 3 1 1 2 ');
+});
+test('auxiliary Refrigerate outputs its own dish then returns without ending caller',()=>{
+  const runtime=program(source('1 sugar','Serve with Sauce. Put sugar into mixing bowl. Pour contents of the mixing bowl into the baking dish.','1')+'\n\nSauce.\n\nIngredients.\n65 ml cream\n\nMethod.\nPut cream into mixing bowl. Pour contents of the mixing bowl into the baking dish. Refrigerate for 1 hours. Clean mixing bowl.\n\nServes 1.');
+  assert.equal(run(runtime).output,'A1 A');
+});
+test('nested calls share input, output and resource limits',()=>{
+  const text=source('sugar','Serve with Sauce. Take sugar from refrigerator. Put sugar into mixing bowl. Pour contents of the mixing bowl into the baking dish.','1')+'\n\nSauce.\n\nIngredients.\ncream\n\nMethod.\nServe with Syrup. Take cream from refrigerator. Put cream into mixing bowl.\n\nSyrup.\n\nIngredients.\njam\n\nMethod.\nTake jam from refrigerator. Put jam into mixing bowl.';
+  assert.equal(run(program(text,{input:'1 2 3'})).output,'3 2 1 ');
+  assert.throws(()=>run(program(text,{input:'1 2 3',limits:{depth:2}})),/call depth/);
+  assert.throws(()=>run(program(text,{input:'1 2 3',limits:{cells:2}})),/cell limit/);
+});
+test('recursive calls use bounded explicit frames, not JS recursion',()=>{
+  const text=source('2 sugar','Serve with Cream.');
+  assert.throws(()=>run(program(text,{limits:{depth:4}})),/call depth/);
 });
