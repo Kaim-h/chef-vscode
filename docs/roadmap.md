@@ -68,6 +68,8 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Complete conformance and regression testing.
 - [ ] Audit dependencies and GPL compatibility.
 - [ ] Document installation, supported runtimes and limitations.
+- [ ] Verify native Windows/macOS integration and standalone vscode.dev installation.
 - [ ] Package and publish only after maintainer approval.
+- [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
 
 A cookbook-inspired theme is optional and does not block language support.
