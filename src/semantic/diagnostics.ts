@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import type { SemanticDocument } from './model.ts';
 import type { SourceRange } from '../parser/source.ts';
+import { recoverPeriod } from './recovery.ts';
 
 export interface SemanticIssue {
-  readonly code: 'unrecognized-instruction' | 'missing-ingredient' | 'missing-recipe' | 'unresolved-reference';
+  readonly code: 'unrecognized-instruction' | 'missing-ingredient' | 'missing-recipe' | 'unresolved-reference' | 'possible-missing-period';
+  readonly insertion?: number;
   readonly range: SourceRange;
 }
 
@@ -17,6 +19,13 @@ export function semanticIssues(model: SemanticDocument): SemanticIssue[] {
       const { instruction, candidates } = selection.references;
       const sentence = instruction.sentence;
       if (!sentence.terminated) continue;
+      if (selection.status === 'unrecognized' || selection.status === 'unresolved') {
+        const recovery = recoverPeriod(sentence, model.selection.references.symbols, recipe.selection.references.scope);
+        if (recovery) {
+          issues.push({code: 'possible-missing-period', ...recovery});
+          continue;
+        }
+      }
       if (selection.status === 'unrecognized') {
         issues.push({ code: 'unrecognized-instruction', range: sentence.range });
         continue;
