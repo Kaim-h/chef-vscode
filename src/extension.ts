@@ -7,6 +7,7 @@ import { registerCompletion } from './providers/completion.ts';
 import { registerStructure } from './providers/structure.ts';
 import { registerHighlighting } from './providers/highlighting.ts';
 import { registerFixes } from './providers/fixes.ts';
+import { registerExecution } from './providers/execution.ts';
 import { registerDiagnostics } from './providers/diagnostics.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
@@ -21,6 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
     return model;
   }
   context.subscriptions.push(
+    ...registerExecution(),
     ...registerNavigation(modelFor),
     registerCompletion(modelFor),
     registerHighlighting(modelFor),
