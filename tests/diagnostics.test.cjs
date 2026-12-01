@@ -12,7 +12,7 @@ function check(body, expected, options) {
 test('terminated unrecognized instruction, not incomplete typing', () => {
   check('Refridgerate. Refridgerate', [['unrecognized-instruction','Refridgerate.']]);
 });
-test('missing references use exact shared ranges or conservative sentence fallback', () => {
+test('missing references use exact shared or explicit built-in operand ranges', () => {
   check('Add honey. Put butter into mixing bowl. Serve with Sauce.', [
     ['missing-ingredient','honey'],
     ['unresolved-reference','Put butter into mixing bowl.'],
@@ -66,4 +66,12 @@ test('an operand-free loop closing can remain plausible without proving balance'
 test('reference resolution does not assert initialization or duplicate declaration errors', () => {
   const source = 'Cream.\n\nIngredients.\n2 sugar\nsugar\n\nMethod.\nAdd sugar.';
   assert.deepEqual(semanticIssues(analyzeDocument(source)), []);
+});
+
+test('explicit built-in hints never override a supported generic loop', () => {
+  const source = 'Cream.\n\nIngredients.\n2 butter into mixing bowl\n3 with Sauce\n\nMethod.\nPut butter into mixing bowl. Serve with Sauce.';
+  assert.deepEqual(semanticIssues(analyzeDocument(source)), []);
+});
+test('explicit built-in operand with article ambiguity stays conservative', () => {
+  check('Put the butter into mixing bowl.', [['unresolved-reference','Put the butter into mixing bowl.']]);
 });
