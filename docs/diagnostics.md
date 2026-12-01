@@ -11,9 +11,9 @@ Missing titles, section headers or sentence periods, incomplete metadata, absent
 | Code | Meaning |
 | --- | --- |
 | unrecognized-instruction | A terminated sentence has no recognized interpretation. |
-| missing-ingredient | All recognized interpretations agree on the exact missing ingredient span, and the interpretations are not solely generic loop openings. |
-| unresolved-reference | Every recognized interpretation has a missing reference, but a precise intended operand cannot safely be selected. |
-| missing-recipe | Reserved by the analysis for unanimous missing recipe references at the same span; the current generic loop alternative generally causes an unresolved-reference warning instead. |
+| missing-ingredient | All recognized interpretations agree on the exact missing ingredient span, or a single explicit built-in interpretation has one missing operand and all other candidates are unsupported generic loop openings. |
+| unresolved-reference | Every recognized interpretation has a missing reference, but a precise intended operand cannot safely be selected. The warning prompts checking names and punctuation. |
+| missing-recipe | A missing recipe reference at an agreed span, or a single explicit auxiliary call with one missing title and only unsupported generic loop alternatives. |
 
 A supported alternative suppresses missing-reference warnings even if other interpretations fail. Ambiguous but matching references count as supported. Uninitialized declared ingredients are not treated as missing. Ingredient lookup is recipe-local and provisionally case-preserving; recipe title lookup is document-wide and case-insensitive. No runtime or cross-file validation is implied. Incomplete sentences retain structural diagnostics but do not receive semantic warnings.
 
