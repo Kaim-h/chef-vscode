@@ -56,3 +56,34 @@ test('unfinished input does not establish exhaustive loop relationships', () => 
   assert.equal(result.truncated, true);
   assert.deepEqual(balancedPaths(result), []);
 });
+
+const { analyzeDocument } = require('../src/semantic/model.ts');
+const { loopIssues } = require('../src/semantic/loop-diagnostics.ts');
+function warnings(body, options) {
+  const source = 'Cream.\n\nIngredients.\n3 eggs\n2 sugar\n1 cream\n\nMethod.\n'+body;
+  return loopIssues(analyzeDocument(source,options)).map(i=>[i.code,source.slice(i.range.start,i.range.end)]);
+}
+test('unanimous loop defects use boundary-specific ranges', () => {
+  assert.deepEqual(warnings('Set aside. Whisk eggs.'),[
+    ['outside-loop-exit','Set aside.'],['unmatched-loop-opening','Whisk']]);
+  assert.deepEqual(warnings('Beat until whisked.'),[['unmatched-loop-closing','whisked']]);
+});
+test('nested balanced and custom loops do not warn', () => {
+  assert.deepEqual(warnings('Freeze eggs. Grind sugar. Set aside. Beat cream until ground. Beat until frozen.'),[]);
+  assert.deepEqual(warnings('Glorp eggs. Beat until glorpt.'),[]);
+  assert.deepEqual(warnings('Add sugar.'),[]);
+  assert.deepEqual(warnings('Add sugar. Beat until added.'),[]);
+});
+test('unavailable or unresolved context does not cause cascading loop warnings', () => {
+  assert.deepEqual(warnings('Whisk eggs. Beat until'),[]);
+  assert.deepEqual(warnings('Whisk missing. Set aside.'),[]);
+  assert.deepEqual(warnings('Add sugar. Add sugar. Set aside.',{maxPaths:1}),[]);
+  assert.deepEqual(warnings('Whisk eggs. Refridgerate.'),[]);
+});
+test('ambiguous recovery does not blame a boundary that can be matched', () => {
+  assert.deepEqual(warnings('Set aside. Add sugar.'),[['outside-loop-exit','Set aside.']]);
+});
+test('loop defects do not cross recipe boundaries', () => {
+  assert.deepEqual(warnings('Whisk eggs.\n\nSauce.\n\nMethod.\nBeat until whisked.'),[
+    ['unmatched-loop-opening','Whisk'],['unmatched-loop-closing','whisked']]);
+});
