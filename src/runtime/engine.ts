@@ -73,6 +73,7 @@ export class ChefRuntime {
   private inputSize=0;
   private inputClosed=false;
   private waiting: string | null=null;
+  private active=false;
   private steps=0;
   private work=0;
   private cells=0;
@@ -100,13 +101,16 @@ export class ChefRuntime {
   }
   /** Supply complete whitespace-delimited integer tokens, not partial chunks. */
   supplyInput(text:string):void {
-    if(this.done||this.failed||this.inputClosed) throw new Error('Input is closed.');
+    if(this.active||this.done||this.failed||this.inputClosed) throw new Error('Input is closed.');
     if(text.length>this.limits.input-this.inputSize) this.fail('Input size limit exceeded.',this.recipe.instructions[this.ip]?.range??this.recipe.range);
     this.inputSize+=text.length;
     for(const token of text.trim().split(/\s+/)) if(token) this.inputQueue.push(token);
     this.waiting=null;
   }
-  closeInput():void {this.inputClosed=true;this.waiting=null;}
+  closeInput():void {
+    if(this.active) throw new Error('Runtime is stepping.');
+    this.inputClosed=true;this.waiting=null;
+  }
   private enter(target:number,range:SourceRange):void {
     const recipe=this.program.recipes[target];
     if(!recipe) this.fail('Invalid auxiliary recipe target.',range);
@@ -315,10 +319,12 @@ export class ChefRuntime {
   }
   /** Errors are terminal; no retry of a partially performed instruction. */
   step():boolean {
+    if (this.active) throw new Error('Runtime is already stepping.');
     if (this.failed) throw this.failure;
     if (this.done) return false;
     const instruction=this.recipe.instructions[this.ip];
     const range=instruction?.range??this.recipe.range;
+    this.active=true;
     try {
       if(instruction?.operation==='take'&&this.inputIndex>=this.inputQueue.length&&!this.inputClosed) {
         this.waiting=instruction.ingredient??'';
@@ -338,6 +344,8 @@ export class ChefRuntime {
       this.failed=true;
       this.failure=error;
       throw error;
+    } finally {
+      this.active=false;
     }
   }
   snapshot():RuntimeSnapshot {
