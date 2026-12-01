@@ -22,6 +22,22 @@ export function semanticIssues(model: SemanticDocument): SemanticIssue[] {
         continue;
       }
       if (selection.status !== 'unresolved') continue;
+      // For an explicit built-in with exactly one named operand, keep a
+      // reference-specific hint even when the generic loop fallback is missing
+      // a different name. Never override a supported interpretation.
+      const explicit = candidates.filter(c => c.interpretation.operation !== 'loopStart' &&
+        c.interpretation.operation !== 'loopEnd');
+      if (explicit.length === 1 && candidates.every(c => c === explicit[0] ||
+          c.interpretation.operation === 'loopStart')) {
+        const candidate = explicit[0];
+        const kind = candidate.recipe ? 'recipe' : 'ingredient';
+        const ref = candidate[kind];
+        if (ref?.status === 'missing' && ref.tokens.length === 1) {
+          issues.push({ code: kind === 'recipe' ? 'missing-recipe' : 'missing-ingredient',
+            range: ref.tokens[0].range });
+          continue;
+        }
+      }
       // Narrow the underline only when every candidate agrees on the
       // reference kind and exact span, including article alternatives.
       // A lone generic loop interpretation can also be the residue of a
