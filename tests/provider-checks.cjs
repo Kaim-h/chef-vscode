@@ -119,6 +119,9 @@ async function runProviderChecks(assert) {
   assert.equal(inner.doc.getText(inner.items[0].range.replacing ?? inner.items[0].range),'gr');
   const outer = await complete(prefix+'Freeze eggs. Grind brown sugar. Beat until ground. Beat until fr|.','|');
   assert.deepEqual(labels(outer.items),['frozen']);
+  const broadDictionary = await complete(prefix+'Overeat eggs. Beat until overe|','|');
+  assert.deepEqual(labels(broadDictionary.items),['overeaten']);
+  assert.ok(broadDictionary.items[0].detail.includes('dictionary'));
   const ambiguousLoop = await complete(prefix+'Add eggs. Beat until ad|','|');
   assert.deepEqual(labels(ambiguousLoop.items),[]);
   const loopSource = prefix+'Freeze eggs.\nGrind brown sugar.\nSet aside.\nBeat until ground.\nBeat until frozen.';
