@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
+import { occurrenceRanges } from '../semantic/occurrences.ts';
 import { loopBoundaries } from '../semantic/loop-features.ts';
 import type { SourceRange } from '../parser/source.ts';
 import type { IngredientSymbol, RecipeSymbol } from '../semantic/symbols.ts';
@@ -58,6 +59,14 @@ export function registerNavigation(modelFor: ModelFor): vscode.Disposable[] {
         contains(pair.opening, offset) || pair.opening.end === offset ? pair.closing : pair.opening);
       editor.selection = new vscode.Selection(target.start, target.start);
       editor.revealRange(target, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    }),
+    vscode.languages.registerDocumentHighlightProvider('chef', {
+      provideDocumentHighlights(document, position, token) {
+        if (token.isCancellationRequested) return [];
+        const ranges = occurrenceRanges(modelFor(document), document.offsetAt(position));
+        if (token.isCancellationRequested) return [];
+        return ranges.map(range => new vscode.DocumentHighlight(editorRange(document, range), vscode.DocumentHighlightKind.Text));
+      }
     }),
     vscode.languages.registerHoverProvider('chef', {
       provideHover(document, position, token) {
