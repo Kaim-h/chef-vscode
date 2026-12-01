@@ -108,7 +108,30 @@
           ]
         }
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "chef.jumpToMatchingLoop",
+        "title": "Jump to Matching Loop",
+        "category": "Chef",
+        "enablement": "editorLangId == chef"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "chef.jumpToMatchingLoop",
+          "when": "editorLangId == chef",
+          "group": "navigation@10"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "chef.jumpToMatchingLoop",
+          "when": "editorLangId == chef"
+        }
+      ]
+    }
   },
   "main": "./dist/extension.js",
   "browser": "./dist/extension.js",
