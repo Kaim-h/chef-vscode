@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
+import { loopBoundaries } from '../semantic/loop-features.ts';
 import type { SourceRange } from '../parser/source.ts';
 import type { SectionKind } from '../parser/document.ts';
 
@@ -58,8 +59,14 @@ export function registerStructure(modelFor: ModelFor): vscode.Disposable[] {
           for (const section of recipe.sections) add(section.range, vscode.FoldingRangeKind.Region);
           for (const prose of recipe.prose) add(prose, vscode.FoldingRangeKind.Comment);
         }
-        // Loop folds are intentionally deferred: line-based ranges cannot
-        // faithfully represent multiple instructions sharing one physical line.
+        // Only fold when neither boundary line contains unrelated instructions.
+        for (const pair of loopBoundaries(model)) {
+          const range = rangeOf(document, pair.body);
+          if (range.start.line >= range.end.line ||
+              document.lineAt(range.start.line).text.slice(0, range.start.character).trim() ||
+              document.lineAt(range.end.line).text.slice(range.end.character).trim()) continue;
+          add(pair.body, vscode.FoldingRangeKind.Region);
+        }
         return folds.sort((a, b) => a.start - b.start || b.end - a.end);
       }
     })
