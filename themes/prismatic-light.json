@@ -2,7 +2,7 @@
   "name": "Chef Prismatic Light",
   "type": "light",
   "colors": {
-    "editor.background": "#FAF8FF",
+    "editor.background": "#E6EDF9",
     "editor.foreground": "#292633"
   },
   "tokenColors": [
@@ -79,7 +79,7 @@
         "storage.modifier.unit.dry.chef"
       ],
       "settings": {
-        "foreground": "#7B621D",
+        "foreground": "#78601C",
         "fontStyle": ""
       }
     },
@@ -126,7 +126,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#606B7B",
+        "foreground": "#5A6272",
         "fontStyle": "italic"
       }
     },
