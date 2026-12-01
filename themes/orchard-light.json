@@ -3,7 +3,25 @@
   "type": "light",
   "colors": {
     "editor.background": "#F7EBD0",
-    "editor.foreground": "#302D24"
+    "editor.foreground": "#302D24",
+    "editorLineNumber.foreground": "#6B5A50",
+    "editorLineNumber.activeForeground": "#302D24",
+    "editor.lineHighlightBorder": "#D6A98E",
+    "editor.selectionBackground": "#DDB5B0",
+    "editor.selectionForeground": "#211C26",
+    "editor.inactiveSelectionBackground": "#F1DEC9",
+    "editorCursor.foreground": "#302D24",
+    "editor.wordHighlightBorder": "#C17F65",
+    "editor.wordHighlightStrongBorder": "#AB8F49",
+    "editor.selectionHighlightBorder": "#828BB1",
+    "editor.wordHighlightBackground": "#00000000",
+    "editor.wordHighlightStrongBackground": "#00000000",
+    "editor.selectionHighlightBackground": "#00000000",
+    "editor.lineHighlightBackground": "#00000000",
+    "editorError.foreground": "#B42318",
+    "editorWarning.foreground": "#805600",
+    "editorInfo.foreground": "#155AA0",
+    "editorHint.foreground": "#52616D"
   },
   "tokenColors": [
     {
