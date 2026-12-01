@@ -41,3 +41,20 @@ test('light counterparts preserve hue roles and meet 5:1 editor text contrast de
     }
   }
 });
+
+test('all ten themes have readable line numbers, selection text and diagnostics',()=>{
+  const ui=require('../themes/editor-colors.json');
+  assert.deepEqual(Object.keys(ui).sort(),data.palettes.map(p=>p.id).sort());
+  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+  for(const p of data.palettes){
+    const c=theme(p).colors;
+    for(const k of ['editorLineNumber.foreground','editorLineNumber.activeForeground','editorError.foreground','editorWarning.foreground','editorInfo.foreground','editorHint.foreground','editorCursor.foreground']){
+      assert.match(c[k],/^#[0-9a-f]{6}$/i);
+      assert.ok(contrast(c[k],p.background)>=4.5,p.id+' '+k);
+    }
+    assert.ok(contrast(c['editorLineNumber.activeForeground'],p.background)>contrast(c['editorLineNumber.foreground'],p.background),p.id);
+    assert.ok(contrast(c['editor.selectionForeground'],c['editor.selectionBackground'])>=4.5,p.id+' selected text');
+    assert.equal(c['editor.background'],p.background);
+    assert.equal(c['editor.foreground'],p.foreground);
+  }
+});
