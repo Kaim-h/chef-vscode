@@ -45,14 +45,18 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [x] Introduce five light counterparts, including Pastel Confection; maintainer approved core screenshots.
 - [x] Preserve dark syntax palette identity; add coordinated editor interaction colors for all ten themes and verify contrast regression tests (CI #173).
-- [ ] Verify native theme picker preview and cancellation in Codespaces, and live interaction styling.
+- [x] Verify native theme picker preview and cancellation in Codespaces, and live interaction styling (22/22 maintainer scenarios; transient rendering glitch recovered and not reproduced).
 - [ ] Explore restrained palettes and typography/customization guidance.
 
 ## 0.5 — Execution (PR #12)
 
-- [ ] Select and configure an external interpreter.
+- [x] Select a native, dependency-free TypeScript runtime as the primary execution architecture (maintainer decision).
+- [ ] Verify strict executable lowering, native runtime operations and bounded cooperative execution.
+- [ ] Document explicit numeric, morphology and output compatibility choices; compare external interpreters using reproducible fixtures.
+- [ ] Evaluate optional external interpreter integration separately; not a prerequisite for native execution.
 - [ ] Implement an explicit Run Recipe command with input/output support.
 - [ ] Verify workspace trust, cancellation and error handling.
+- [ ] Carry forward PR #11 manual full-name occurrence highlighting retest, including recipe scope, auxiliary calls and nested loop partners.
 
 ## 0.6 — Debugging (PR #13)
 
