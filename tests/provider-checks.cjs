@@ -129,7 +129,10 @@ async function runProviderChecks(assert) {
     assert.deepEqual(ranges(found).map(range=>loopFeatures.getText(range)),[to]);
   }
   const loopHover=await vscode.commands.executeCommand('vscode.executeHoverProvider',loopFeatures.uri,loopAt('Freeze'));
-  assert.ok(loopHover.some(h=>h.contents.some(c=>(typeof c==='string'?c:c.value).includes('dictionary-match'))));
+  const loopHoverText = loopHover.flatMap(h=>h.contents).map(c=>typeof c==='string'?c:c.value).join('\n').replace(/&nbsp;|\u00a0/g,' ');
+  assert.ok(loopHoverText.includes('Loop opening'), 'loop hover describes opening: '+loopHoverText);
+  assert.ok(loopHoverText.includes('Structural partner: frozen'), 'loop hover names partner: '+loopHoverText);
+  assert.ok(loopHoverText.includes('Dictionary match'), 'loop hover describes dictionary evidence: '+loopHoverText);
   assert.deepEqual(await highlighted(loopFeatures,true),[
     ['chefLoopOpening','Freeze'],['chefIngredient','eggs'],
     ['chefLoopOpening','Grind'],['chefIngredient','brown sugar'],
