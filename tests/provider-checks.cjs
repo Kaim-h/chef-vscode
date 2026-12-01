@@ -224,7 +224,8 @@ async function runProviderChecks(assert) {
   const prefixForPeriods = 'Cream.\n\nIngredients.\n2 sugar\n\nMethod.\n';
   const cases = [
     ['final method period', 'Put sugar into mixing bowl\n\nServes 1.', ['incomplete-sentence']],
-    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['unresolved-reference']],
+    ['intermediate period', 'Put sugar into mixing bowl\nAdd sugar.\n\nServes 1.', ['possible-missing-period']],
+    ['missing period on same line', 'Put sugar into mixing bowl Add sugar.', ['possible-missing-period']],
     ['same-line sentences', 'Put sugar into mixing bowl. Add sugar.\n\nServes 1.', []],
     ['wrapped instruction', 'Put sugar into\n mixing bowl.\n\nServes 1.', []],
     ['missing paragraph boundary', 'Put sugar into mixing bowl\nServes 1.', ['unresolved-reference']],
