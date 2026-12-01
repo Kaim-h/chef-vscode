@@ -23,7 +23,7 @@ const rules = [
 function theme(p) {
   return {
     name: 'Chef ' + p.name,
-    type: 'dark',
+    type: p.type || 'dark',
     colors: {'editor.background': p.background, 'editor.foreground': p.foreground},
     tokenColors: rules.map(([key, scope, fontStyle]) => ({scope, settings: {foreground:p[key], fontStyle:fontStyle || ''}})),
     semanticHighlighting: true,
@@ -32,7 +32,7 @@ function theme(p) {
 }
 function contributions() {
   return [...palettes].sort((a,b)=>Number(b.id===recommended)-Number(a.id===recommended)).map(p=>({
-    label: 'Chef '+p.name, uiTheme:'vs-dark', path:'./themes/'+p.id+'.json'
+    label: 'Chef '+p.name, uiTheme:p.type === 'light' ? 'vs' : 'vs-dark', path:'./themes/'+p.id+'.json'
   }));
 }
 if (require.main === module) {
