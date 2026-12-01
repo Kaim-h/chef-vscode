@@ -235,7 +235,26 @@ async function runProviderChecks(assert) {
   const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
   await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
   assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
-  console.log('Chef structural and semantic diagnostics checks passed');
+  const loopDoc = await vscode.workspace.openTextDocument({language:'chef',content:
+    prefixForPeriods + 'Set aside. Whisk sugar.'});
+  await until(() => chefDiagnostics(loopDoc).length === 2, 'loop diagnostics published');
+  assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
+    ['outside-loop-exit','Set aside.'],['unmatched-loop-opening','Whisk']]);
+  assert.ok(chefDiagnostics(loopDoc).every(d=>d.severity===vscode.DiagnosticSeverity.Warning));
+  const loopRepair = new vscode.WorkspaceEdit();
+  loopRepair.replace(loopDoc.uri,new vscode.Range(loopDoc.positionAt(0),loopDoc.positionAt(loopDoc.getText().length)),
+    prefixForPeriods+'Freeze sugar. Set aside. Beat until frozen.');
+  assert.equal(await vscode.workspace.applyEdit(loopRepair),true);
+  await new Promise(resolve=>setTimeout(resolve,500));
+  assert.deepEqual(chefDiagnostics(loopDoc),[],'balanced loop after repair');
+  const loopDamage = new vscode.WorkspaceEdit();
+  const loopText = loopDoc.getText();
+  loopDamage.delete(loopDoc.uri,new vscode.Range(loopDoc.positionAt(loopText.indexOf('Freeze sugar.')),loopDoc.positionAt(loopText.indexOf('Set aside.'))));
+  assert.equal(await vscode.workspace.applyEdit(loopDamage),true);
+  await until(()=>chefDiagnostics(loopDoc).length===2,'loop diagnostics restored');
+  assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
+    ['outside-loop-exit','Set aside.'],['unmatched-loop-closing','frozen']]);
+  console.log('Chef structural, semantic and loop diagnostics checks passed');
 }
 
 module.exports = { runProviderChecks };
