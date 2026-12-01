@@ -27,7 +27,7 @@ function luminance(hex) {
     .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
   return .2126*r+.7152*g+.0722*b;
 }
-test('light counterparts preserve hue roles and meet 4.5:1 editor text contrast floor',()=>{
+test('light counterparts preserve hue roles and meet 5:1 editor text contrast design floor',()=>{
   const light=data.palettes.filter(p=>p.type==='light');
   assert.equal(light.length,5);
   for(const p of light){
@@ -37,7 +37,7 @@ test('light counterparts preserve hue roles and meet 4.5:1 editor text contrast 
     for(const [k,v] of Object.entries(p)){
       if(['id','name','type','background'].includes(k)) continue;
       const a=luminance(v),b=luminance(p.background);
-      assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,p.id+' '+k);
+      assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=5,p.id+' '+k);
     }
   }
 });
