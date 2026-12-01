@@ -15,8 +15,8 @@ test('terminated unrecognized instruction, not incomplete typing', () => {
 test('missing references use exact shared or explicit built-in operand ranges', () => {
   check('Add honey. Put butter into mixing bowl. Serve with Sauce.', [
     ['missing-ingredient','honey'],
-    ['unresolved-reference','Put butter into mixing bowl.'],
-    ['unresolved-reference','Serve with Sauce.']
+    ['missing-ingredient','butter'],
+    ['missing-recipe','Sauce']
   ]);
   check('Add the honey.', [['unresolved-reference','Add the honey.']]);
 });
