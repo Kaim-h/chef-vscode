@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
+import { loopBoundaries } from '../semantic/loop-features.ts';
 import type { SourceRange } from '../parser/source.ts';
 import type { IngredientSymbol, RecipeSymbol } from '../semantic/symbols.ts';
 
@@ -42,10 +43,38 @@ type ModelFor = (document: vscode.TextDocument) => SemanticDocument;
 
 export function registerNavigation(modelFor: ModelFor): vscode.Disposable[] {
   return [
+    vscode.commands.registerCommand('chef.jumpToMatchingLoop', () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'chef') return;
+      const offset = editor.document.offsetAt(editor.selection.active);
+      const pair = loopBoundaries(modelFor(editor.document)).find(p =>
+        contains(p.opening, offset) || contains(p.closing, offset) ||
+        p.opening.end === offset || p.closing.end === offset);
+      if (!pair) {
+        vscode.window.setStatusBarMessage('Chef: No unambiguous matching loop boundary at the cursor.', 3000);
+        return;
+      }
+      const target = editorRange(editor.document,
+        contains(pair.opening, offset) || pair.opening.end === offset ? pair.closing : pair.opening);
+      editor.selection = new vscode.Selection(target.start, target.start);
+      editor.revealRange(target, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    }),
     vscode.languages.registerHoverProvider('chef', {
       provideHover(document, position, token) {
         if (token.isCancellationRequested) return undefined;
-        const hits = hitsAt(modelFor(document), document.offsetAt(position));
+        const model = modelFor(document);
+        const offset = document.offsetAt(position);
+        const boundary = loopBoundaries(model).find(p => contains(p.opening, offset) || contains(p.closing, offset));
+        if (boundary) {
+          const opening = contains(boundary.opening, offset);
+          const content = new vscode.MarkdownString();
+          content.appendText(opening ? 'Loop opening' : 'Loop closing').appendMarkdown('\n\n');
+          content.appendText('Structural partner: ' + document.getText(editorRange(document, opening ? boundary.closing : boundary.opening))).appendMarkdown('\n\n');
+          content.appendText('Morphology: ' + (boundary.evidence === 'unknown' ? 'Unknown; structural pairing only' :
+            boundary.evidence === 'dictionary-match' ? 'Dictionary match' : 'Provisional regular form'));
+          return new vscode.Hover(content, editorRange(document, opening ? boundary.opening : boundary.closing));
+        }
+        const hits = hitsAt(model, offset);
         if (!hits.length || token.isCancellationRequested) return undefined;
         const content = new vscode.MarkdownString();
         // Source text is untrusted: use appendText rather than raw Markdown.
@@ -71,7 +100,12 @@ export function registerNavigation(modelFor: ModelFor): vscode.Disposable[] {
     vscode.languages.registerDefinitionProvider('chef', {
       provideDefinition(document, position, token) {
         if (token.isCancellationRequested) return [];
-        const hits = hitsAt(modelFor(document), document.offsetAt(position));
+        const model = modelFor(document);
+        const offset = document.offsetAt(position);
+        const boundary = loopBoundaries(model).find(p => contains(p.opening, offset) || contains(p.closing, offset));
+        if (boundary) return [new vscode.Location(document.uri, editorRange(document,
+          contains(boundary.opening, offset) ? boundary.closing : boundary.opening))];
+        const hits = hitsAt(model, offset);
         if (token.isCancellationRequested) return [];
         return hits.map(hit => new vscode.Location(document.uri, editorRange(document, declarationRange(hit.target))));
       }

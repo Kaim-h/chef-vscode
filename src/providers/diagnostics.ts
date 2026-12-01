@@ -2,11 +2,16 @@
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
 import { semanticIssues } from '../semantic/diagnostics.ts';
+import { loopIssues } from '../semantic/loop-diagnostics.ts';
+import type { LoopIssue } from '../semantic/loop-diagnostics.ts';
 import type { SemanticIssue } from '../semantic/diagnostics.ts';
 import type { ParseIssue } from '../parser/document.ts';
 
 type ModelFor = (document: vscode.TextDocument) => SemanticDocument;
-const messages: Record<ParseIssue['code'] | SemanticIssue['code'], string> = {
+const messages: Record<ParseIssue['code'] | SemanticIssue['code'] | LoopIssue['code'], string> = {
+  'unmatched-loop-opening': 'No matching loop closing instruction found for this opening.',
+  'unmatched-loop-closing': 'No matching loop opening instruction found for this closing.',
+  'outside-loop-exit': 'Set aside has no enclosing loop to exit.',
   'unrecognized-instruction': 'Instruction is not recognized by the current Chef parser.',
   'missing-ingredient': 'No declared ingredient matches this reference.',
   'missing-recipe': 'No recipe title matches this reference.',
@@ -38,7 +43,7 @@ export function registerDiagnostics(modelFor: ModelFor): vscode.Disposable[] {
       return;
     }
     const model = modelFor(document);
-    const issues = [...model.document.issues, ...semanticIssues(model)];
+    const issues = [...model.document.issues, ...semanticIssues(model), ...loopIssues(model)];
     collection.set(document.uri, issues.map(issue => {
       const range = new vscode.Range(document.positionAt(issue.range.start), document.positionAt(issue.range.end));
       const severity = issue.code === 'duplicate-section' || issue.code === 'missing-ingredient-name'

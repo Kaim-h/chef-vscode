@@ -39,8 +39,18 @@ Both now receive unresolved-reference warnings in the automated regression fixtu
 
 Valid wrapped instructions and multiple sentences on a line remain supported. Because ingredient names and loop verbs can overlap ordinary instruction text, not every missing period is detectable; a declared instruction-shaped ingredient can support an alternative reading. The parser does not infer sentence boundaries from newlines.
 
+## Loop structure warnings
+
+| Code | Meaning |
+| --- | --- |
+| unmatched-loop-opening | No closing is paired with the opening in any retained exhaustive path. |
+| unmatched-loop-closing | No opening is paired with the closing in any retained exhaustive path. |
+| outside-loop-exit | Set aside has no enclosing loop in any retained exhaustive path. |
+
+Warnings are suppressed if the recipe contains unresolved or incomplete instructions, relevant structural errors or a truncated search. Known dictionary forms and provisional spelling rules are positive evidence; unknown morphology never alone proves a mismatch. Structurally paired verbs may still have unknown morphology. A balanced path does not establish runtime validity.
+
 ## Deferred checks
 
-Loop balance and morphology, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
+Negative morphology validation, nontermination, stack underflow, value initialization, interpreter compatibility and execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
 
 The same cached semantic model is used by desktop and web providers. Diagnostics are cleared on edits and refreshed after a 200 ms debounce; close cancels pending work. Tests cover actual provider publication, source ranges, edits and language changes. See the PR checks for verification of each build and the alpha guide for manual evaluation.

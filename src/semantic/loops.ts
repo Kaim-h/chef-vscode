@@ -2,8 +2,9 @@
 import type { CandidateReferences } from './references.ts';
 import type { RecipeSelection } from './selection.ts';
 
-export type VerbEvidence = 'regular-match' | 'unknown';
-export type VerbMatcher = (opening: string, closing: string) => VerbEvidence;
+import { verbEvidence } from './morphology.ts';
+import type { VerbEvidence, VerbMatcher } from './morphology.ts';
+export type { VerbEvidence, VerbMatcher } from './morphology.ts';
 export interface LoopPair {
   readonly opening: number;
   readonly closing: number;
@@ -50,7 +51,7 @@ interface State {
  * invalidity. Paths are bounded to avoid exponential work on editor input.
  * Unrecognized/incomplete sentences terminate the analysis conservatively.
  */
-export function analyzeLoops(recipe: RecipeSelection, matcher: VerbMatcher = regularVerbEvidence,
+export function analyzeLoops(recipe: RecipeSelection, matcher: VerbMatcher = verbEvidence,
     maxPaths = 128, maxWork = 100000): LoopAnalysis {
   if (!Number.isSafeInteger(maxPaths) || maxPaths < 1) throw new RangeError('Invalid path limit');
   if (!Number.isSafeInteger(maxWork) || maxWork < 1) throw new RangeError('Invalid work limit');

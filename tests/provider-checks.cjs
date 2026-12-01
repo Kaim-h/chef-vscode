@@ -50,7 +50,7 @@ async function runProviderChecks(assert) {
   // Exercise the registered semantic-token provider, including refresh after edits.
   const highlightDoc = await vscode.workspace.openTextDocument({language:'chef',content:
     'Cream.\n\nIngredients.\n2 brown sugar\n3 eggs\n4 the eggs\n\nMethod.\nPut brown sugar into mixing bowl. Add the eggs. Put missing into mixing bowl.'});
-  async function highlighted(doc) {
+  async function highlighted(doc, typed = false) {
     const legend = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend',doc.uri);
     assert.ok(legend);
     const result = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens',doc.uri);
@@ -61,9 +61,10 @@ async function runProviderChecks(assert) {
       const [dl,dc,length,type,modifiers]=result.data.slice(i,i+5);
       line+=dl;
       column=dl?dc:column+dc;
-      assert.equal(legend.tokenTypes[type],'chefIngredient');
+      if (!typed) assert.equal(legend.tokenTypes[type],'chefIngredient');
       assert.equal(modifiers,0);
-      texts.push(doc.lineAt(line).text.slice(column,column+length));
+      const text = doc.lineAt(line).text.slice(column,column+length);
+      texts.push(typed ? [legend.tokenTypes[type], text] : text);
     }
     return texts;
   }
@@ -86,7 +87,7 @@ async function runProviderChecks(assert) {
     // word suggestions and snippets. Test only Chef's semantic suggestions.
     const items = result.items.filter(item =>
       item.detail === 'Chef instruction' || item.detail === 'Recipe' ||
-      item.detail?.startsWith('Ingredient · initial value: '));
+      item.detail?.startsWith('Ingredient · initial value: ') || item.detail?.startsWith('Loop participle · '));
     return { doc, items };
   }
   const prefix = 'Cream.\n\nIngredients.\n2 g brown sugar\n3 eggs\n\nMethod.\n';
@@ -113,7 +114,56 @@ async function runProviderChecks(assert) {
   assert.ok(!labels(prose.items).includes('sugar'));
   const mid = await complete(prefix + 'Put brown s|ugar into mixing bowl.', '|');
   assert.ok(!labels(mid.items).includes('brown sugar'));
-  console.log('Chef semantic completion checks passed');
+  const inner = await complete(prefix+'Freeze eggs. Grind brown sugar. Beat until gr|','|');
+  assert.deepEqual(labels(inner.items),['ground']);
+  assert.equal(inner.doc.getText(inner.items[0].range.replacing ?? inner.items[0].range),'gr');
+  const outer = await complete(prefix+'Freeze eggs. Grind brown sugar. Beat until ground. Beat until fr|.','|');
+  assert.deepEqual(labels(outer.items),['frozen']);
+  const broadDictionary = await complete(prefix+'Overeat eggs. Beat until overe|','|');
+  assert.deepEqual(labels(broadDictionary.items),['overeaten']);
+  assert.ok(broadDictionary.items[0].detail.includes('dictionary'));
+  const ambiguousLoop = await complete(prefix+'Add eggs. Beat until ad|','|');
+  assert.deepEqual(labels(ambiguousLoop.items),[]);
+  const loopSource = prefix+'Freeze eggs.\nGrind brown sugar.\nSet aside.\nBeat until ground.\nBeat until frozen.';
+  const loopFeatures = await vscode.workspace.openTextDocument({language:'chef',content:loopSource});
+  const loopAt = word=>loopFeatures.positionAt(loopSource.indexOf(word));
+  for(const [from,to] of [['Freeze','frozen'],['frozen','Freeze'],['Grind','ground'],['ground','Grind']]){
+    const found=await vscode.commands.executeCommand('vscode.executeDefinitionProvider',loopFeatures.uri,loopAt(from));
+    assert.deepEqual(ranges(found).map(range=>loopFeatures.getText(range)),[to]);
+  }
+  // Unlike executeDefinitionProvider, this exercises the actual cursor jump.
+  const loopEditor = await vscode.window.showTextDocument(loopFeatures);
+  for (const [from,to] of [['Freeze','frozen'],['frozen','Freeze'],['Grind','ground'],['ground','Grind']]) {
+    const position = loopAt(from);
+    loopEditor.selection = new vscode.Selection(position,position);
+    await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+    assert.ok(loopEditor.selection.active.isEqual(loopAt(to)), 'actual cursor jump: '+from+' to '+to);
+  }
+  const endOfVerb = loopAt('Freeze').translate(0,'Freeze'.length);
+  loopEditor.selection = new vscode.Selection(endOfVerb,endOfVerb);
+  await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+  assert.ok(loopEditor.selection.active.isEqual(loopAt('frozen')), 'jump from end of verb');
+  const operandPosition = loopAt('Freeze').translate(0,'Freeze '.length);
+  loopEditor.selection = new vscode.Selection(operandPosition,operandPosition);
+  await vscode.commands.executeCommand('chef.jumpToMatchingLoop');
+  assert.ok(loopEditor.selection.active.isEqual(operandPosition), 'no jump on ingredient');
+  const loopHover=await vscode.commands.executeCommand('vscode.executeHoverProvider',loopFeatures.uri,loopAt('Freeze'));
+  const loopHoverText = loopHover.flatMap(h=>h.contents).map(c=>typeof c==='string'?c:c.value).join('\n').replace(/&nbsp;|\u00a0/g,' ');
+  assert.ok(loopHoverText.includes('Loop opening'), 'loop hover describes opening: '+loopHoverText);
+  assert.ok(loopHoverText.includes('Structural partner: frozen'), 'loop hover names partner: '+loopHoverText);
+  assert.ok(loopHoverText.includes('Dictionary match'), 'loop hover describes dictionary evidence: '+loopHoverText);
+  assert.deepEqual(await highlighted(loopFeatures,true),[
+    ['chefLoopOpening','Freeze'],['chefIngredient','eggs'],
+    ['chefLoopOpening','Grind'],['chefIngredient','brown sugar'],
+    ['chefLoopClosing','ground'],['chefLoopClosing','frozen']]);
+  const loopFolds=await vscode.commands.executeCommand('vscode.executeFoldingRangeProvider',loopFeatures.uri);
+  assert.ok(loopFolds.some(f=>f.start===loopAt('Freeze').line&&f.end===loopAt('frozen').line));
+  assert.ok(loopFolds.some(f=>f.start===loopAt('Grind').line&&f.end===loopAt('ground').line));
+  const inlineLoop=await vscode.workspace.openTextDocument({language:'chef',content:
+    prefix+'Refrigerate. Freeze eggs.\nBeat until frozen. Refrigerate.'});
+  const inlineFolds=await vscode.commands.executeCommand('vscode.executeFoldingRangeProvider',inlineLoop.uri);
+  assert.ok(!inlineFolds.some(f=>f.start===prefix.split('\n').length-1),'do not fold unrelated inline instructions');
+  console.log('Chef semantic completion and loop editing checks passed');
   const structureSource = [
     'Cream.', '', 'A brief note.', 'A second line.', '',
     'Ingredients.', '2 g sugar', '3 ml sugar', '',
@@ -235,7 +285,26 @@ async function runProviderChecks(assert) {
   const chefLifecycle = await vscode.languages.setTextDocumentLanguage(plainLifecycle, 'chef');
   await until(() => chefDiagnostics(chefLifecycle).some(d => d.code === 'incomplete-metadata'), 'diagnostics restored on language change');
   assert.deepEqual(chefDiagnostics(chefLifecycle).map(d => d.code), ['incomplete-metadata']);
-  console.log('Chef structural and semantic diagnostics checks passed');
+  const loopDoc = await vscode.workspace.openTextDocument({language:'chef',content:
+    prefixForPeriods + 'Set aside. Whisk sugar.'});
+  await until(() => chefDiagnostics(loopDoc).length === 2, 'loop diagnostics published');
+  assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
+    ['outside-loop-exit','Set aside.'],['unmatched-loop-opening','Whisk']]);
+  assert.ok(chefDiagnostics(loopDoc).every(d=>d.severity===vscode.DiagnosticSeverity.Warning));
+  const loopRepair = new vscode.WorkspaceEdit();
+  loopRepair.replace(loopDoc.uri,new vscode.Range(loopDoc.positionAt(0),loopDoc.positionAt(loopDoc.getText().length)),
+    prefixForPeriods+'Freeze sugar. Set aside. Beat until frozen.');
+  assert.equal(await vscode.workspace.applyEdit(loopRepair),true);
+  await new Promise(resolve=>setTimeout(resolve,500));
+  assert.deepEqual(chefDiagnostics(loopDoc),[],'balanced loop after repair');
+  const loopDamage = new vscode.WorkspaceEdit();
+  const loopText = loopDoc.getText();
+  loopDamage.delete(loopDoc.uri,new vscode.Range(loopDoc.positionAt(loopText.indexOf('Freeze sugar.')),loopDoc.positionAt(loopText.indexOf('Set aside.'))));
+  assert.equal(await vscode.workspace.applyEdit(loopDamage),true);
+  await until(()=>chefDiagnostics(loopDoc).length===2,'loop diagnostics restored');
+  assert.deepEqual(chefDiagnostics(loopDoc).map(d=>[d.code,loopDoc.getText(d.range)]),[
+    ['outside-loop-exit','Set aside.'],['unmatched-loop-closing','frozen']]);
+  console.log('Chef structural, semantic and loop diagnostics checks passed');
 }
 
 module.exports = { runProviderChecks };

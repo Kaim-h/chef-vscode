@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import * as vscode from 'vscode';
 import type { SemanticDocument } from '../semantic/model.ts';
+import { closingSuggestions } from '../semantic/loop-features.ts';
 import { ingredientKey, recipeKey } from '../semantic/symbols.ts';
 
 const openings = ['Take', 'Put', 'Fold', 'Add', 'Remove', 'Combine', 'Divide',
@@ -44,6 +45,15 @@ export function registerCompletion(modelFor: ModelFor): vscode.Disposable {
       }
       // VS Code requires completion ranges to be single-line.
       const lineStart = document.offsetAt(new vscode.Position(position.line, 0));
+      const closing = /^[\p{L}]+(?:[-'][\p{L}]+)*(?:\s+[^.]+?)?\s+until\s+([\p{L}]*)$/u.exec(prefix);
+      if (closing) {
+        const query = closing[1], from = offset - query.length;
+        if (from < lineStart || (right.trim() && right.trim() !== '.')) return [];
+        return closingSuggestions(recipe, start)
+          .filter(s => s.form.startsWith(query.toLowerCase()))
+          .map(s => item(s.form, from, vscode.CompletionItemKind.Keyword,
+            'Loop participle · ' + (s.evidence === 'dictionary-match' ? 'dictionary' : 'provisional regular form')));
+      }
       const call = /^Serve\s+with\s+([\s\S]*)$/.exec(prefix);
       if (call) {
         const query = call[1], from = offset - query.length;

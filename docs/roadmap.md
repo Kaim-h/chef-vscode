@@ -33,10 +33,12 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Refine optional color styling; maintainer approved screenshots and Codespaces theme selection.
 - [x] Reproduce two missing-period diagnostic blind spots in automated desktop/web fixtures; exact original alpha source unavailable.
 
-## 0.3 — Diagnostics
+## 0.3 — Linguistic intelligence and diagnostics
 
 - [x] Add initial unrecognized-instruction and conservative unresolved-reference warnings (PR #8; verification recorded in PR checks).
-- [ ] Improve ambiguous instruction recovery and detect mismatched loops conservatively.
+- [x] Implement offline AGID-based participle evidence, conservative loop boundary warnings, completion, navigation, folding and semantic loop roles (PR #9; verification tracked in PR checks).
+- [ ] Improve ambiguous instruction recovery, morphology mismatch classification, wording and quick fixes; PR #8 manual message mismatches remain a follow-up.
+- [ ] Add culinary vocabulary assistance and configurable regional/custom morphology.
 - [ ] Warn conservatively about potential nontermination using condition changes, decrement targets and alternative exits; distinguish unknown runtime behavior.
 - [ ] Document interpreter differences with verified fixtures.
 - [ ] Provide compatibility profiles where warranted.

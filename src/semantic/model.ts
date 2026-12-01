@@ -5,7 +5,8 @@ import { resolveDocument } from './references.ts';
 import type { CandidateReferences } from './references.ts';
 import { assessDocument } from './selection.ts';
 import type { InstructionSelection, RecipeSelection, SelectionModel } from './selection.ts';
-import { analyzeLoops, balancedPaths, regularVerbEvidence } from './loops.ts';
+import { analyzeLoops, balancedPaths } from './loops.ts';
+import { verbEvidence } from './morphology.ts';
 import type { LoopAnalysis, LoopPath, VerbMatcher } from './loops.ts';
 
 export interface AnalysisOptions {
@@ -36,7 +37,7 @@ export function analyzeDocument(source: string, options: AnalysisOptions = {}): 
   const document = parseDocument(source);
   const selection = assessDocument(resolveDocument(document));
   const recipes = selection.recipes.map(recipe => {
-    const loops = analyzeLoops(recipe, options.verbMatcher ?? regularVerbEvidence,
+    const loops = analyzeLoops(recipe, options.verbMatcher ?? verbEvidence,
       options.maxPaths, options.maxWork);
     const paths = balancedPaths(loops);
     const context: ContextualInstruction['context'] = !paths.length ? 'unavailable' :

@@ -21,7 +21,7 @@
     "url": "https://github.com/Kaim-h/chef-vscode/issues"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs tests/diagnostics.test.cjs",
+    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs tests/diagnostics.test.cjs tests/morphology.test.cjs",
     "build": "npx --yes --package=esbuild@0.25.5 esbuild src/extension.ts --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=dist/extension.js",
     "generate:themes": "node scripts/generate-themes.cjs"
   },
@@ -83,6 +83,14 @@
       {
         "id": "chefIngredient",
         "description": "Resolved Chef ingredient reference"
+      },
+      {
+        "id": "chefLoopOpening",
+        "description": "Structurally resolved Chef loop opening verb"
+      },
+      {
+        "id": "chefLoopClosing",
+        "description": "Structurally resolved Chef loop closing participle"
       }
     ],
     "semanticTokenScopes": [
@@ -91,10 +99,39 @@
         "scopes": {
           "chefIngredient": [
             "variable.other.ingredient.chef"
+          ],
+          "chefLoopOpening": [
+            "keyword.control.loop.chef"
+          ],
+          "chefLoopClosing": [
+            "keyword.control.loop.chef"
           ]
         }
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "chef.jumpToMatchingLoop",
+        "title": "Jump to Matching Loop",
+        "category": "Chef",
+        "enablement": "editorLangId == chef"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "chef.jumpToMatchingLoop",
+          "when": "editorLangId == chef",
+          "group": "navigation@10"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "chef.jumpToMatchingLoop",
+          "when": "editorLangId == chef"
+        }
+      ]
+    }
   },
   "main": "./dist/extension.js",
   "browser": "./dist/extension.js",
