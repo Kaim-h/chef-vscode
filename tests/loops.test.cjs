@@ -13,7 +13,7 @@ function recipe(method) {
 test('nested loops bind condition, independent decrement and innermost exit', () => {
   const paths = balancedPaths(analyzeLoops(recipe(
     'Whisk the eggs. Stir the sugar. Set aside. Beat cream until stirred. Beat until whisked.'
-  )));
+  ), regularVerbEvidence));
   assert.equal(paths.length, 1);
   const p = paths[0];
   assert.deepEqual(p.pairs.map(x => [x.opening, x.closing]), [[1,3],[0,4]]);
@@ -34,7 +34,7 @@ test('built-in verb can open a balanced loop', () => {
   assert.equal(paths[0].choices[0].interpretation.operation, 'loopStart');
 });
 test('unknown morphology remains available and does not reject a loop', () => {
-  const paths = balancedPaths(analyzeLoops(recipe('Go the eggs. Beat until gone.')));
+  const paths = balancedPaths(analyzeLoops(recipe('Go the eggs. Beat until gone.'), regularVerbEvidence));
   assert.equal(paths.length, 1);
   assert.equal(paths[0].pairs[0].evidence, 'unknown');
   assert.equal(regularVerbEvidence('Bake','baked'), 'regular-match');
