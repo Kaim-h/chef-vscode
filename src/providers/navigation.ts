@@ -43,6 +43,22 @@ type ModelFor = (document: vscode.TextDocument) => SemanticDocument;
 
 export function registerNavigation(modelFor: ModelFor): vscode.Disposable[] {
   return [
+    vscode.commands.registerCommand('chef.jumpToMatchingLoop', () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor || editor.document.languageId !== 'chef') return;
+      const offset = editor.document.offsetAt(editor.selection.active);
+      const pair = loopBoundaries(modelFor(editor.document)).find(p =>
+        contains(p.opening, offset) || contains(p.closing, offset) ||
+        p.opening.end === offset || p.closing.end === offset);
+      if (!pair) {
+        vscode.window.setStatusBarMessage('Chef: No unambiguous matching loop boundary at the cursor.', 3000);
+        return;
+      }
+      const target = editorRange(editor.document,
+        contains(pair.opening, offset) || pair.opening.end === offset ? pair.closing : pair.opening);
+      editor.selection = new vscode.Selection(target.start, target.start);
+      editor.revealRange(target, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+    }),
     vscode.languages.registerHoverProvider('chef', {
       provideHover(document, position, token) {
         if (token.isCancellationRequested) return undefined;
