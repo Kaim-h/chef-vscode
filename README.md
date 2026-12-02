@@ -42,7 +42,7 @@ Pour contents of the mixing bowl into the baking dish.
 Serves 1.
 ```
 
-This recipe prints `Hi!` followed by a newline. Liquid values become Unicode characters; dry values are printed as numbers in the current execution profile.
+This recipe prints `Hi!`. Liquid values become Unicode characters; dry values are printed as numbers in the current execution profile.
 
 Explore more substantial recipes:
 
