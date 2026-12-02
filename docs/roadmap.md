@@ -51,10 +51,10 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 ## 0.5 — Execution (PR #12)
 
 - [x] Select a native, dependency-free TypeScript runtime as the primary execution architecture (maintainer decision).
-- [ ] Verify strict executable lowering, native runtime operations and bounded cooperative execution.
+- [x] Verify strict executable lowering, native runtime operations and bounded cooperative execution (CI #178, #181, #184, #189).
 - [ ] Document explicit numeric, morphology and output compatibility choices; compare external interpreters using reproducible fixtures.
 - [ ] Evaluate optional external interpreter integration separately; not a prerequisite for native execution.
-- [ ] Implement an explicit Run Recipe command with input/output support.
+- [x] Implement an explicit Run Recipe command with input/output support (CI #189).
 - [ ] Verify workspace trust, cancellation and error handling.
 - [ ] Carry forward PR #11 manual full-name occurrence highlighting retest, including recipe scope, auxiliary calls and nested loop partners.
 
@@ -68,16 +68,23 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
 
-## 0.8 — Chef Theme Studio (proposed PR #15)
+## 0.8 — Expanded theme families (proposed PR #15)
 
-- [ ] Provide an accessible visual palette editor starting from any of the ten presets, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
+- [ ] Design literary/cookbook-inspired themes with restrained ink, paper and manuscript aesthetics, prose-first typography guidance, and readable semantic distinctions.
+- [ ] Design conventional programming-editor themes with familiar, restrained syntax colors for users who prefer ordinary coding aesthetics over confectionery palettes.
+- [ ] Explore dark and light variants of both families; agree on names, palette count and typography with maintainer before implementation.
+- [ ] Preserve the ten existing presets; no automatic theme switching or bundled fonts. Verify contrast, live interaction states and desktop/web previews.
+
+## 0.9 — Chef Theme Studio (proposed PR #16)
+
+- [ ] Provide an accessible visual palette editor starting from any shipped preset, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
 - [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
 - [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
 - [ ] Support validated palette import/export; investigate portable named custom palettes without modifying installed extension files.
 - [ ] Verify desktop and browser/Codespaces operation, keyboard accessibility and settings lifecycle; avoid runtime dependencies unless explicitly approved.
 - [ ] Keep a general-purpose VS Code theme editor outside the initial Chef-specific scope.
 
-## 1.0 — Release (proposed PR #16)
+## 1.0 — Release (proposed PR #17)
 
 - [ ] Complete conformance and regression testing.
 - [ ] Audit dependencies and GPL compatibility.
@@ -86,4 +93,4 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Package and publish only after maintainer approval.
 - [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
 
-A cookbook-inspired theme is optional and does not block language support.
+Additional theme families are optional choices and do not block language support.
