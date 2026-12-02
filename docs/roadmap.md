@@ -76,7 +76,9 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 ## 0.7 — Debugging (PR #14)
 
 - [x] Document native inline DAP architecture and checkpoints; CI #219 passed all three jobs at 6b925c3. See [Debugger design](debugger-design.md).
-- [ ] Support breakpoints, stepping and ingredient inspection where feasible.
+- [x] Verify frame observation and source mapping (CI #224 at 9a9617b).
+- [ ] Verify cooperative stepping, breakpoints, pause, input cancellation and exception handling; controller implemented, CI pending.
+- [ ] Add read-only ingredient inspection and native VS Code adapter.
 - [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 - [ ] Show mixing bowl and baking dish state.
 
