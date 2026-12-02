@@ -7,25 +7,30 @@ const {compileRecipe}=require('../src/runtime/compile.ts');
 const {ChefRuntime}=require('../src/runtime/engine.ts');
 const {driveRuntime}=require('../src/runtime/driver.ts');
 const cases=[
-  ['midnight-at-the-patisserie.chef',undefined,'Hi!1 1 1 1 '],
-  ['refrigerator-sorbet.chef','20','41 '],
-  ['refrigerator-sorbet.chef','-3','-5 '],
-  ['refrigerator-sorbet.chef','0','1 ']
+  ['midnight-at-the-patisserie.chef',[],'Hi!\n1 2 2 1 3 3 1 4 4 12 '],
+  ['refrigerator-sorbet.chef',['20','2'],'41 20 \n'],
+  ['refrigerator-sorbet.chef',['-3','2'],'-5 -2 \n'],
+  ['refrigerator-sorbet.chef',['0','0'],'1 '],
+  ['refrigerator-sorbet.chef',['5','3'],'11 3 \n'],
+  ['refrigerator-sorbet.chef',['5 3'],'11 3 \n']
 ];
-for(const [name,input,expected] of cases) test('executable showcase: '+name+' input='+input,async()=>{
+for(const [name,inputs,expected] of cases) test('executable showcase: '+name+' input='+inputs.join(','),async()=>{
   const source=fs.readFileSync(path.join(__dirname,'../examples',name),'utf8');
   const compiled=compileRecipe(source);
   assert.equal(compiled.ok,true,JSON.stringify(compiled.issues));
   const runtime=new ChefRuntime(compiled.program);
-  const chunks=[];
-  let prompts=0;
+  const chunks=[],prompts=[];
   const result=await driveRuntime(runtime,{
     cancelled:()=>false,
     yieldControl:async()=>{},
-    requestInput:async ingredient=>{assert.equal(ingredient,'fresh fruit');prompts++;return input;},
+    requestInput:async ingredient=>{
+      prompts.push(ingredient);
+      assert.ok(prompts.length<=inputs.length,'unexpected input request');
+      return inputs[prompts.length-1];
+    },
     write:chunk=>chunks.push(chunk)
   },4);
   assert.equal(result,'completed');
   assert.equal(chunks.join(''),expected);
-  assert.equal(prompts,input===undefined?0:1);
+  assert.deepEqual(prompts,['fresh fruit','waiting guests'].slice(0,inputs.length));
 });
