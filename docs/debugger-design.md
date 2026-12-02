@@ -1,10 +1,10 @@
 # Native debugger design (PR #14)
 
-Status: architecture checkpoint, proposed implementation. No debugger registered yet.
+Status: 14.1–14.2 verified (CI #219 and #224); 14.3 controller implemented, CI pending. No VS Code debugger registered yet.
 
 ## Evidence and constraints
 
-Reviewed the merged PR #13 baseline 97ec8c2: runtime/compile.ts, runtime/engine.ts, runtime/driver.ts, providers/execution.ts, extension.ts and package.json. The existing compiler yields unique resolved instructions with UTF-16 source ranges and loop partner indexes. ChefRuntime.step executes an instruction or implicit recipe completion; it may suspend at Take without consuming a step. Explicit frame stack, per-frame ingredients and utensil maps already exist. Parent IP advances before entering an auxiliary frame. Current snapshot copies only the active frame. Driver yields after bounded batches and handles input asynchronously. Run command already snapshots unsaved source and gates execution on trust.
+Reviewed the merged PR #13 baseline 97ec8c2: runtime/compile.ts, runtime/engine.ts, runtime/driver.ts, providers/execution.ts, extension.ts and package.json. The existing compiler yields unique resolved instructions with UTF-16 source ranges and loop partner indexes. ChefRuntime.step executes an instruction or implicit recipe completion; it may suspend at Take without consuming a step. Explicit frame stack, per-frame ingredients and utensil maps already exist. Parent IP advances before entering an auxiliary frame. The original snapshot copies only the active frame; 14.2 adds detached top-first frameSnapshots and lightweight location methods. Driver yields after bounded batches and handles input asynchronously. Run command already snapshots unsaved source and gates execution on trust.
 
 Use VS Code's supported DebugAdapterInlineImplementation and DebugAdapterDescriptorFactory, with a small host-neutral DAP request/event controller and thin VS Code transport. No child processes, sockets, Node-only APIs, external interpreter or runtime dependencies. Verify compatibility against pinned VS Code 1.90.2 and both desktop and web tests; current API documentation alone is not evidence of host compatibility.
 
@@ -24,7 +24,7 @@ One logical thread per session. Explicit configuring, running, paused, waiting-i
 
 Breakpoints: replace set for the source; resolve only executable sentence locations, line-only requests choose first eligible instruction beginning or spanning that line (deterministic tie order); column requests disambiguate multiple sentences. Return actual location and verification, reject nonexecutable locations rather than silently jumping to another recipe. No conditional/hit-count/logpoint capability initially. Preserve a one-visit breakpoint suppression on resume, not permanent location suppression, so revisiting a loop can break again.
 
-Stepping: stop before next executable instruction or completion boundary. Step into executes one transition including entering auxiliary; next/step over stops when depth returns to starting depth or shallower, but breakpoints and errors interrupt it; step out runs to shallower frame, or completion for main. Empty auxiliary recipe and Refrigerate covered. Input suspension does not count as completed transition. Pause checked between steps/batches, pending input cancellable on termination; define pause-while-input behavior before adapter implementation. Continue and steps yield bounded batches; no polling while stopped. Flush output incrementally, including terminal errors; no duplicate output. Stop/disconnect cancels prompts and execution, emits terminal event once, clears references. Restart can be a fresh launch; do not advertise restart request unless implemented.
+Stepping: stop before next executable instruction or completion boundary. Step into executes one transition including entering auxiliary; next/step over stops when depth returns to starting depth or shallower, but breakpoints and errors interrupt it; step out runs to shallower frame, or completion for main. Empty auxiliary recipe and Refrigerate covered. Input suspension does not count as completed transition. Pause checked between steps/batches, pending input cancellable on termination; Pause while awaiting input is rejected; the visible prompt stays active, and termination cancels it. Continue and steps yield bounded batches; no polling while stopped. Flush output incrementally, including terminal errors; no duplicate output. Stop/disconnect cancels prompts and execution, emits terminal event once, clears references. Restart can be a fresh launch; do not advertise restart request unless implemented.
 
 ## Protocol and UI
 
@@ -32,9 +32,9 @@ Implement initialize, launch, configurationDone, setBreakpoints, threads, stackT
 
 ## Checkpoints
 
-1. Architecture review (this document); no runtime changes.
-2. Detached frame observations, source mapping, breakpoint resolver and tests.
-3. Host-neutral execution control, step and breakpoint state machine, cancellation/input/output/error tests.
+1. Verified: architecture review, CI #219 at 6b925c3.
+2. Verified: frame observation, source mapping and breakpoint resolver, CI #224 at 9a9617b. Fixed strip-only syntax and an incorrect test column after #222/#223 failures.
+3. Implemented, verification pending: host-neutral DebugController with cooperative stepping, one-visit breakpoint suppression, incremental output, input cancellation and terminal exception inspection. Host must settle the pending input promise on cancellation. Resume from exception terminates; Pause while waiting for input is unsupported. No protocol adapter yet.
 4. Read-only frame/variable presentation, lazy bounded handles, tests.
 5. Inline adapter, manifest and shared execution lease, native launch integration.
 6. Desktop/web protocol integration, packaged VSIX, Codespaces manual acceptance; keep PR #12 Restricted Mode verification outstanding until actually exercised.
