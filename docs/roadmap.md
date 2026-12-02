@@ -81,7 +81,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Verify read-only stack, ingredient and utensil presentation (CI #231 at 6b48ac1).
 - [x] Verify adapter build, strict types and existing desktop/web regression suite (CI #236 at dcb3f5c).
 - [ ] Verify native debug protocol suite in development and installed desktop and web hosts; tests added, CI pending.
-- [ ] Installed Codespaces debugger acceptance.
+- Manual Codespaces debugger acceptance deferred by maintainer to browser-accessible beta; not an alpha merge gate and not recorded as passed.
 - [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 
 ## 0.8 — Literary tooling (PR #15)
@@ -98,6 +98,11 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Support validated palette import/export; investigate portable named custom palettes without modifying installed extension files.
 - [ ] Verify desktop and browser/Codespaces operation, keyboard accessibility and settings lifecycle; avoid runtime dependencies unless explicitly approved.
 - [ ] Keep a general-purpose VS Code theme editor outside the initial Chef-specific scope.
+
+## Browser-accessible beta (before stable release)
+
+- [ ] Establish a standalone browser installation/testing route without a Codespace or local VS Code installation; verify actual access before inviting testers.
+- [ ] Conduct deferred manual debugger usability acceptance in the browser, including breakpoints, stepping, variables, input, termination and ordinary execution recovery. Record results and address defects before stable release.
 
 ## 1.0 — Release (proposed PR #17)
 
