@@ -20,7 +20,7 @@
     },
     {
       "id": "neon-confection",
-      "name": "Neon Confection",
+      "name": "Bonbon",
       "background": "#140f0f",
       "recipe": "#FF7A94",
       "section": "#F084D9",
@@ -54,7 +54,7 @@
     },
     {
       "id": "sorbet-light",
-      "name": "Sorbet Light",
+      "name": "Sherbet",
       "background": "#F8E8F2",
       "recipe": "#81218F",
       "section": "#6631A5",
@@ -72,7 +72,7 @@
     },
     {
       "id": "neon-confection-light",
-      "name": "Pastel Confection",
+      "name": "Gumdrop",
       "background": "#FBE5DF",
       "recipe": "#B3224E",
       "section": "#9F277F",
@@ -90,7 +90,7 @@
     },
     {
       "id": "bloom-light",
-      "name": "Bloom Light",
+      "name": "Blossom",
       "background": "#EDE5FA",
       "recipe": "#833385",
       "section": "#583C97",
@@ -125,7 +125,7 @@
     },
     {
       "id": "folio-light",
-      "name": "Mulberry Light",
+      "name": "Vellum",
       "background": "#E5EDE4",
       "recipe": "#784A09",
       "section": "#663C82",
@@ -143,7 +143,7 @@
     },
     {
       "id": "manuscript",
-      "name": "Parchment",
+      "name": "Slate",
       "background": "#24212A",
       "recipe": "#E2C69D",
       "section": "#E2C69D",
@@ -160,7 +160,7 @@
     },
     {
       "id": "manuscript-light",
-      "name": "Parchment Light",
+      "name": "Parchment",
       "background": "#F1E8E2",
       "recipe": "#854910",
       "section": "#762D8D",
@@ -178,7 +178,7 @@
     },
     {
       "id": "illuminated",
-      "name": "Papyrus",
+      "name": "Indigo",
       "background": "#20232F",
       "recipe": "#F2D180",
       "section": "#F2D180",
@@ -195,7 +195,7 @@
     },
     {
       "id": "illuminated-light",
-      "name": "Papyrus Light",
+      "name": "Papyrus",
       "background": "#F2EDD0",
       "recipe": "#7E530A",
       "section": "#7E530A",
@@ -213,7 +213,7 @@
     },
     {
       "id": "classic-soft",
-      "name": "Classic Soft",
+      "name": "Graphite",
       "background": "#2B3037",
       "recipe": "#E0CB9A",
       "section": "#E0CB9A",
@@ -230,7 +230,7 @@
     },
     {
       "id": "classic-soft-light",
-      "name": "Classic Soft Light",
+      "name": "Chalk",
       "background": "#E8E9E3",
       "recipe": "#7F500A",
       "section": "#77429A",
@@ -248,7 +248,7 @@
     },
     {
       "id": "classic",
-      "name": "Classic",
+      "name": "Charcoal",
       "background": "#1E1E1E",
       "recipe": "#DCDCAA",
       "section": "#DCDCAA",
@@ -265,7 +265,7 @@
     },
     {
       "id": "classic-light",
-      "name": "Classic Light",
+      "name": "Ivory",
       "background": "#FCFAF5",
       "recipe": "#8A530C",
       "section": "#763E9D",
@@ -283,7 +283,7 @@
     },
     {
       "id": "classic-vivid",
-      "name": "Classic Vivid",
+      "name": "Obsidian",
       "background": "#11171C",
       "recipe": "#F7D877",
       "section": "#F7D877",
@@ -300,7 +300,7 @@
     },
     {
       "id": "classic-vivid-light",
-      "name": "Classic Vivid Light",
+      "name": "Alabaster",
       "background": "#EFE3D5",
       "recipe": "#774B0A",
       "section": "#774B0A",
