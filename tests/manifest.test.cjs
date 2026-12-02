@@ -49,3 +49,13 @@ test('retains GPL-3.0-only and dependency-free scaffold', () => {
     assert.equal(Object.keys(manifest[field] || {}).length, 0);
   }
 });
+
+test('registers a native Chef debugger without external executable',()=>{
+  const debug=manifest.contributes.debuggers.find(d=>d.type==='chef');
+  assert.ok(debug.languages.includes('chef'));
+  assert.equal(debug.program,undefined);
+  assert.equal(debug.runtime,undefined);
+  assert.ok(manifest.contributes.breakpoints.some(b=>b.language==='chef'));
+  assert.ok(manifest.contributes.commands.some(c=>c.command==='chef.debugRecipe'));
+  assert.ok(manifest.activationEvents.includes('onDebugResolve:chef'));
+});

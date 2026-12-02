@@ -70,30 +70,32 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Increase syntax chroma and adjacent role separation in Bloom Light, Mulberry Light, Parchment Light, Classic Soft Light and Classic Light; preserve backgrounds and accepted interaction colors.
 - [x] Temper Blossom (formerly Bloom Light) and Ivory (formerly Classic Light) after maintainer feedback; corrective CI #213 passed all three jobs at 8743d59.
 - [x] Assign distinct single-word names to all eighteen themes while preserving internal pair IDs, colors and modes; keep intensity classifications internal.
-- [ ] Verify final naming CI and retest five revised light themes (Blossom, Vellum, Parchment, Chalk, Ivory); desktop preview artifacts not independently inspected.
+- [x] Verify final naming CI #217, all three jobs passed; maintainer waived the five-theme visual retest. PR #13 merged at 97ec8c2. Desktop preview artifacts not independently inspected.
 - [x] Verify native theme picker, persistence and cancellation (manual acceptance at efb6388); no automatic theme switching is implemented.
 
 ## 0.7 — Debugging (PR #14)
 
-- [ ] Investigate interpreter instrumentation and the Debug Adapter Protocol.
-- [ ] Support breakpoints, stepping and ingredient inspection where feasible.
-- [ ] Show mixing bowl and baking dish state.
+- [x] Document native inline DAP architecture and checkpoints; CI #219 passed all three jobs at 6b925c3. See [Debugger design](debugger-design.md).
+- [x] Verify frame observation and source mapping (CI #224 at 9a9617b).
+- [x] Verify cooperative stepping, breakpoints, pause, input cancellation and exception handling (CI #229 at 151e8cd).
+- [x] Verify read-only stack, ingredient and utensil presentation (CI #231 at 6b48ac1).
+- [x] Verify adapter build, strict types and existing desktop/web regression suite (CI #236 at dcb3f5c).
+- [ ] Verify native debug protocol suite in development and installed desktop and web hosts; tests added, CI pending.
+- Manual Codespaces debugger acceptance deferred by maintainer to browser-accessible beta; not an alpha merge gate and not recorded as passed.
+- [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 
-## 0.8 — Literary tooling (PR #15)
+## Next milestone — Browser-accessible beta
 
-- [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
+Prioritize existing editing, execution, debugger and bundled themes. No new literary tools or theme editor are required for beta.
 
-## 0.9 — Chef Theme Studio (proposed PR #16)
+- [ ] Review CI performance investigation and make targeted improvements where justified; retain all browser coverage.
+- [ ] Complete beta readiness review, licensing checks, installation documentation and distribution-route verification; publication requires separate maintainer approval.
+- [ ] Collect optional feature preferences through GitHub Discussions or equivalent feedback; no poll posted yet.
 
-- [ ] Evaluate a Chef-specific family-grouped theme picker using supported Quick Pick separators; leave native VS Code picker unchanged. Live preview, cancellation and persistence require verification. No public intensity ranking.
-- [ ] Provide an accessible visual palette editor starting from any shipped preset, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
-- [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
-- [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
-- [ ] Support validated palette import/export; investigate portable named custom palettes without modifying installed extension files.
-- [ ] Verify desktop and browser/Codespaces operation, keyboard accessibility and settings lifecycle; avoid runtime dependencies unless explicitly approved.
-- [ ] Keep a general-purpose VS Code theme editor outside the initial Chef-specific scope.
+- [ ] Establish a standalone browser installation/testing route without a Codespace or local VS Code installation; verify actual access before inviting testers.
+- [ ] Conduct deferred manual debugger usability acceptance in the browser, including breakpoints, stepping, variables, input, termination and ordinary execution recovery. Record results and address defects before stable release.
 
-## 1.0 — Release (proposed PR #17)
+## Stable release (PR numbering to be decided)
 
 - [ ] Complete conformance and regression testing.
 - [ ] Audit dependencies and GPL compatibility.
@@ -103,4 +105,21 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Package and publish only after maintainer approval.
 - [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
 
-Additional theme families are optional choices and do not block language support.
+## Post-beta candidates — Literary tooling (deferred)
+
+- [ ] Provide optional literary assistance bundled with Chef, disabled by default; creative ingredient and culinary vocabulary suggestions opt-in. No aesthetic diagnostics or changes to validity/execution from literary preferences.
+- [ ] Proposed independent core tools: recipe call hierarchy, Unicode character previews, regional spelling recognition. Custom verb/participle definitions explicitly configured; preserve consistent parser/runtime semantics. Formatting only on explicit command, behavior-preserving. Final settings, scope and priority to be reviewed after beta feedback.
+
+## Shelved proposal — Chef Theme Studio
+
+Not scheduled. Reconsider only if beta feedback demonstrates substantial demand; do not treat the following ideas as commitments. The existing themes remain bundled for beta.
+
+- [ ] Evaluate a Chef-specific family-grouped theme picker using supported Quick Pick separators; leave native VS Code picker unchanged. Live preview, cancellation and persistence require verification. No public intensity ranking.
+- [ ] Provide an accessible visual palette editor starting from any shipped preset, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
+- [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
+- [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
+- [ ] Support validated palette import/export; investigate portable named custom palettes without modifying installed extension files.
+- [ ] Verify desktop and browser/Codespaces operation, keyboard accessibility and settings lifecycle; avoid runtime dependencies unless explicitly approved.
+- [ ] Keep a general-purpose VS Code theme editor outside the initial Chef-specific scope.
+
+Additional themes and optional tooling do not block beta or stable release.

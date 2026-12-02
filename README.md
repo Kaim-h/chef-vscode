@@ -1,60 +1,108 @@
 # Chef for Visual Studio Code
 
-Language support for Chef, the culinary esoteric programming language designed by David Morgan-Mar in 2002.
+**Write recipes. Run programs. Make something deliciously esoteric.**
 
-## Project status
+Chef is an esoteric programming language designed by David Morgan-Mar in 2002, in which programs resemble cooking recipes. This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter and eighteen optional color themes.
 
-Early editing and execution alpha. The extension recognizes `.chef` files, provides snippets and TextMate highlighting, and includes initial hover, go-to-definition, context-aware completion, outline, folding, structural diagnostics and conservative instruction/reference and loop warnings. Loop boundary navigation (including Chef: Jump to Matching Loop in the Command Palette and editor context menu), folding, semantic role highlighting and contextual participle completion use a shared semantic model. Desktop and Chromium web provider integration have passed automated tests on VS Code 1.90.2. The native TypeScript execution alpha runs Chef recipes without an external interpreter; full interpreter conformance is not established. See [Diagnostic behavior](docs/diagnostics.md) for warning meanings and limitations. An unpublished VSIX has passed clean-profile desktop installation tests, and initial maintainer testing in GitHub Codespaces confirmed browser-accessible editing. Standalone vscode.dev installation is not yet verified. See [Alpha testing](docs/alpha-testing.md) for installation and limitations.
+> **Early alpha:** Available as an unpublished test build. Editing and execution have been tested in desktop VS Code and GitHub Codespaces. Full interpreter conformance and standalone vscode.dev installation are not yet verified.
 
-## Running recipes
+## On the menu
 
-Open a Chef document in a trusted workspace and choose **Chef: Run Recipe** from the Command Palette or the editor play button. Execution uses the current document snapshot, including unsaved edits. The Chef Output channel displays program output and execution messages. Take prompts for one or more whitespace-separated signed integers; Escape cancels the run. Use **Chef: Cancel Recipe** to stop execution. Only one run is active at a time. No shell, external interpreter, network access or automatic execution is involved. Restricted Mode retains editing support but blocks execution. See [Execution design](docs/execution-design.md) for the strict initial profile, limits and compatibility choices. Debugging is not yet implemented.
+- **Write:** Syntax highlighting, snippets and context-aware completions, including loop participles.
+- **Explore:** Hover information, go to definition, recipe outline, folding and matching-loop navigation.
+- **Check:** Structural diagnostics, conservative warnings and targeted quick fixes.
+- **Run:** Execute recipes directly in VS Code, without an external interpreter.
+- **Personalize:** Choose from eighteen dark and light themes, without changing your existing theme automatically.
 
-Try `examples/midnight-at-the-patisserie.chef` for four recipes, nested irregular loops, scope isolation and multi-dish output: `Hi!` followed by a newline and `1 2 2 1 3 3 1 4 4 12 ` (including trailing space). Try `examples/refrigerator-sorbet.chef` for two numeric inputs; entering `20` fruit and `2` guests produces total `41 ` and per-guest `20 ` followed by a newline.
+## Getting started
 
-## Color themes
+1. Follow the [alpha installation guide](docs/alpha-testing.md).
+2. Open a file ending in `.chef` (or create one).
+3. Write your recipe, or try one of the examples below.
+4. In a trusted workspace, click the editor's play button or select **Chef: Run Recipe** from the Command Palette.
 
-Choose a theme explicitly using **Preferences: Color Theme**. Chef Sorbet is a suggested starting point, not an automatically applied theme. Explore eighteen optional themes in three families and choose whichever looks best to you.
+Program output appears in the **Chef** Output channel. You can run unsaved changes, too. When a recipe asks for numeric input, enter one or more signed integers separated by spaces. Press Escape to cancel an input prompt, or use **Chef: Cancel Recipe** to stop a run.
+
+### A taste of Chef
+
+```chef
+A Little Greeting.
+
+Ingredients.
+72 ml chocolate
+105 ml cream
+33 ml syrup
+
+Method.
+Put syrup into mixing bowl.
+Put cream into mixing bowl.
+Put chocolate into mixing bowl.
+Pour contents of the mixing bowl into the baking dish.
+
+Serves 1.
+```
+
+This recipe prints `Hi!`. Liquid values become Unicode characters; dry values are printed as numbers in the current execution profile.
+
+Explore more substantial recipes:
+
+| Recipe | What to try |
+| --- | --- |
+| [Midnight at the Patisserie](examples/midnight-at-the-patisserie.chef) | Nested loops, auxiliary recipes and multiple baking dishes |
+| [Refrigerator Sorbet](examples/refrigerator-sorbet.chef) | Interactive input; try 20 fruit and 2 guests |
+| [Sweetened Butter](examples/sweetened-butter.chef) | A small editing example |
+
+## A palette for every kitchen
+
+From playful confectionery colors to literary paper tones and understated classics, pick whichever feels right for your editor.
 
 | Family | Dark | Light |
 | --- | --- | --- |
 | Confectionery | Bloom | Blossom |
-| Confectionery | Sorbet | Sherbet |
-| Confectionery | Bonbon | Gumdrop |
+| | Sorbet | Sherbet |
+| | Bonbon | Gumdrop |
 | Literary | Mulberry | Vellum |
-| Literary | Slate | Parchment |
-| Literary | Indigo | Papyrus |
+| | Slate | Parchment |
+| | Indigo | Papyrus |
 | Classic | Graphite | Chalk |
-| Classic | Charcoal | Ivory |
-| Classic | Obsidian | Alabaster |
+| | Charcoal | Ivory |
+| | Obsidian | Alabaster |
 
-Every name has the prefix Chef. Prismatic and Orchard and their light counterparts are retired. Earlier alpha labels have been replaced by distinct names; if your selected theme is no longer available, explicitly choose its counterpart (Bloom Light is now Blossom, Neon Confection is Bonbon, Pastel Confection is Gumdrop, and Sorbet Light is Sherbet). Installing Chef does not automatically switch your active theme or rewrite settings.
+Open **Preferences: Color Theme** and search for Chef. Sorbet is a suggested starting point. All themes include coordinated syntax colors, selections, active-line and occurrence highlights, and diagnostic colors. They style the editor, not the entire workbench.
 
-The literary family uses botanical, aubergine and ink-blue dark backgrounds with distinct paper tones in light mode. Classic uses slate, neutral charcoal and deeper blue-black dark backgrounds, and warmer neutral light backgrounds. The collection offers a range of color intensities without ranking them in the picker. Bloom was softened; Sorbet and the former Neon/Pastel palettes retain their existing syntax colors.
+Maple Mono is an optional font pairing if you already have it installed; no font is bundled.
 
-Palette data lives in `themes/palettes.json`; interaction colors in `themes/editor-colors.json`. Run `npm run generate:themes` after editing. The themes customize editor foreground/background, Chef syntax, line numbers, selections, filled active-line and occurrence highlights and diagnostic colors, not the entire workbench. Perceptual color-distance and chroma checks supplement contrast tests for five revised light palettes. Automated contrast checks cover the base editor and individual occurrence fills composited over the active line or editor background, not every possible overlay combination or full workbench accessibility. Resolved ingredient references and structurally paired loop roles receive semantic highlighting when enabled by the active theme. Maple Mono is an optional typeface; choose a locally available font through editor.fontFamily if desired. No font is bundled.
+Earlier alpha theme names have changed, and Prismatic and Orchard were retired. If an old selection is unavailable, choose another theme explicitly. Installing Chef never rewrites your theme settings.
+
+## What's cooking next?
+
+The next milestone is a browser-accessible beta, focused on reliable editing, execution, native debugging and the existing themes. Optional literary assistance is deferred until after beta; a visual theme editor is not currently planned and would depend on community demand. See the [roadmap](docs/roadmap.md).
+
+## Good to know
+
+Chef runs one recipe session at a time, using a snapshot of the current document. Execution requires workspace trust; editing remains available in Restricted Mode. There is no automatic execution, shell invocation, external interpreter or network lookup. The current interpreter has explicit resource limits and compatibility choices.
+
+For details, see [execution design](docs/execution-design.md), [interpreter compatibility](docs/interpreter-compatibility.md), and [diagnostic behavior](docs/diagnostics.md). Theme contrast checks cover the base editor and individual interaction overlays, not full workbench accessibility or every possible overlay combination. Perceptual color-distance checks supplement contrast tests for five revised light palettes.
+
+## Contributing and development
+
+Open the repository in VS Code. With Node.js 22 or later, run `npm run build` and `npm test`, then use F5 to launch the Extension Development Host. Try the snippets `chef-recipe`, `chef-put` and `chef-pour`.
+
+The extension has no npm runtime dependencies. CI checks types, parser and runtime behavior, tokenization, desktop and Chromium web integration on VS Code 1.90.2, and unpublished VSIX packaging. Build and test tools are not shipped. Palette definitions are in `themes/palettes.json` and `themes/editor-colors.json`; regenerate with `npm run generate:themes`.
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Architecture](docs/architecture.md)
+- [Roadmap](docs/roadmap.md)
 
 ## Development transparency
 
-This project is human-directed and substantially AI-developed. Most of its initial implementation is generated using AI, which also contributes to architectural proposals, testing, documentation and code review.
+This project is human-directed and substantially AI-developed. AI generates much of the initial implementation and contributes to architectural proposals, testing, documentation and review. The maintainer sets objectives, evaluates design decisions and approves changes. AI-generated contributions are subject to the same quality, licensing and verification requirements as human-written contributions.
 
-The maintainer establishes objectives, evaluates design decisions, directs development and determines which changes are accepted. AI-generated contributions are subject to the same quality, licensing and verification requirements as human-written contributions.
+See [development transparency](docs/development-transparency.md) for the scope of AI involvement and review limitations.
 
-See [Development transparency](docs/development-transparency.md) for the scope of AI involvement and review limitations.
+## About Chef
 
-## Development
-
-Open this repository in VS Code, then press F5 to launch the Extension Development Host using the supplied launch configuration. Open `examples/sweetened-butter.chef` in the new window and check that the language mode is Chef. Test snippets by typing `chef-recipe`, `chef-put` or `chef-pour` and invoking completion.
-
-The extension has no npm runtime dependencies. Run `npm run build` before launching the development host and `npm test` with Node.js 22 or later for parser and semantic tests. CI checks types and tokenization, runs desktop and Chromium web integration tests on VS Code 1.90.2, and packages a VSIX using Microsoft's external `@vscode/vsce` tool. Build and test tools are not shipped with the extension. See the pull request checks for actual results; no interpreter conformance is implied.
-
-## References
-
-- [Chef language specification](https://www.dangermouse.net/esoteric/chef.html)
-- [Chef on Esolang](https://esolangs.org/wiki/Chef)
-- [Architecture](docs/architecture.md)
-- [Roadmap](docs/roadmap.md)
-- [Contributing](CONTRIBUTING.md)
+Read the [original Chef specification](https://www.dangermouse.net/esoteric/chef.html) or explore [Chef on Esolang](https://esolangs.org/wiki/Chef).
 
 Chef is credited to David Morgan-Mar. This independent project is not affiliated with the language's creator or Chef Infra.
 

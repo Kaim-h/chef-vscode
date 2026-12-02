@@ -25,7 +25,7 @@ const assert = {
 async function run() {
   console.log('Chef web integration: VS Code ' + vscode.version);
   assert.equal(vscode.env.uiKind, vscode.UIKind.Web, 'Expected browser workbench');
-  const extension = vscode.extensions.getExtension('Kaim-h.chef-vscode');
+  const extension = vscode.extensions.getExtension('thebentnib.chef-vscode');
   assert.ok(extension, 'Chef web extension is registered');
   await extension.activate();
   assert.equal(extension.isActive, true);

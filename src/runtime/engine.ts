@@ -41,6 +41,23 @@ export interface RuntimeSnapshot {
   readonly depth: number;
   readonly awaitingInput: string | null;
 }
+/** Detached debugger views, top frame first. Caller location is its suspended call site. */
+export interface RuntimeFrameSnapshot {
+  readonly recipe: string;
+  readonly recipeIndex: number;
+  readonly instruction: number;
+  readonly range: SourceRange;
+  readonly depth: number;
+  readonly ingredients: ReadonlyMap<string,Readonly<Ingredient>>;
+  readonly bowls: ReadonlyMap<number,readonly Value[]>;
+  readonly dishes: ReadonlyMap<number,readonly Value[]>;
+}
+export interface RuntimeLocation {
+  readonly recipeIndex: number;
+  readonly instruction: number;
+  readonly depth: number;
+  readonly range: SourceRange;
+}
 export interface RuntimeOptions {
   readonly limits?: Partial<RuntimeLimits>;
   readonly random?: ()=>number;
@@ -49,6 +66,7 @@ export interface RuntimeOptions {
 interface Frame {
   recipe: ExecutableRecipe;
   ip: number;
+  callSite?: number;
   ingredients: Map<string,Ingredient>;
   bowls: Map<number,Value[]>;
   dishes: Map<number,Value[]>;
@@ -126,6 +144,7 @@ export class ChefRuntime {
       return result;
     };
     const bowls=copy(this.bowls),dishes=copy(this.dishes);
+    this.frame.callSite=this.ip;
     this.ip++;
     this.frames.push({recipe,ip:0,ingredients:new Map(),bowls,dishes});
     this.initialize();
@@ -139,6 +158,7 @@ export class ChefRuntime {
     for(const map of [child.bowls,child.dishes])
       for(const stack of map.values()) this.cells-=stack.length;
     this.frames.pop();
+    this.frame.callSite=undefined;
     this.reserve(returned.length,range);
     if(returned.length) {
       const parent=this.stack(this.bowls,1);
@@ -351,6 +371,25 @@ export class ChefRuntime {
   /** Lightweight status for execution drivers; does not copy utensil state. */
   status(): Pick<RuntimeSnapshot,'done'|'awaitingInput'|'output'|'recipe'|'instruction'> {
     return {done:this.done,awaitingInput:this.waiting,output:this.output,recipe:this.recipe.title,instruction:this.ip};
+  }
+  /** Lightweight instruction identity for breakpoint and step checks. */
+  location():RuntimeLocation {
+    return this.frameLocation(this.frame,this.frames.length);
+  }
+  private frameLocation(frame:Frame,depth:number):RuntimeLocation {
+    const instruction=frame.callSite??frame.ip;
+    const range=frame.recipe.instructions[instruction]?.range??frame.recipe.completionRange??
+      {start:frame.recipe.range.end,end:frame.recipe.range.end};
+    return {recipeIndex:this.program.recipes.indexOf(frame.recipe),instruction,depth,range:{...range}};
+  }
+  /** Expensive detached state only on demand, never in the execution loop. */
+  frameSnapshots():readonly RuntimeFrameSnapshot[] {
+    const copy=(map:Map<number,Value[]>)=>new Map([...map].map(([k,v])=>[k,v.map(cell=>({...cell}))]));
+    return this.frames.map((frame,index)=>({
+      ...this.frameLocation(frame,index+1),recipe:frame.recipe.title,
+      ingredients:new Map([...frame.ingredients].map(([k,v])=>[k,{...v}])),
+      bowls:copy(frame.bowls),dishes:copy(frame.dishes)
+    })).reverse();
   }
   snapshot():RuntimeSnapshot {
     const copy=(map:Map<number,Value[]>)=>new Map([...map].map(([k,v])=>[k,v.map(cell=>({...cell}))]));

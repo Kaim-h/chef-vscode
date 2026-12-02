@@ -2,6 +2,88 @@
 const vscode = require('vscode');
 
 // Inject assertions so desktop can use node:assert and browser can use a portable helper.
+async function runDebugChecks(assert) {
+  if(!vscode.workspace.isTrusted){
+    assert.equal(await vscode.commands.executeCommand('chef.debugRecipe'),false);
+    console.log('Chef debug launch rejected in Restricted Mode');
+    return;
+  }
+  const source=['Greeting.','','Ingredients.','65 ml sugar','','Method.',
+    'Put sugar into mixing bowl.','Serve with Glaze.',
+    'Pour contents of the mixing bowl into the baking dish.','','Serves 1.','',
+    'Glaze.','','Ingredients.','66 ml sugar','','Method.',
+    'Clean mixing bowl.','Put sugar into mixing bowl.','Refrigerate.'].join('\n');
+  const doc=await vscode.workspace.openTextDocument({language:'chef',content:source});
+  await vscode.window.showTextDocument(doc);
+  const messages=[];
+  const traffic=[];
+  let session,ended=false;
+  const started=vscode.debug.onDidStartDebugSession(s=>{if(s.type==='chef')session=s;});
+  const stopped=vscode.debug.onDidTerminateDebugSession(s=>{if(s.type==='chef'&&s.id===session?.id)ended=true;});
+  const tracker=vscode.debug.registerDebugAdapterTrackerFactory('chef',{
+    createDebugAdapterTracker(){return {
+      onWillReceiveMessage:m=>traffic.push('in '+m.command),
+      onDidSendMessage:m=>{messages.push(m);traffic.push('out '+(m.event||m.command)+(m.success===false?' FAILED: '+m.message:''));},
+      onError:e=>traffic.push('error '+String(e)),onExit:code=>traffic.push('exit '+code)
+    };}
+  });
+  const wait=async(predicate,label)=>{
+    const deadline=Date.now()+15000;
+    while(Date.now()<deadline){if(predicate())return;await new Promise(r=>setTimeout(r,50));}
+    throw new Error('Debug timeout: '+label+'; events '+JSON.stringify(messages.slice(-12)));
+  };
+  const stops=()=>messages.filter(m=>m.type==='event'&&m.event==='stopped');
+  const bounded=async(label,operation)=>{
+    console.log('Chef debug check: '+label);
+    let timer;
+    try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('Debug timeout: '+label+'; traffic '+JSON.stringify(traffic.slice(-30)))),20000);
+    })]);}finally{clearTimeout(timer);}
+  };
+  const request=(command,args={})=>bounded(command,()=>session.customRequest(command,args));
+  try{
+    assert.equal(await bounded('launch',()=>vscode.commands.executeCommand('chef.debugRecipe')),true);
+    await wait(()=>session&&stops().length>=1,'entry');
+    assert.equal(stops()[0].body.reason,'entry');
+    const first=await request('stackTrace',{threadId:1});
+    assert.equal(first.totalFrames,1);
+    assert.equal(first.stackFrames[0].line,7);
+    const snapshot=await request('source',{sourceReference:1});
+    assert.equal(snapshot.content,source);
+    await bounded('show original source',()=>vscode.window.showTextDocument(doc));
+    assert.equal((await bounded('run lease',()=>vscode.commands.executeCommand('chef.runRecipe'))).status,'busy');
+    const bp=await request('setBreakpoints',{source:{sourceReference:1},breakpoints:[{line:19},{line:18}]});
+    assert.deepEqual(bp.breakpoints.map(b=>b.verified),[true,false]);
+    await request('next',{threadId:1});
+    await wait(()=>stops().length>=2,'step over put');
+    const caller=await request('stackTrace',{threadId:1});
+    assert.equal(caller.stackFrames[0].line,8);
+    const scopes=await request('scopes',{frameId:caller.stackFrames[0].id});
+    assert.deepEqual(scopes.scopes.map(s=>s.name),['Ingredients','Mixing bowls','Baking dishes']);
+    const vars=await request('variables',{variablesReference:scopes.scopes[1].variablesReference});
+    const cells=await request('variables',{variablesReference:vars.variables[0].variablesReference});
+    assert.equal(cells.variables[0].value,'65');
+    await request('next',{threadId:1});
+    await wait(()=>stops().length>=3,'nested breakpoint');
+    assert.equal(stops()[2].body.reason,'breakpoint');
+    const nested=await request('stackTrace',{threadId:1});
+    assert.deepEqual(nested.stackFrames.map(f=>f.line),[19,8]);
+    await request('stepOut',{threadId:1});
+    await wait(()=>stops().length>=4,'step out');
+    assert.equal((await request('stackTrace',{threadId:1})).stackFrames[0].line,9);
+    await request('continue',{threadId:1});
+    await wait(()=>ended,'termination');
+    assert.equal(messages.filter(m=>m.type==='event'&&m.event==='output'&&m.body.category==='stdout')
+      .map(m=>m.body.output).join(''),'BA');
+    await bounded('show source after termination',()=>vscode.window.showTextDocument(doc));
+    assert.equal((await bounded('normal execution recovery',()=>vscode.commands.executeCommand('chef.runRecipe'))).output,'BA');
+    console.log('Chef native debug protocol checks passed');
+  }finally{
+    try{if(session&&!ended)await bounded('cleanup',()=>vscode.debug.stopDebugging(session));}
+    finally{tracker.dispose();started.dispose();stopped.dispose();}
+  }
+}
+
 async function runProviderChecks(assert) {
   // Exercise actual registered providers on a separate in-memory document.
   const semantic = await vscode.workspace.openTextDocument({ language: 'chef', content: [
@@ -395,6 +477,7 @@ async function runProviderChecks(assert) {
     assert.equal(result.message,'Workspace is not trusted.');
   }
   console.log('Chef structural, semantic, loop, quick-fix and runtime diagnostic checks passed');
+  await runDebugChecks(assert);
 }
 
 module.exports = { runProviderChecks };
