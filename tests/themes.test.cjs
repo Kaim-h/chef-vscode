@@ -136,3 +136,18 @@ test('revised light palettes maintain chromatic richness and adjacent role separ
     }
   }
 });
+
+test('final public theme names are distinct single words, with internal pair IDs retained',()=>{
+  const pairs=[
+    ['bloom','Bloom','Blossom'],['sorbet','Sorbet','Sherbet'],
+    ['neon-confection','Bonbon','Gumdrop'],['folio','Mulberry','Vellum'],
+    ['manuscript','Slate','Parchment'],['illuminated','Indigo','Papyrus'],
+    ['classic-soft','Graphite','Chalk'],['classic','Charcoal','Ivory'],
+    ['classic-vivid','Obsidian','Alabaster']
+  ];
+  for(const [id,dark,light] of pairs){
+    assert.equal(data.palettes.find(p=>p.id===id).name,dark);
+    assert.equal(data.palettes.find(p=>p.id===id+'-light').name,light);
+  }
+  for(const p of data.palettes) assert.match(p.name,/^[A-Za-z]+$/);
+});
