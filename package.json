@@ -59,16 +59,6 @@
         "path": "./themes/sorbet.json"
       },
       {
-        "label": "Chef Prismatic",
-        "uiTheme": "vs-dark",
-        "path": "./themes/prismatic.json"
-      },
-      {
-        "label": "Chef Orchard",
-        "uiTheme": "vs-dark",
-        "path": "./themes/orchard.json"
-      },
-      {
         "label": "Chef Neon Confection",
         "uiTheme": "vs-dark",
         "path": "./themes/neon-confection.json"
@@ -84,16 +74,6 @@
         "path": "./themes/sorbet-light.json"
       },
       {
-        "label": "Chef Prismatic Light",
-        "uiTheme": "vs",
-        "path": "./themes/prismatic-light.json"
-      },
-      {
-        "label": "Chef Orchard Light",
-        "uiTheme": "vs",
-        "path": "./themes/orchard-light.json"
-      },
-      {
         "label": "Chef Pastel Confection",
         "uiTheme": "vs",
         "path": "./themes/neon-confection-light.json"
@@ -102,6 +82,66 @@
         "label": "Chef Bloom Light",
         "uiTheme": "vs",
         "path": "./themes/bloom-light.json"
+      },
+      {
+        "label": "Chef Folio",
+        "uiTheme": "vs-dark",
+        "path": "./themes/folio.json"
+      },
+      {
+        "label": "Chef Folio Light",
+        "uiTheme": "vs",
+        "path": "./themes/folio-light.json"
+      },
+      {
+        "label": "Chef Manuscript",
+        "uiTheme": "vs-dark",
+        "path": "./themes/manuscript.json"
+      },
+      {
+        "label": "Chef Manuscript Light",
+        "uiTheme": "vs",
+        "path": "./themes/manuscript-light.json"
+      },
+      {
+        "label": "Chef Illuminated",
+        "uiTheme": "vs-dark",
+        "path": "./themes/illuminated.json"
+      },
+      {
+        "label": "Chef Illuminated Light",
+        "uiTheme": "vs",
+        "path": "./themes/illuminated-light.json"
+      },
+      {
+        "label": "Chef Classic Soft",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic-soft.json"
+      },
+      {
+        "label": "Chef Classic Soft Light",
+        "uiTheme": "vs",
+        "path": "./themes/classic-soft-light.json"
+      },
+      {
+        "label": "Chef Classic",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic.json"
+      },
+      {
+        "label": "Chef Classic Light",
+        "uiTheme": "vs",
+        "path": "./themes/classic-light.json"
+      },
+      {
+        "label": "Chef Classic Vivid",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic-vivid.json"
+      },
+      {
+        "label": "Chef Classic Vivid Light",
+        "uiTheme": "vs",
+        "path": "./themes/classic-vivid-light.json"
       }
     ],
     "semanticTokenTypes": [
