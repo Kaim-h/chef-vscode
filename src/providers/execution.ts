@@ -3,13 +3,14 @@ import * as vscode from 'vscode';
 import { compileRecipe } from '../runtime/compile.ts';
 import { ChefRuntime, ChefRuntimeError } from '../runtime/engine.ts';
 import { driveRuntime } from '../runtime/driver.ts';
+import type { ExecutionLease } from './execution-lease.ts';
 
 type RunResult = {status:'completed'|'cancelled'|'rejected'|'failed'|'busy'; output:string; message?:string};
 
 /** Explicit, in-process execution of the current source snapshot only.
  * Never invokes a shell, reads external files or runs on document events.
  */
-export function registerExecution():vscode.Disposable[] {
+export function registerExecution(lease:ExecutionLease):vscode.Disposable[] {
   const output=vscode.window.createOutputChannel('Chef');
   let active:vscode.CancellationTokenSource | undefined;
   let disposed=false;
@@ -25,6 +26,8 @@ export function registerExecution():vscode.Disposable[] {
     const doc=editor.document;
     const source=doc.getText();
     const version=doc.version;
+    const release=lease.acquire();
+    if(!release)return {status:'busy',output:'',message:'A Chef session is already active.'};
     const cancellation=new vscode.CancellationTokenSource();
     active=cancellation;
     let stdout='';
@@ -68,6 +71,7 @@ export function registerExecution():vscode.Disposable[] {
       return {status:'failed',output:stdout,message};
     } finally {
       active=undefined;
+      release();
       cancellation.dispose();
     }
   });
