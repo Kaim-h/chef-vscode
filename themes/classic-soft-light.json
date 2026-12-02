@@ -1,0 +1,169 @@
+{
+  "name": "Chef Classic Soft Light",
+  "type": "light",
+  "colors": {
+    "editor.background": "#E8E9E3",
+    "editor.foreground": "#303830",
+    "editorLineNumber.foreground": "#515F48",
+    "editorLineNumber.activeForeground": "#303830",
+    "editor.lineHighlightBorder": "#00000000",
+    "editor.selectionBackground": "#B7C6D1",
+    "editor.selectionForeground": "#303830",
+    "editor.inactiveSelectionBackground": "#DCDFD7",
+    "editorCursor.foreground": "#303830",
+    "editor.wordHighlightBorder": "#00000000",
+    "editor.wordHighlightStrongBorder": "#00000000",
+    "editor.selectionHighlightBorder": "#00000000",
+    "editor.wordHighlightBackground": "#BCD1D5B3",
+    "editor.wordHighlightStrongBackground": "#BCD1D5B3",
+    "editor.selectionHighlightBackground": "#BCD1D5B3",
+    "editor.lineHighlightBackground": "#DCDFD7",
+    "editorError.foreground": "#B42318",
+    "editorWarning.foreground": "#805600",
+    "editorInfo.foreground": "#155AA0",
+    "editorHint.foreground": "#52616D"
+  },
+  "tokenColors": [
+    {
+      "scope": [
+        "entity.name.function.recipe.chef"
+      ],
+      "settings": {
+        "foreground": "#765422",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function.reference.chef"
+      ],
+      "settings": {
+        "foreground": "#765422",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "keyword.other.section.chef",
+        "keyword.other.metadata.chef",
+        "keyword.other.serves.chef"
+      ],
+      "settings": {
+        "foreground": "#765422",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "keyword.other.instruction.chef"
+      ],
+      "settings": {
+        "foreground": "#245C9A",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "keyword.control.chef",
+        "keyword.control.loop.chef",
+        "keyword.control.loop.candidate.chef"
+      ],
+      "settings": {
+        "foreground": "#6E4C8D",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "variable.other.ingredient.chef"
+      ],
+      "settings": {
+        "foreground": "#236270",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric.chef",
+        "constant.numeric.ordinal.chef"
+      ],
+      "settings": {
+        "foreground": "#41642C",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.unit.dry.chef"
+      ],
+      "settings": {
+        "foreground": "#356447",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.unit.liquid.chef"
+      ],
+      "settings": {
+        "foreground": "#6E4C8D",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.unit.ambiguous.chef"
+      ],
+      "settings": {
+        "foreground": "#74524B",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.measure.chef"
+      ],
+      "settings": {
+        "foreground": "#74524B",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "support.type.utensil.chef",
+        "storage.modifier.unit.time.chef",
+        "storage.modifier.unit.temperature.chef"
+      ],
+      "settings": {
+        "foreground": "#6E4C8D",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "comment.block.prose.chef"
+      ],
+      "settings": {
+        "foreground": "#515F48",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "punctuation.terminator.chef"
+      ],
+      "settings": {
+        "foreground": "#303830",
+        "fontStyle": ""
+      }
+    }
+  ],
+  "semanticHighlighting": true,
+  "semanticTokenColors": {
+    "chefIngredient:chef": {
+      "foreground": "#236270",
+      "bold": false,
+      "italic": false
+    }
+  }
+}
