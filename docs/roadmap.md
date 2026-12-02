@@ -59,24 +59,25 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Independently verify Restricted Mode; unavailable in maintainer Codespaces review.
 - [x] Complete deferred PR #11 full-name occurrence highlighting retest (5/5 scenarios passed).
 - [x] Combined installed VSIX Codespaces acceptance at e8cd269: 22 passed, 0 failed, 1 skipped (Restricted Mode); initial stale installation resolved by reinstall.
-- [ ] Retest filled active-line and occurrence backgrounds following maintainer styling feedback; preserve syntax colors across all ten presets.
+- [ ] Retest filled active-line and occurrence backgrounds in PR #13 as agreed; CI #204 passed all three jobs, and PR #12 merged at 6381bfa.
 
-## 0.6 — Debugging (PR #13)
+## 0.6 — Expanded theme families (PR #13)
+
+- [x] Maintainer approved three families, each with three intensity levels and dark/light variants (18 presets).
+- [x] Retain Sorbet and Neon/Pastel syntax palettes; soften Bloom, retire Prismatic and Orchard as standalone pairs.
+- [x] Implement approved literary and classic background directions, tune syntax colors for contrast, register all eighteen presets and update regression tests.
+- [ ] Verify CI, inspect desktop preview artifacts and conduct combined Codespaces visual review, including PR #12 filled highlights.
+- [ ] Verify native theme picker, persistence, cancellation and no automatic theme switching.
+
+## 0.7 — Debugging (PR #14)
 
 - [ ] Investigate interpreter instrumentation and the Debug Adapter Protocol.
 - [ ] Support breakpoints, stepping and ingredient inspection where feasible.
 - [ ] Show mixing bowl and baking dish state.
 
-## 0.7 — Literary tooling (PR #14)
+## 0.8 — Literary tooling (PR #15)
 
 - [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
-
-## 0.8 — Expanded theme families (proposed PR #15)
-
-- [ ] Design literary/cookbook-inspired themes with restrained ink, paper and manuscript aesthetics, prose-first typography guidance, and readable semantic distinctions.
-- [ ] Design conventional programming-editor themes with familiar, restrained syntax colors for users who prefer ordinary coding aesthetics over confectionery palettes.
-- [ ] Explore dark and light variants of both families; agree on names, palette count and typography with maintainer before implementation.
-- [ ] Preserve the ten existing presets; no automatic theme switching or bundled fonts. Verify contrast, live interaction states and desktop/web previews.
 
 ## 0.9 — Chef Theme Studio (proposed PR #16)
 
