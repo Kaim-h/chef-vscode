@@ -6,7 +6,7 @@ Independent comparison: Wesley Janssen, Joost Rijneveld and Mathijs Vos, Chef-In
 
 ## Probe matrix
 
-The following are expected outcomes from source inspection, not observed external executions as of the initial comparison commit. Fresh CI must verify them. Quotes below denote exact output; newline shown as backslash-n.
+CI #194 (run 46877441958, head e0fb627) passed all three jobs, including the seven native/Java comparisons. The following outcomes were verified in that run. Quotes below denote exact output; newline shown as backslash-n.
 
 | Probe | Native expectation | Java expectation | Reason |
 |---|---|---|---|
@@ -32,7 +32,7 @@ The external runner is opt-in outside CI and uses argument arrays, not a shell. 
 
 ## Showcase acceptance
 
-- `examples/midnight-at-the-patisserie.chef`: expected `Hi!1 1 1 1 `. Two recipes, nested irregular loops, Set aside, repeated multiword names in separate scopes, numbered utensils, comments and metadata. Intentionally a shorter deterministic executable revision of the earlier visual showcase, not a real culinary recipe.
-- `examples/refrigerator-sorbet.chef`: input 20 produces `41 `, -3 produces `-5 `, 0 produces `1 `. These cases run through the cooperative driver in native tests.
+- `examples/midnight-at-the-patisserie.chef`: four recipes, a nested call, reset inner loop counter, Set aside, same multiword names in separate scopes, measured cinnamon, numbered utensils, Stir, arithmetic, dry sum and metadata. Expected exact output `Hi!\n1 2 2 1 3 3 1 4 4 12 ` (escape denotes newline). The second dish is the reverse of the layered numeric stack; third dish is the dry total. Not a real culinary recipe.
+- `examples/refrigerator-sorbet.chef`: computes syrup total 2 × fruit + 1 and signed integer serving size for nonzero guest count, skipping division for zero guests. Input 20 and 2 gives `41 20 \n`; -3 and 2 gives `-5 -2 \n`; 0 and 0 gives `1 `. Separate prompts and batched input both tested. Revised showcase outcomes pending fresh CI.
 
 Manual Codespaces acceptance, native input prompts, Restricted Mode and PR #11 occurrence rendering remain outstanding.
