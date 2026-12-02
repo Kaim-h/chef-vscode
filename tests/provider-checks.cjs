@@ -16,11 +16,16 @@ async function runDebugChecks(assert) {
   const doc=await vscode.workspace.openTextDocument({language:'chef',content:source});
   await vscode.window.showTextDocument(doc);
   const messages=[];
+  const traffic=[];
   let session,ended=false;
   const started=vscode.debug.onDidStartDebugSession(s=>{if(s.type==='chef')session=s;});
   const stopped=vscode.debug.onDidTerminateDebugSession(s=>{if(s.type==='chef'&&s.id===session?.id)ended=true;});
   const tracker=vscode.debug.registerDebugAdapterTrackerFactory('chef',{
-    createDebugAdapterTracker(){return {onDidSendMessage:m=>messages.push(m)};}
+    createDebugAdapterTracker(){return {
+      onWillReceiveMessage:m=>traffic.push('in '+m.command),
+      onDidSendMessage:m=>{messages.push(m);traffic.push('out '+(m.event||m.command)+(m.success===false?' FAILED: '+m.message:''));},
+      onError:e=>traffic.push('error '+String(e)),onExit:code=>traffic.push('exit '+code)
+    };}
   });
   const wait=async(predicate,label)=>{
     const deadline=Date.now()+15000;
@@ -28,9 +33,16 @@ async function runDebugChecks(assert) {
     throw new Error('Debug timeout: '+label+'; events '+JSON.stringify(messages.slice(-12)));
   };
   const stops=()=>messages.filter(m=>m.type==='event'&&m.event==='stopped');
-  const request=(command,args={})=>session.customRequest(command,args);
+  const bounded=async(label,operation)=>{
+    console.log('Chef debug check: '+label);
+    let timer;
+    try{return await Promise.race([Promise.resolve().then(operation),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('Debug timeout: '+label+'; traffic '+JSON.stringify(traffic.slice(-30)))),20000);
+    })]);}finally{clearTimeout(timer);}
+  };
+  const request=(command,args={})=>bounded(command,()=>session.customRequest(command,args));
   try{
-    assert.equal(await vscode.commands.executeCommand('chef.debugRecipe'),true);
+    assert.equal(await bounded('launch',()=>vscode.commands.executeCommand('chef.debugRecipe')),true);
     await wait(()=>session&&stops().length>=1,'entry');
     assert.equal(stops()[0].body.reason,'entry');
     const first=await request('stackTrace',{threadId:1});
@@ -38,8 +50,8 @@ async function runDebugChecks(assert) {
     assert.equal(first.stackFrames[0].line,7);
     const snapshot=await request('source',{sourceReference:1});
     assert.equal(snapshot.content,source);
-    await vscode.window.showTextDocument(doc);
-    assert.equal((await vscode.commands.executeCommand('chef.runRecipe')).status,'busy');
+    await bounded('show original source',()=>vscode.window.showTextDocument(doc));
+    assert.equal((await bounded('run lease',()=>vscode.commands.executeCommand('chef.runRecipe'))).status,'busy');
     const bp=await request('setBreakpoints',{source:{sourceReference:1},breakpoints:[{line:19},{line:18}]});
     assert.deepEqual(bp.breakpoints.map(b=>b.verified),[true,false]);
     await request('next',{threadId:1});
@@ -63,12 +75,12 @@ async function runDebugChecks(assert) {
     await wait(()=>ended,'termination');
     assert.equal(messages.filter(m=>m.type==='event'&&m.event==='output'&&m.body.category==='stdout')
       .map(m=>m.body.output).join(''),'BA');
-    await vscode.window.showTextDocument(doc);
-    assert.equal((await vscode.commands.executeCommand('chef.runRecipe')).output,'BA');
+    await bounded('show source after termination',()=>vscode.window.showTextDocument(doc));
+    assert.equal((await bounded('normal execution recovery',()=>vscode.commands.executeCommand('chef.runRecipe'))).output,'BA');
     console.log('Chef native debug protocol checks passed');
   }finally{
-    if(session&&!ended)await vscode.debug.stopDebugging(session);
-    tracker.dispose();started.dispose();stopped.dispose();
+    try{if(session&&!ended)await bounded('cleanup',()=>vscode.debug.stopDebugging(session));}
+    finally{tracker.dispose();started.dispose();stopped.dispose();}
   }
 }
 
