@@ -68,7 +68,9 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement approved literary and classic background directions, tune syntax colors for contrast, register all eighteen presets and update regression tests.
 - [x] Verify CI #206 and #210 (all three jobs each); installed Codespaces acceptance at efb6388: 26 passed, 5 failed, none skipped. All dark themes, four light themes, interaction and lifecycle scenarios passed.
 - [x] Increase syntax chroma and adjacent role separation in Bloom Light, Mulberry Light, Parchment Light, Classic Soft Light and Classic Light; preserve backgrounds and accepted interaction colors.
-- [ ] Verify corrective CI and retest five revised light themes; desktop preview artifacts not independently inspected.
+- [x] Temper Blossom (formerly Bloom Light) and Ivory (formerly Classic Light) after maintainer feedback; corrective CI #213 passed all three jobs at 8743d59.
+- [x] Assign distinct single-word names to all eighteen themes while preserving internal pair IDs, colors and modes; keep intensity classifications internal.
+- [ ] Verify final naming CI and retest five revised light themes (Blossom, Vellum, Parchment, Chalk, Ivory); desktop preview artifacts not independently inspected.
 - [x] Verify native theme picker, persistence and cancellation (manual acceptance at efb6388); no automatic theme switching is implemented.
 
 ## 0.7 — Debugging (PR #14)
@@ -83,6 +85,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 ## 0.9 — Chef Theme Studio (proposed PR #16)
 
+- [ ] Evaluate a Chef-specific family-grouped theme picker using supported Quick Pick separators; leave native VS Code picker unchanged. Live preview, cancellation and persistence require verification. No public intensity ranking.
 - [ ] Provide an accessible visual palette editor starting from any shipped preset, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
 - [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
 - [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
