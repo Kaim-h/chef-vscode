@@ -1,0 +1,42 @@
+# Native debugger design (PR #14)
+
+Status: architecture checkpoint, proposed implementation. No debugger registered yet.
+
+## Evidence and constraints
+
+Reviewed the merged PR #13 baseline 97ec8c2: runtime/compile.ts, runtime/engine.ts, runtime/driver.ts, providers/execution.ts, extension.ts and package.json. The existing compiler yields unique resolved instructions with UTF-16 source ranges and loop partner indexes. ChefRuntime.step executes an instruction or implicit recipe completion; it may suspend at Take without consuming a step. Explicit frame stack, per-frame ingredients and utensil maps already exist. Parent IP advances before entering an auxiliary frame. Current snapshot copies only the active frame. Driver yields after bounded batches and handles input asynchronously. Run command already snapshots unsaved source and gates execution on trust.
+
+Use VS Code's supported DebugAdapterInlineImplementation and DebugAdapterDescriptorFactory, with a small host-neutral DAP request/event controller and thin VS Code transport. No child processes, sockets, Node-only APIs, external interpreter or runtime dependencies. Verify compatibility against pinned VS Code 1.90.2 and both desktop and web tests; current API documentation alone is not evidence of host compatibility.
+
+References: https://code.visualstudio.com/api/extension-guides/debugger-extension ; https://code.visualstudio.com/api/references/vscode-api ; https://microsoft.github.io/debug-adapter-protocol/overview ; https://microsoft.github.io/debug-adapter-protocol/specification .
+
+## Runtime observation and source mapping
+
+- Add detached per-frame observations on demand, top-first, with recipe index, instruction index, source range, depth and scoped values. Keep status lightweight. Never copy full utensil state in the running loop.
+- Preserve call-site range separately from parent's advanced IP for suspended caller stack frames. Add explicit Serves range from compiler metadata where available; implicit completion without Serves uses a deterministic recipe-end location, not an invented instruction.
+- Use a single immutable source snapshot for compilation and coordinates; UTF-16 offsets map to DAP line/column conventions including CRLF and multiline sentences. Use sourceReference-backed snapshot content when source differs from the live document; never silently map offsets onto edited text. Test URI handling in web/Codespaces, including untitled sources.
+- Keep the interpreter's execution semantics, input suspension, budgets, randomness and output intact. No debugger mutation of engine state. Distinguish terminal error from normal completion; exception snapshots are inspection-only and may contain partial effects.
+- Bound observation and variable presentation using existing runtime limits and source cap; lazy variable expansion, paginated utensil cells where supported, decimal bigint strings, no JSON bigint values. Show uninitialized ingredient explicitly, measure separately, top-first utensil view with documented ordering, sparse ordinal keys sorted numerically.
+
+## Control model
+
+One logical thread per session. Explicit configuring, running, paused, waiting-input, terminal and disposed states. Start only after launch and configuration handshake; stopOnEntry optional. One run/debug ownership lease shared with normal execution, released on every failure/cancel/dispose path. Workspace trust enforced at entry, no automatic execution. Launch active Chef snapshot, no arbitrary executable or shell. Reject attach, unsupported launch fields and unsupported capabilities honestly.
+
+Breakpoints: replace set for the source; resolve only executable sentence locations, line-only requests choose first eligible instruction beginning or spanning that line (deterministic tie order); column requests disambiguate multiple sentences. Return actual location and verification, reject nonexecutable locations rather than silently jumping to another recipe. No conditional/hit-count/logpoint capability initially. Preserve a one-visit breakpoint suppression on resume, not permanent location suppression, so revisiting a loop can break again.
+
+Stepping: stop before next executable instruction or completion boundary. Step into executes one transition including entering auxiliary; next/step over stops when depth returns to starting depth or shallower, but breakpoints and errors interrupt it; step out runs to shallower frame, or completion for main. Empty auxiliary recipe and Refrigerate covered. Input suspension does not count as completed transition. Pause checked between steps/batches, pending input cancellable on termination; define pause-while-input behavior before adapter implementation. Continue and steps yield bounded batches; no polling while stopped. Flush output incrementally, including terminal errors; no duplicate output. Stop/disconnect cancels prompts and execution, emits terminal event once, clears references. Restart can be a fresh launch; do not advertise restart request unless implemented.
+
+## Protocol and UI
+
+Implement initialize, launch, configurationDone, setBreakpoints, threads, stackTrace, scopes, variables, continue, next, stepIn, stepOut, pause, disconnect/terminate and source as needed. Advertise only implemented capabilities; respond once per request, emit initialized after initialize response, stopped/continued/output/terminated in coherent order. Invalidate frame and variable handles on resume; stale/unknown IDs fail safely. No evaluate, setVariable, reverse execution, conditional breakpoints, remote attach or arbitrary expressions initially. Exception stop policy to be tested (terminal error remains inspectable until disconnect/continue). F5 / Chef: Debug Recipe with native Run and Debug UI, current unsaved document and trusted workspace. Do not alter existing Run Recipe workflow.
+
+## Checkpoints
+
+1. Architecture review (this document); no runtime changes.
+2. Detached frame observations, source mapping, breakpoint resolver and tests.
+3. Host-neutral execution control, step and breakpoint state machine, cancellation/input/output/error tests.
+4. Read-only frame/variable presentation, lazy bounded handles, tests.
+5. Inline adapter, manifest and shared execution lease, native launch integration.
+6. Desktop/web protocol integration, packaged VSIX, Codespaces manual acceptance; keep PR #12 Restricted Mode verification outstanding until actually exercised.
+
+Test recursion, same-line sentences, multiline/CRLF, nested loops, empty methods, implicit completion, Refrigerate, auxiliary call-site ranges, skipped loops, repeated breakpoint visits, Take suspension, cancellation during input, exception partial effects, stale handles, unsaved edits, source mismatch, resource limits and normal execution regression. Each checkpoint needs exact-head CI verification before advancing. No merge or publication without maintainer approval.
