@@ -1,6 +1,6 @@
 # Native debugger design (PR #14)
 
-Status: 14.1–14.3 verified (CI #219, #224 and #229); 14.4 inspection implemented, CI pending. No VS Code debugger registered yet.
+Status: 14.1–14.4 verified (CI #219, #224, #229, #231); 14.5 inline adapter implemented, verification pending.
 
 ## Evidence and constraints
 
@@ -35,8 +35,8 @@ Implement initialize, launch, configurationDone, setBreakpoints, threads, stackT
 1. Verified: architecture review, CI #219 at 6b925c3.
 2. Verified: frame observation, source mapping and breakpoint resolver, CI #224 at 9a9617b. Fixed strip-only syntax and an incorrect test column after #222/#223 failures.
 3. Verified: CI #229 at 151e8cd (corrected nested breakpoint fixture after #227). Host-neutral DebugController with cooperative stepping, one-visit breakpoint suppression, incremental output, input cancellation and terminal exception inspection. Host must settle the pending input promise on cancellation. Resume from exception terminates; Pause while waiting for input is unsupported. No protocol adapter yet.
-4. Implemented, verification pending: DebugInspection captures one detached snapshot per stop; exposes top-first stack trace, Ingredients, Mixing bowls and Baking dishes, decimal values and measure types, explicit undefined ingredients, sparse ordinal sorting and top-first cells. Monotonic handles are invalidated on continue/termination; expanded collections reuse handles within a stop. Pages are bounded to 1000 items (adapter must support paging and request remaining pages). Adapter must wire capture/clear to controller events. Regression tests cover scope, ordering, serialization, paging and stale handles.
-5. Inline adapter, manifest and shared execution lease, native launch integration.
+4. Verified: CI #231 at 6b48ac1. DebugInspection captures one detached snapshot per stop; exposes top-first stack trace, Ingredients, Mixing bowls and Baking dishes, decimal values and measure types, explicit undefined ingredients, sparse ordinal sorting and top-first cells. Monotonic handles are invalidated on continue/termination; expanded collections reuse handles within a stop. Pages are bounded to 1000 items (adapter must support paging and request remaining pages). Adapter must wire capture/clear to controller events. Regression tests cover scope, ordering, serialization, paging and stale handles.
+5. Implemented, CI pending: inline VS Code adapter and Chef: Debug Recipe, native breakpoint contribution, one shared execution lease, active document snapshot, configuration handshake, numeric input, output events and read-only stack/variables. Source reference 1 serves original text for untitled or changed documents. Host-level source URI matching, lifecycle, breakpoint binding, and UI paging still require actual desktop/web tests. No attach, conditional breakpoints, evaluate, mutation, reverse or restart request support. Debug command stops on entry. Normal Run Recipe remains separate.
 6. Desktop/web protocol integration, packaged VSIX, Codespaces manual acceptance; keep PR #12 Restricted Mode verification outstanding until actually exercised.
 
 Test recursion, same-line sentences, multiline/CRLF, nested loops, empty methods, implicit completion, Refrigerate, auxiliary call-site ranges, skipped loops, repeated breakpoint visits, Take suspension, cancellation during input, exception partial effects, stale handles, unsaved edits, source mismatch, resource limits and normal execution regression. Each checkpoint needs exact-head CI verification before advancing. No merge or publication without maintainer approval.
