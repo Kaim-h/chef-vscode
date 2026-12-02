@@ -70,18 +70,20 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Increase syntax chroma and adjacent role separation in Bloom Light, Mulberry Light, Parchment Light, Classic Soft Light and Classic Light; preserve backgrounds and accepted interaction colors.
 - [x] Temper Blossom (formerly Bloom Light) and Ivory (formerly Classic Light) after maintainer feedback; corrective CI #213 passed all three jobs at 8743d59.
 - [x] Assign distinct single-word names to all eighteen themes while preserving internal pair IDs, colors and modes; keep intensity classifications internal.
-- [ ] Verify final naming CI and retest five revised light themes (Blossom, Vellum, Parchment, Chalk, Ivory); desktop preview artifacts not independently inspected.
+- [x] Verify final naming CI #217, all three jobs passed; maintainer waived the five-theme visual retest. PR #13 merged at 97ec8c2. Desktop preview artifacts not independently inspected.
 - [x] Verify native theme picker, persistence and cancellation (manual acceptance at efb6388); no automatic theme switching is implemented.
 
 ## 0.7 — Debugging (PR #14)
 
-- [ ] Investigate interpreter instrumentation and the Debug Adapter Protocol.
+- [x] Document native inline DAP architecture and checkpoints; CI #219 passed all three jobs at 6b925c3. See [Debugger design](debugger-design.md).
 - [ ] Support breakpoints, stepping and ingredient inspection where feasible.
+- [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 - [ ] Show mixing bowl and baking dish state.
 
 ## 0.8 — Literary tooling (PR #15)
 
-- [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
+- [ ] Provide optional literary assistance bundled with Chef, disabled by default; creative ingredient and culinary vocabulary suggestions opt-in. No aesthetic diagnostics or changes to validity/execution from literary preferences.
+- [ ] Proposed independent core tools: recipe call hierarchy, Unicode character previews, regional spelling recognition. Custom verb/participle definitions explicitly configured; preserve consistent parser/runtime semantics. Formatting only on explicit command, behavior-preserving. Final settings and scope to be reviewed in PR #15.
 
 ## 0.9 — Chef Theme Studio (proposed PR #16)
 
