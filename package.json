@@ -21,7 +21,7 @@
     "url": "https://github.com/Kaim-h/chef-vscode/issues"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs tests/diagnostics.test.cjs tests/morphology.test.cjs tests/runtime-compile.test.cjs tests/runtime-engine.test.cjs tests/runtime-driver.test.cjs tests/runtime-examples.test.cjs tests/runtime-compatibility.test.cjs tests/debug-source.test.cjs",
+    "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs tests/diagnostics.test.cjs tests/morphology.test.cjs tests/runtime-compile.test.cjs tests/runtime-engine.test.cjs tests/runtime-driver.test.cjs tests/runtime-examples.test.cjs tests/runtime-compatibility.test.cjs tests/debug-source.test.cjs tests/debug-controller.test.cjs",
     "build": "npx --yes --package=esbuild@0.25.5 esbuild src/extension.ts --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=dist/extension.js",
     "generate:themes": "node scripts/generate-themes.cjs"
   },
