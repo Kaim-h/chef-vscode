@@ -6,7 +6,7 @@ const path = require('node:path');
 const vscode = require('vscode');
 
 async function run() {
-  const extension = vscode.extensions.getExtension('Kaim-h.chef-vscode');
+  const extension = vscode.extensions.getExtension('thebentnib.chef-vscode');
   assert.ok(extension, 'Chef extension is registered');
   if (process.env.CHEF_INSTALLED_ROOT) {
     const installedRoot = await fs.realpath(process.env.CHEF_INSTALLED_ROOT);
