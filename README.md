@@ -18,11 +18,11 @@ Choose a theme explicitly using **Preferences: Color Theme**. Chef Sorbet remain
 
 | Intensity | Confectionery | Literary | Classic |
 | --- | --- | --- | --- |
-| Soft | Bloom | Folio | Classic Soft |
-| Balanced | Sorbet | Manuscript | Classic |
-| Vivid | Neon Confection / Pastel Confection | Illuminated | Classic Vivid |
+| Soft | Bloom | Mulberry | Classic Soft |
+| Balanced | Sorbet | Parchment | Classic |
+| Vivid | Neon Confection / Pastel Confection | Papyrus | Classic Vivid |
 
-Every name has the prefix Chef. Light counterparts use the suffix Light except Chef Pastel Confection. Prismatic and Orchard and their light counterparts are retired as standalone presets; if you used one, choose another theme explicitly (for example Classic or Folio). Installing Chef does not automatically switch your active theme or rewrite settings.
+Every name has the prefix Chef. Light counterparts use the suffix Light except Chef Pastel Confection. Prismatic and Orchard and their light counterparts are retired as standalone presets; if you used one, choose another theme explicitly (for example Classic or Mulberry). Installing Chef does not automatically switch your active theme or rewrite settings.
 
 The literary family uses botanical, aubergine and ink-blue dark backgrounds with distinct paper tones in light mode. Classic uses slate, neutral charcoal and deeper blue-black dark backgrounds, and warmer neutral light backgrounds. Soft palettes retain color rather than becoming monochrome. Bloom was softened; Sorbet and Neon/Pastel retain their existing syntax colors.
 
