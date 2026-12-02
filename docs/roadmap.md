@@ -59,27 +59,33 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Independently verify Restricted Mode; unavailable in maintainer Codespaces review.
 - [x] Complete deferred PR #11 full-name occurrence highlighting retest (5/5 scenarios passed).
 - [x] Combined installed VSIX Codespaces acceptance at e8cd269: 22 passed, 0 failed, 1 skipped (Restricted Mode); initial stale installation resolved by reinstall.
-- [ ] Retest filled active-line and occurrence backgrounds following maintainer styling feedback; preserve syntax colors across all ten presets.
+- [x] Retest filled active-line and occurrence backgrounds in PR #13: all seven interaction scenarios passed at efb6388; CI #204 passed and PR #12 merged at 6381bfa.
 
-## 0.6 — Debugging (PR #13)
+## 0.6 — Expanded theme families (PR #13)
+
+- [x] Maintainer approved three families, each with three intensity levels and dark/light variants (18 presets).
+- [x] Retain Sorbet and Neon/Pastel syntax palettes; soften Bloom, retire Prismatic and Orchard as standalone pairs.
+- [x] Implement approved literary and classic background directions, tune syntax colors for contrast, register all eighteen presets and update regression tests.
+- [x] Verify CI #206 and #210 (all three jobs each); installed Codespaces acceptance at efb6388: 26 passed, 5 failed, none skipped. All dark themes, four light themes, interaction and lifecycle scenarios passed.
+- [x] Increase syntax chroma and adjacent role separation in Bloom Light, Mulberry Light, Parchment Light, Classic Soft Light and Classic Light; preserve backgrounds and accepted interaction colors.
+- [x] Temper Blossom (formerly Bloom Light) and Ivory (formerly Classic Light) after maintainer feedback; corrective CI #213 passed all three jobs at 8743d59.
+- [x] Assign distinct single-word names to all eighteen themes while preserving internal pair IDs, colors and modes; keep intensity classifications internal.
+- [ ] Verify final naming CI and retest five revised light themes (Blossom, Vellum, Parchment, Chalk, Ivory); desktop preview artifacts not independently inspected.
+- [x] Verify native theme picker, persistence and cancellation (manual acceptance at efb6388); no automatic theme switching is implemented.
+
+## 0.7 — Debugging (PR #14)
 
 - [ ] Investigate interpreter instrumentation and the Debug Adapter Protocol.
 - [ ] Support breakpoints, stepping and ingredient inspection where feasible.
 - [ ] Show mixing bowl and baking dish state.
 
-## 0.7 — Literary tooling (PR #14)
+## 0.8 — Literary tooling (PR #15)
 
 - [ ] Culinary vocabulary assistance, regional/custom morphology, formatting, character previews and call hierarchy.
 
-## 0.8 — Expanded theme families (proposed PR #15)
-
-- [ ] Design literary/cookbook-inspired themes with restrained ink, paper and manuscript aesthetics, prose-first typography guidance, and readable semantic distinctions.
-- [ ] Design conventional programming-editor themes with familiar, restrained syntax colors for users who prefer ordinary coding aesthetics over confectionery palettes.
-- [ ] Explore dark and light variants of both families; agree on names, palette count and typography with maintainer before implementation.
-- [ ] Preserve the ten existing presets; no automatic theme switching or bundled fonts. Verify contrast, live interaction states and desktop/web previews.
-
 ## 0.9 — Chef Theme Studio (proposed PR #16)
 
+- [ ] Evaluate a Chef-specific family-grouped theme picker using supported Quick Pick separators; leave native VS Code picker unchanged. Live preview, cancellation and persistence require verification. No public intensity ranking.
 - [ ] Provide an accessible visual palette editor starting from any shipped preset, with per-role color and font-style controls for Chef syntax and supported editor interaction colors.
 - [ ] Provide a live recipe preview, contrast feedback, reset and explicit apply/cancel behavior.
 - [ ] Preserve existing user settings and unrelated customizations; scope overrides appropriately, synchronize TextMate and semantic colors, and test reversible edits.
@@ -93,6 +99,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Audit dependencies and GPL compatibility.
 - [ ] Document installation, supported runtimes and limitations.
 - [ ] Verify native Windows/macOS integration and standalone vscode.dev installation.
+- [ ] Decide whether to distribute all themes with Chef or separate optional family and historical Retro packs from the shared generator; preserve historical palettes in Git. No separate publication yet.
 - [ ] Package and publish only after maintainer approval.
 - [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
 

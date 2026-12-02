@@ -6,9 +6,9 @@ const path=require('node:path');
 const {theme,contributions}=require('../scripts/generate-themes.cjs');
 const data=require('../themes/palettes.json');
 const manifest=require('../package.json');
-test('ten optional themes, Sorbet recommended first, no automatic theme setting',()=>{
+test('eighteen optional themes, Sorbet recommended first, no automatic theme setting',()=>{
   assert.equal(data.default,'sorbet');
-  assert.equal(data.palettes.length,10);
+  assert.equal(data.palettes.length,18);
   assert.deepEqual(manifest.contributes.themes,contributions());
   assert.equal(contributions()[0].label,'Chef Sorbet');
   assert.equal(manifest.contributes.configurationDefaults?.['workbench.colorTheme'],undefined);
@@ -29,7 +29,7 @@ function luminance(hex) {
 }
 test('light counterparts preserve hue roles and meet 5:1 editor text contrast design floor',()=>{
   const light=data.palettes.filter(p=>p.type==='light');
-  assert.equal(light.length,5);
+  assert.equal(light.length,9);
   for(const p of light){
     assert.ok(data.palettes.some(d=>d.id+'-light'===p.id&&!d.type));
     assert.equal(theme(p).type,'light');
@@ -42,7 +42,7 @@ test('light counterparts preserve hue roles and meet 5:1 editor text contrast de
   }
 });
 
-test('all ten themes have readable line numbers, selection text and diagnostics',()=>{
+test('all eighteen themes have readable line numbers, selection text and diagnostics',()=>{
   const ui=require('../themes/editor-colors.json');
   assert.deepEqual(Object.keys(ui).sort(),data.palettes.map(p=>p.id).sort());
   const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
@@ -86,4 +86,68 @@ test('filled active line and occurrence backgrounds preserve syntax contrast',()
       }
     }
   }
+});
+
+test('three families each have three distinct dark/light intensity pairs',()=>{
+  const families={
+    confectionery:['bloom','sorbet','neon-confection'],
+    literary:['folio','manuscript','illuminated'],
+    classic:['classic-soft','classic','classic-vivid']
+  };
+  const expected=Object.values(families).flat().flatMap(id=>[id,id+'-light']);
+  assert.deepEqual(data.palettes.map(p=>p.id).sort(),expected.sort());
+  assert.equal(new Set(data.palettes.map(p=>p.name)).size,18);
+  for(const ids of Object.values(families)){
+    for(const suffix of ['','-light']){
+      assert.equal(new Set(ids.map(id=>data.palettes.find(p=>p.id===id+suffix).background)).size,3);
+    }
+  }
+  for(const id of ['prismatic','prismatic-light','orchard','orchard-light']){
+    assert.equal(fs.existsSync(path.join(__dirname,'../themes',id+'.json')),false);
+  }
+});
+
+ 
+// OKLab distances are a design guardrail for the five revised light presets,
+// not a WCAG criterion or a guarantee of color-vision accessibility.
+function oklab(hex) {
+  const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+    .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+  const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+  const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,
+    1.9779984951*l-2.428592205*m+.4505937099*s,
+    .0259040371*l+.7827717662*m-.808675766*s];
+}
+test('revised light palettes maintain chromatic richness and adjacent role separation',()=>{
+  const roles=['recipe','section','instruction','flow','ingredient','number','dry','liquid','ambiguous','utensil'];
+  const pairs=[['recipe','section'],['instruction','flow'],['instruction','ingredient'],
+    ['ingredient','number'],['number','dry'],['number','liquid'],['dry','liquid'],
+    ['dry','ambiguous'],['liquid','ambiguous'],['ingredient','utensil'],['flow','utensil'],['recipe','instruction']];
+  for(const id of ['bloom-light','folio-light','manuscript-light','classic-soft-light','classic-light']){
+    const p=data.palettes.find(p=>p.id===id);
+    const colors=Object.fromEntries(roles.map(k=>[k,oklab(p[k])]));
+    const mean=roles.reduce((sum,k)=>sum+Math.hypot(...colors[k].slice(1)),0)/roles.length;
+    assert.ok(mean>=.10,id+' average chroma');
+    for(const [a,b] of pairs){
+      const distance=Math.hypot(...colors[a].map((v,i)=>v-colors[b][i]));
+      assert.ok(distance>=.06,id+' '+a+' vs '+b+' OKLab distance '+distance);
+    }
+  }
+});
+
+test('final public theme names are distinct single words, with internal pair IDs retained',()=>{
+  const pairs=[
+    ['bloom','Bloom','Blossom'],['sorbet','Sorbet','Sherbet'],
+    ['neon-confection','Bonbon','Gumdrop'],['folio','Mulberry','Vellum'],
+    ['manuscript','Slate','Parchment'],['illuminated','Indigo','Papyrus'],
+    ['classic-soft','Graphite','Chalk'],['classic','Charcoal','Ivory'],
+    ['classic-vivid','Obsidian','Alabaster']
+  ];
+  for(const [id,dark,light] of pairs){
+    assert.equal(data.palettes.find(p=>p.id===id).name,dark);
+    assert.equal(data.palettes.find(p=>p.id===id+'-light').name,light);
+  }
+  for(const p of data.palettes) assert.match(p.name,/^[A-Za-z]+$/);
 });

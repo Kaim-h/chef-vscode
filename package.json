@@ -59,17 +59,7 @@
         "path": "./themes/sorbet.json"
       },
       {
-        "label": "Chef Prismatic",
-        "uiTheme": "vs-dark",
-        "path": "./themes/prismatic.json"
-      },
-      {
-        "label": "Chef Orchard",
-        "uiTheme": "vs-dark",
-        "path": "./themes/orchard.json"
-      },
-      {
-        "label": "Chef Neon Confection",
+        "label": "Chef Bonbon",
         "uiTheme": "vs-dark",
         "path": "./themes/neon-confection.json"
       },
@@ -79,29 +69,79 @@
         "path": "./themes/bloom.json"
       },
       {
-        "label": "Chef Sorbet Light",
+        "label": "Chef Sherbet",
         "uiTheme": "vs",
         "path": "./themes/sorbet-light.json"
       },
       {
-        "label": "Chef Prismatic Light",
-        "uiTheme": "vs",
-        "path": "./themes/prismatic-light.json"
-      },
-      {
-        "label": "Chef Orchard Light",
-        "uiTheme": "vs",
-        "path": "./themes/orchard-light.json"
-      },
-      {
-        "label": "Chef Pastel Confection",
+        "label": "Chef Gumdrop",
         "uiTheme": "vs",
         "path": "./themes/neon-confection-light.json"
       },
       {
-        "label": "Chef Bloom Light",
+        "label": "Chef Blossom",
         "uiTheme": "vs",
         "path": "./themes/bloom-light.json"
+      },
+      {
+        "label": "Chef Mulberry",
+        "uiTheme": "vs-dark",
+        "path": "./themes/folio.json"
+      },
+      {
+        "label": "Chef Vellum",
+        "uiTheme": "vs",
+        "path": "./themes/folio-light.json"
+      },
+      {
+        "label": "Chef Slate",
+        "uiTheme": "vs-dark",
+        "path": "./themes/manuscript.json"
+      },
+      {
+        "label": "Chef Parchment",
+        "uiTheme": "vs",
+        "path": "./themes/manuscript-light.json"
+      },
+      {
+        "label": "Chef Indigo",
+        "uiTheme": "vs-dark",
+        "path": "./themes/illuminated.json"
+      },
+      {
+        "label": "Chef Papyrus",
+        "uiTheme": "vs",
+        "path": "./themes/illuminated-light.json"
+      },
+      {
+        "label": "Chef Graphite",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic-soft.json"
+      },
+      {
+        "label": "Chef Chalk",
+        "uiTheme": "vs",
+        "path": "./themes/classic-soft-light.json"
+      },
+      {
+        "label": "Chef Charcoal",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic.json"
+      },
+      {
+        "label": "Chef Ivory",
+        "uiTheme": "vs",
+        "path": "./themes/classic-light.json"
+      },
+      {
+        "label": "Chef Obsidian",
+        "uiTheme": "vs-dark",
+        "path": "./themes/classic-vivid.json"
+      },
+      {
+        "label": "Chef Alabaster",
+        "uiTheme": "vs",
+        "path": "./themes/classic-vivid-light.json"
       }
     ],
     "semanticTokenTypes": [
