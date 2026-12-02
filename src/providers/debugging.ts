@@ -116,7 +116,10 @@ class InlineChefAdapter implements vscode.DebugAdapter {
     this.controller?.terminate();this.release?.();this.release=undefined;
   }
   handleMessage(message:vscode.DebugProtocolMessage):void {
-    if(this.disposed||message.type!=='request')return;
+    if(this.disposed)return;
+    const envelope=object(message);
+    if(envelope.type!=='request'||typeof envelope.command!=='string'||
+      typeof envelope.seq!=='number'||!Number.isSafeInteger(envelope.seq))return;
     const request=message as Request,args=object(request.arguments);
     try{
       switch(request.command){
