@@ -59,15 +59,17 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Independently verify Restricted Mode; unavailable in maintainer Codespaces review.
 - [x] Complete deferred PR #11 full-name occurrence highlighting retest (5/5 scenarios passed).
 - [x] Combined installed VSIX Codespaces acceptance at e8cd269: 22 passed, 0 failed, 1 skipped (Restricted Mode); initial stale installation resolved by reinstall.
-- [ ] Retest filled active-line and occurrence backgrounds in PR #13 as agreed; CI #204 passed all three jobs, and PR #12 merged at 6381bfa.
+- [x] Retest filled active-line and occurrence backgrounds in PR #13: all seven interaction scenarios passed at efb6388; CI #204 passed and PR #12 merged at 6381bfa.
 
 ## 0.6 — Expanded theme families (PR #13)
 
 - [x] Maintainer approved three families, each with three intensity levels and dark/light variants (18 presets).
 - [x] Retain Sorbet and Neon/Pastel syntax palettes; soften Bloom, retire Prismatic and Orchard as standalone pairs.
 - [x] Implement approved literary and classic background directions, tune syntax colors for contrast, register all eighteen presets and update regression tests.
-- [ ] Verify CI, inspect desktop preview artifacts and conduct combined Codespaces visual review, including PR #12 filled highlights.
-- [ ] Verify native theme picker, persistence, cancellation and no automatic theme switching.
+- [x] Verify CI #206 and #210 (all three jobs each); installed Codespaces acceptance at efb6388: 26 passed, 5 failed, none skipped. All dark themes, four light themes, interaction and lifecycle scenarios passed.
+- [x] Increase syntax chroma and adjacent role separation in Bloom Light, Mulberry Light, Parchment Light, Classic Soft Light and Classic Light; preserve backgrounds and accepted interaction colors.
+- [ ] Verify corrective CI and retest five revised light themes; desktop preview artifacts not independently inspected.
+- [x] Verify native theme picker, persistence and cancellation (manual acceptance at efb6388); no automatic theme switching is implemented.
 
 ## 0.7 — Debugging (PR #14)
 
@@ -94,6 +96,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [ ] Audit dependencies and GPL compatibility.
 - [ ] Document installation, supported runtimes and limitations.
 - [ ] Verify native Windows/macOS integration and standalone vscode.dev installation.
+- [ ] Decide whether to distribute all themes with Chef or separate optional family and historical Retro packs from the shared generator; preserve historical palettes in Git. No separate publication yet.
 - [ ] Package and publish only after maintainer approval.
 - [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
 
