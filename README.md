@@ -14,19 +14,25 @@ Try `examples/midnight-at-the-patisserie.chef` for four recipes, nested irregula
 
 ## Color themes
 
-Choose a theme explicitly using **Preferences: Color Theme**. Chef Sorbet remains the recommended starting point. The eighteen optional presets form three families, each with soft, balanced and vivid intensities and dark/light counterparts.
+Choose a theme explicitly using **Preferences: Color Theme**. Chef Sorbet is a suggested starting point, not an automatically applied theme. Explore eighteen optional themes in three families and choose whichever looks best to you.
 
-| Intensity | Confectionery | Literary | Classic |
-| --- | --- | --- | --- |
-| Soft | Bloom | Mulberry | Classic Soft |
-| Balanced | Sorbet | Parchment | Classic |
-| Vivid | Neon Confection / Pastel Confection | Papyrus | Classic Vivid |
+| Family | Dark | Light |
+| --- | --- | --- |
+| Confectionery | Bloom | Blossom |
+| Confectionery | Sorbet | Sherbet |
+| Confectionery | Bonbon | Gumdrop |
+| Literary | Mulberry | Vellum |
+| Literary | Slate | Parchment |
+| Literary | Indigo | Papyrus |
+| Classic | Graphite | Chalk |
+| Classic | Charcoal | Ivory |
+| Classic | Obsidian | Alabaster |
 
-Every name has the prefix Chef. Light counterparts use the suffix Light except Chef Pastel Confection. Prismatic and Orchard and their light counterparts are retired as standalone presets; if you used one, choose another theme explicitly (for example Classic or Mulberry). Installing Chef does not automatically switch your active theme or rewrite settings.
+Every name has the prefix Chef. Prismatic and Orchard and their light counterparts are retired. Earlier alpha labels have been replaced by distinct names; if your selected theme is no longer available, explicitly choose its counterpart (Bloom Light is now Blossom, Neon Confection is Bonbon, Pastel Confection is Gumdrop, and Sorbet Light is Sherbet). Installing Chef does not automatically switch your active theme or rewrite settings.
 
-The literary family uses botanical, aubergine and ink-blue dark backgrounds with distinct paper tones in light mode. Classic uses slate, neutral charcoal and deeper blue-black dark backgrounds, and warmer neutral light backgrounds. Soft palettes retain color rather than becoming monochrome. Bloom was softened; Sorbet and Neon/Pastel retain their existing syntax colors.
+The literary family uses botanical, aubergine and ink-blue dark backgrounds with distinct paper tones in light mode. Classic uses slate, neutral charcoal and deeper blue-black dark backgrounds, and warmer neutral light backgrounds. The collection offers a range of color intensities without ranking them in the picker. Bloom was softened; Sorbet and the former Neon/Pastel palettes retain their existing syntax colors.
 
-Palette data lives in `themes/palettes.json`; interaction colors in `themes/editor-colors.json`. Run `npm run generate:themes` after editing. The themes customize editor foreground/background, Chef syntax, line numbers, selections, filled active-line and occurrence highlights and diagnostic colors, not the entire workbench. Automated contrast checks cover the base editor and individual occurrence fills composited over the active line or editor background, not every possible overlay combination or full workbench accessibility. Resolved ingredient references and structurally paired loop roles receive semantic highlighting when enabled by the active theme. Maple Mono is an optional typeface; choose a locally available font through editor.fontFamily if desired. No font is bundled.
+Palette data lives in `themes/palettes.json`; interaction colors in `themes/editor-colors.json`. Run `npm run generate:themes` after editing. The themes customize editor foreground/background, Chef syntax, line numbers, selections, filled active-line and occurrence highlights and diagnostic colors, not the entire workbench. Perceptual color-distance and chroma checks supplement contrast tests for five revised light palettes. Automated contrast checks cover the base editor and individual occurrence fills composited over the active line or editor background, not every possible overlay combination or full workbench accessibility. Resolved ingredient references and structurally paired loop roles receive semantic highlighting when enabled by the active theme. Maple Mono is an optional typeface; choose a locally available font through editor.fontFamily if desired. No font is bundled.
 
 ## Development transparency
 
