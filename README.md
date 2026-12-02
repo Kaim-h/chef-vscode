@@ -10,7 +10,7 @@ Early editing and execution alpha. The extension recognizes `.chef` files, provi
 
 Open a Chef document in a trusted workspace and choose **Chef: Run Recipe** from the Command Palette or the editor play button. Execution uses the current document snapshot, including unsaved edits. The Chef Output channel displays program output and execution messages. Take prompts for one or more whitespace-separated signed integers; Escape cancels the run. Use **Chef: Cancel Recipe** to stop execution. Only one run is active at a time. No shell, external interpreter, network access or automatic execution is involved. Restricted Mode retains editing support but blocks execution. See [Execution design](docs/execution-design.md) for the strict initial profile, limits and compatibility choices. Debugging is not yet implemented.
 
-Try `examples/midnight-at-the-patisserie.chef` for nested irregular loops, scope isolation and an auxiliary recipe. Expected output is `Hi!1 1 1 1 ` (including trailing space). Try `examples/refrigerator-sorbet.chef` for numeric input; entering `20` should produce `41 `.
+Try `examples/midnight-at-the-patisserie.chef` for four recipes, nested irregular loops, scope isolation and multi-dish output: `Hi!` followed by a newline and `1 2 2 1 3 3 1 4 4 12 ` (including trailing space). Try `examples/refrigerator-sorbet.chef` for two numeric inputs; entering `20` fruit and `2` guests produces total `41 ` and per-guest `20 ` followed by a newline.
 
 ## Color themes
 
