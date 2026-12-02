@@ -106,3 +106,33 @@ test('three families each have three distinct dark/light intensity pairs',()=>{
     assert.equal(fs.existsSync(path.join(__dirname,'../themes',id+'.json')),false);
   }
 });
+
+ 
+// OKLab distances are a design guardrail for the five revised light presets,
+// not a WCAG criterion or a guarantee of color-vision accessibility.
+function oklab(hex) {
+  const [r,g,b]=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+    .map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+  const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+  const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,
+    1.9779984951*l-2.428592205*m+.4505937099*s,
+    .0259040371*l+.7827717662*m-.808675766*s];
+}
+test('revised light palettes maintain chromatic richness and adjacent role separation',()=>{
+  const roles=['recipe','section','instruction','flow','ingredient','number','dry','liquid','ambiguous','utensil'];
+  const pairs=[['recipe','section'],['instruction','flow'],['instruction','ingredient'],
+    ['ingredient','number'],['number','dry'],['number','liquid'],['dry','liquid'],
+    ['dry','ambiguous'],['liquid','ambiguous'],['ingredient','utensil'],['flow','utensil'],['recipe','instruction']];
+  for(const id of ['bloom-light','folio-light','manuscript-light','classic-soft-light','classic-light']){
+    const p=data.palettes.find(p=>p.id===id);
+    const colors=Object.fromEntries(roles.map(k=>[k,oklab(p[k])]));
+    const mean=roles.reduce((sum,k)=>sum+Math.hypot(...colors[k].slice(1)),0)/roles.length;
+    assert.ok(mean>=.10,id+' average chroma');
+    for(const [a,b] of pairs){
+      const distance=Math.hypot(...colors[a].map((v,i)=>v-colors[b][i]));
+      assert.ok(distance>=.06,id+' '+a+' vs '+b+' OKLab distance '+distance);
+    }
+  }
+});
