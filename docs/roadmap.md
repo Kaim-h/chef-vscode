@@ -38,7 +38,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement offline AGID-based participle evidence, conservative loop boundary warnings, completion, navigation, folding and semantic loop roles (PR #9; verification tracked in PR checks).
 - [x] Initial bounded punctuation recovery, morphology hints, wording and quick fixes (PR #10; CI and 14/14 maintainer scenarios passed). Broader recovery and exact PR #8 message discrepancies remain follow-ups.
 - [x] Initial bounded static runtime warnings for uninitialized reads, known-empty bowls and unchanged nonzero first-loop conditions (PR #10); comprehensive control-flow analysis remains deferred.
-- [ ] Document interpreter differences with verified fixtures.
+- [x] Document interpreter differences with verified native/Java fixtures (CI #194 and #197).
 - [ ] Provide compatibility profiles where warranted.
 
 ## 0.4 — Styling and accessibility (PR #11)
@@ -52,11 +52,14 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 
 - [x] Select a native, dependency-free TypeScript runtime as the primary execution architecture (maintainer decision).
 - [x] Verify strict executable lowering, native runtime operations and bounded cooperative execution (CI #178, #181, #184, #189).
-- [ ] Document explicit numeric, morphology and output compatibility choices; compare external interpreters using reproducible fixtures.
+- [x] Document explicit numeric, morphology and output compatibility choices; compare pinned Java interpreter using seven reproducible fixtures (CI #194, #197).
 - [ ] Evaluate optional external interpreter integration separately; not a prerequisite for native execution.
 - [x] Implement an explicit Run Recipe command with input/output support (CI #189).
-- [ ] Verify workspace trust, cancellation and error handling.
-- [ ] Carry forward PR #11 manual full-name occurrence highlighting retest, including recipe scope, auxiliary calls and nested loop partners.
+- [x] Verify interactive input, cancellation and error handling (CI #197 and Codespaces manual review at e8cd269).
+- [ ] Independently verify Restricted Mode; unavailable in maintainer Codespaces review.
+- [x] Complete deferred PR #11 full-name occurrence highlighting retest (5/5 scenarios passed).
+- [x] Combined installed VSIX Codespaces acceptance at e8cd269: 22 passed, 0 failed, 1 skipped (Restricted Mode); initial stale installation resolved by reinstall.
+- [ ] Retest filled active-line and occurrence backgrounds following maintainer styling feedback; preserve syntax colors across all ten presets.
 
 ## 0.6 — Debugging (PR #13)
 
