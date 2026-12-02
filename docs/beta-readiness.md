@@ -27,3 +27,7 @@ Maintainer merged PR #14 at d4b90e70c81411b646e5dccfc451640bf6c6c6c4. [Post-merg
 ## Release boundary
 
 Do not publish or promise public browser installation until actual access is checked. Record publisher identity, package version and checksum, exact source revision, CI evidence, license notices and maintainer authorization. Public beta should clearly describe known limitations and invite reproducible feedback. No new runtime dependencies planned.
+
+## 15.1 implementation candidate
+
+Commits b78be9c, 8b675ad, 3fe90c2 and b9e36d9 retain build configuration and examples, explicitly exclude the CI-only Java comparison checkout, and check every tracked source/generator/data/theme/example/grammar/snippet/build-config file byte-for-byte against its VSIX member. AGID README and NOTICE and the GPL text must be present and unchanged. Package manifest must retain GPL-3.0-only, shared main/browser entry and no runtime dependencies. Updated README and current alpha guide document native debugger, renamed extension identity and verification boundaries. Historical installation evidence remains in the guide and Git history. Initial PR CI #246 passed; the new package assertions and docs require fresh exact-head CI. This remains a bounded licensing and distribution audit, not legal certification. Branding remains unselected; discuss name, icon and keywords with maintainer before changes.
