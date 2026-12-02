@@ -29,7 +29,7 @@
         "entity.name.function.recipe.chef"
       ],
       "settings": {
-        "foreground": "#765422",
+        "foreground": "#7F500A",
         "fontStyle": "bold"
       }
     },
@@ -38,7 +38,7 @@
         "entity.name.function.reference.chef"
       ],
       "settings": {
-        "foreground": "#765422",
+        "foreground": "#7F500A",
         "fontStyle": ""
       }
     },
@@ -49,7 +49,7 @@
         "keyword.other.serves.chef"
       ],
       "settings": {
-        "foreground": "#765422",
+        "foreground": "#77429A",
         "fontStyle": "bold"
       }
     },
@@ -58,7 +58,7 @@
         "keyword.other.instruction.chef"
       ],
       "settings": {
-        "foreground": "#245C9A",
+        "foreground": "#1358AF",
         "fontStyle": ""
       }
     },
@@ -69,7 +69,7 @@
         "keyword.control.loop.candidate.chef"
       ],
       "settings": {
-        "foreground": "#6E4C8D",
+        "foreground": "#953773",
         "fontStyle": "bold"
       }
     },
@@ -78,7 +78,7 @@
         "variable.other.ingredient.chef"
       ],
       "settings": {
-        "foreground": "#236270",
+        "foreground": "#00646A",
         "fontStyle": ""
       }
     },
@@ -88,7 +88,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#41642C",
+        "foreground": "#2E6714",
         "fontStyle": ""
       }
     },
@@ -97,7 +97,7 @@
         "storage.modifier.unit.dry.chef"
       ],
       "settings": {
-        "foreground": "#356447",
+        "foreground": "#765421",
         "fontStyle": ""
       }
     },
@@ -106,7 +106,7 @@
         "storage.modifier.unit.liquid.chef"
       ],
       "settings": {
-        "foreground": "#6E4C8D",
+        "foreground": "#00608E",
         "fontStyle": ""
       }
     },
@@ -115,7 +115,7 @@
         "storage.modifier.unit.ambiguous.chef"
       ],
       "settings": {
-        "foreground": "#74524B",
+        "foreground": "#93422D",
         "fontStyle": ""
       }
     },
@@ -124,7 +124,7 @@
         "storage.modifier.measure.chef"
       ],
       "settings": {
-        "foreground": "#74524B",
+        "foreground": "#93422D",
         "fontStyle": "italic"
       }
     },
@@ -135,7 +135,7 @@
         "storage.modifier.unit.temperature.chef"
       ],
       "settings": {
-        "foreground": "#6E4C8D",
+        "foreground": "#414AB0",
         "fontStyle": ""
       }
     },
@@ -144,7 +144,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#515F48",
+        "foreground": "#515E48",
         "fontStyle": "italic"
       }
     },
@@ -161,7 +161,7 @@
   "semanticHighlighting": true,
   "semanticTokenColors": {
     "chefIngredient:chef": {
-      "foreground": "#236270",
+      "foreground": "#00646A",
       "bold": false,
       "italic": false
     }
