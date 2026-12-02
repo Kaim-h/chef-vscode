@@ -19,7 +19,9 @@ interface Site { recipeIndex:number; instruction:number; range:SourceRange; star
 export class DebugSource {
   private readonly lines:ReturnType<typeof scanLines>;
   private readonly sites:Site[]=[];
-  constructor(readonly source:string,program:ExecutableProgram) {
+  readonly source:string;
+  constructor(source:string,program:ExecutableProgram) {
+    this.source=source;
     this.lines=scanLines(source);
     for(const [recipeIndex,recipe] of program.recipes.entries()) {
       for(const [instruction,op] of recipe.instructions.entries()) {
