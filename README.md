@@ -76,7 +76,7 @@ Earlier alpha theme names have changed, and Prismatic and Orchard were retired. 
 
 ## What's cooking next?
 
-Native debugging is in development, with breakpoints, stepping and inspection of ingredients and utensils planned. Optional literary assistance and a visual Theme Studio are also on the [roadmap](docs/roadmap.md). Creative suggestions will be opt-in, not requirements for valid Chef recipes.
+The next milestone is a browser-accessible beta, focused on reliable editing, execution, native debugging and the existing themes. Optional literary assistance is deferred until after beta; a visual theme editor is not currently planned and would depend on community demand. See the [roadmap](docs/roadmap.md).
 
 ## Good to know
 
