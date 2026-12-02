@@ -1,7 +1,7 @@
 {
   "name": "chef-vscode",
-  "displayName": "Chef",
-  "description": "Language support for Chef, the culinary esoteric programming language.",
+  "displayName": "Chef — Esoteric Programming Language",
+  "description": "Write, run and debug Chef recipes. Intelligent language support, a built-in interpreter and eighteen optional color themes for desktop and web.",
   "version": "0.0.1",
   "publisher": "thebentnib",
   "license": "GPL-3.0-only",
@@ -12,6 +12,18 @@
     "Programming Languages",
     "Snippets",
     "Themes"
+  ],
+  "keywords": [
+    "chef",
+    "esolang",
+    "esoteric",
+    "esoteric programming",
+    "interpreter",
+    "debugger",
+    "syntax highlighting",
+    "recipe",
+    "language support",
+    "web"
   ],
   "repository": {
     "type": "git",
