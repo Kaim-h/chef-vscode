@@ -59,7 +59,7 @@
         "path": "./themes/sorbet.json"
       },
       {
-        "label": "Chef Neon Confection",
+        "label": "Chef Bonbon",
         "uiTheme": "vs-dark",
         "path": "./themes/neon-confection.json"
       },
@@ -69,17 +69,17 @@
         "path": "./themes/bloom.json"
       },
       {
-        "label": "Chef Sorbet Light",
+        "label": "Chef Sherbet",
         "uiTheme": "vs",
         "path": "./themes/sorbet-light.json"
       },
       {
-        "label": "Chef Pastel Confection",
+        "label": "Chef Gumdrop",
         "uiTheme": "vs",
         "path": "./themes/neon-confection-light.json"
       },
       {
-        "label": "Chef Bloom Light",
+        "label": "Chef Blossom",
         "uiTheme": "vs",
         "path": "./themes/bloom-light.json"
       },
@@ -89,57 +89,57 @@
         "path": "./themes/folio.json"
       },
       {
-        "label": "Chef Mulberry Light",
+        "label": "Chef Vellum",
         "uiTheme": "vs",
         "path": "./themes/folio-light.json"
       },
       {
-        "label": "Chef Parchment",
+        "label": "Chef Slate",
         "uiTheme": "vs-dark",
         "path": "./themes/manuscript.json"
       },
       {
-        "label": "Chef Parchment Light",
+        "label": "Chef Parchment",
         "uiTheme": "vs",
         "path": "./themes/manuscript-light.json"
       },
       {
-        "label": "Chef Papyrus",
+        "label": "Chef Indigo",
         "uiTheme": "vs-dark",
         "path": "./themes/illuminated.json"
       },
       {
-        "label": "Chef Papyrus Light",
+        "label": "Chef Papyrus",
         "uiTheme": "vs",
         "path": "./themes/illuminated-light.json"
       },
       {
-        "label": "Chef Classic Soft",
+        "label": "Chef Graphite",
         "uiTheme": "vs-dark",
         "path": "./themes/classic-soft.json"
       },
       {
-        "label": "Chef Classic Soft Light",
+        "label": "Chef Chalk",
         "uiTheme": "vs",
         "path": "./themes/classic-soft-light.json"
       },
       {
-        "label": "Chef Classic",
+        "label": "Chef Charcoal",
         "uiTheme": "vs-dark",
         "path": "./themes/classic.json"
       },
       {
-        "label": "Chef Classic Light",
+        "label": "Chef Ivory",
         "uiTheme": "vs",
         "path": "./themes/classic-light.json"
       },
       {
-        "label": "Chef Classic Vivid",
+        "label": "Chef Obsidian",
         "uiTheme": "vs-dark",
         "path": "./themes/classic-vivid.json"
       },
       {
-        "label": "Chef Classic Vivid Light",
+        "label": "Chef Alabaster",
         "uiTheme": "vs",
         "path": "./themes/classic-vivid-light.json"
       }
