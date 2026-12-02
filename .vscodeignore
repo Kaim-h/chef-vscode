@@ -2,9 +2,8 @@
 .github/**
 .vscode/**
 tests/**
-examples/**
 
 # Keep source with the bundled GPL extension.
-tsconfig*.json
+.comparison-java/**
 node_modules/**
 .vscode-test-web/**
