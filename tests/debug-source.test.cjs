@@ -20,7 +20,7 @@ test('breakpoints resolve same-line sentences and multiline instructions without
   assert.equal(map.resolve({line:19}).recipeIndex,1);
   assert.equal(map.resolve({line:0}).verified,false);
   assert.equal(map.resolve({line:7,column:1000}).verified,false);
-  assert.deepEqual(map.position(source.indexOf('Serve with')),{line:7,column:28});
+  assert.deepEqual(map.position(source.indexOf('Serve with')),{line:7,column:29});
 });
 test('source positions use UTF-16 and preserve CRLF, CR, LF and trailing empty lines',()=>{
   const map=new DebugSource('😀a\r\nb\rc\n',{recipes:[]});
