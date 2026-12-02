@@ -78,8 +78,9 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Document native inline DAP architecture and checkpoints; CI #219 passed all three jobs at 6b925c3. See [Debugger design](debugger-design.md).
 - [x] Verify frame observation and source mapping (CI #224 at 9a9617b).
 - [x] Verify cooperative stepping, breakpoints, pause, input cancellation and exception handling (CI #229 at 151e8cd).
-- [ ] Verify read-only stack, ingredient and utensil presentation; implemented, CI pending.
-- [ ] Add native VS Code adapter.
+- [x] Verify read-only stack, ingredient and utensil presentation (CI #231 at 6b48ac1).
+- [ ] Verify native VS Code adapter and shared run/debug lease; implemented, CI pending.
+- [ ] Exercise native debug protocol in desktop and web hosts, then installed Codespaces acceptance.
 - [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 
 ## 0.8 — Literary tooling (PR #15)
