@@ -58,3 +58,32 @@ test('all ten themes have readable line numbers, selection text and diagnostics'
     assert.equal(c['editor.foreground'],p.foreground);
   }
 });
+
+function composite(bg,overlay) {
+  const rgb=h=>h.slice(1,7).match(/../g).map(x=>parseInt(x,16));
+  const alpha=overlay.length===9?parseInt(overlay.slice(7),16)/255:1;
+  return '#'+rgb(bg).map((v,i)=>Math.round(v*(1-alpha)+rgb(overlay)[i]*alpha).toString(16).padStart(2,'0')).join('');
+}
+test('filled active line and occurrence backgrounds preserve syntax contrast',()=>{
+  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+  for(const p of data.palettes){
+    const c=theme(p).colors;
+    const line=c['editor.lineHighlightBackground'];
+    const roleColors=Object.entries(p).filter(([k,v])=>k!=='background'&&/^#[0-9a-f]{6}$/i.test(v)).map(([,v])=>v);
+    assert.match(line,/^#[0-9a-f]{6}$/i);
+    assert.ok(contrast(line,p.background)>=1.03,p.id+' visible line fill');
+    assert.equal(c['editor.lineHighlightBorder'],'#00000000');
+    for(const color of roleColors) assert.ok(contrast(color,line)>=4.5,p.id+' active line text');
+    for(const k of ['wordHighlight','wordHighlightStrong','selectionHighlight']){
+      const fill=c['editor.'+k+'Background'];
+      assert.match(fill,/^#[0-9a-f]{8}$/i);
+      assert.ok(parseInt(fill.slice(7),16)>0&&parseInt(fill.slice(7),16)<255);
+      assert.equal(c['editor.'+k+'Border'],'#00000000');
+      for(const base of [p.background,line]){
+        const rendered=composite(base,fill);
+        assert.ok(contrast(rendered,base)>contrast(line,p.background),p.id+' '+k+' stronger fill');
+        for(const color of roleColors) assert.ok(contrast(color,rendered)>=4.5,p.id+' '+k+' text');
+      }
+    }
+  }
+});

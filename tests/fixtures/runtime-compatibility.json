@@ -1,0 +1,51 @@
+[
+  {
+    "id": "integer-division",
+    "source": "Cream.\n\nIngredients.\n2 sugar\n7 eggs\n3 flour\n\nMethod.\nPut sugar into mixing bowl. Remove eggs. Divide flour. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.",
+    "native": "-1 ",
+    "java": "-1 \n",
+    "why": "Both truncate signed division toward zero; Java adds a dish newline."
+  },
+  {
+    "id": "dry-measures",
+    "source": "Cream.\n\nIngredients.\n5 g sugar\n7 cups flour\n4 eggs\n9 ml cream\n\nMethod.\nAdd dry ingredients. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.",
+    "native": "5 ",
+    "java": "16 \n",
+    "why": "Java defaults ambiguous and unspecified measures to dry; native sums explicit dry only."
+  },
+  {
+    "id": "pour-copy",
+    "source": "Cream.\n\nIngredients.\n2 sugar\n3 eggs\n\nMethod.\nPut sugar into mixing bowl. Pour contents of the mixing bowl into the baking dish. Add eggs.\n\nServes 1.",
+    "native": "2 ",
+    "java": "5 \n",
+    "why": "Native copies cells; Java shares mutable Component objects on pour."
+  },
+  {
+    "id": "auxiliary-copy",
+    "source": "Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nPut sugar into mixing bowl. Serve with Sauce. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.\n\nSauce.\n\nIngredients.\n3 eggs\n\nMethod.\nAdd eggs.",
+    "native": "5 2 ",
+    "java": "5 5 \n",
+    "why": "Auxiliary arithmetic must not change the caller's original stack values."
+  },
+  {
+    "id": "negative-condition",
+    "source": "Cream.\n\nIngredients.\n2 sugar\n3 eggs\n7 flour\n\nMethod.\nPut sugar into mixing bowl. Remove eggs. Fold sugar into mixing bowl. Whisk the sugar. Put flour into mixing bowl. Set aside. Beat the sugar until whisked. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.",
+    "native": "7 ",
+    "java": "\n",
+    "why": "Original spec tests nonzero; Java skips conditions <= 0."
+  },
+  {
+    "id": "irregular-participle",
+    "source": "Cream.\n\nIngredients.\n2 sugar\n\nMethod.\nWeave the sugar. Put sugar into mixing bowl. Beat the sugar until woven. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.",
+    "native": "1 2 ",
+    "javaError": "Loop end statement not found",
+    "why": "Native dictionary recognizes woven; Java suffix heuristic does not."
+  },
+  {
+    "id": "integer-width",
+    "source": "Cream.\n\nIngredients.\n2147483647 sugar\n1 egg\n\nMethod.\nPut sugar into mixing bowl. Add egg. Pour contents of the mixing bowl into the baking dish.\n\nServes 1.",
+    "native": "2147483648 ",
+    "java": "-2147483648 \n",
+    "why": "Native BigInt versus Java signed 32-bit arithmetic."
+  }
+]
