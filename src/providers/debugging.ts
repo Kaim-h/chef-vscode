@@ -221,7 +221,7 @@ export function registerDebugging(lease:ExecutionLease):vscode.Disposable[] {
   });
   const command=vscode.commands.registerCommand('chef.debugRecipe',async()=>{
     if(!vscode.workspace.isTrusted||vscode.window.activeTextEditor?.document.languageId!=='chef')return false;
-    return vscode.debug.startDebugging(undefined,{type:'chef',request:'launch',name:'Debug Chef recipe',stopOnEntry:true});
+    return vscode.debug.startDebugging(undefined,{type:'chef',request:'launch',name:'Debug Chef recipe',stopOnEntry:true},{suppressSaveBeforeStart:true});
   });
   return [provider,factory,command];
 }
