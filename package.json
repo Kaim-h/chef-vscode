@@ -192,6 +192,13 @@
         "command": "chef.cancelRecipe",
         "title": "Cancel Recipe",
         "category": "Chef"
+      },
+      {
+        "command": "chef.debugRecipe",
+        "title": "Debug Recipe",
+        "category": "Chef",
+        "enablement": "editorLangId == chef && isWorkspaceTrusted",
+        "icon": "$(debug-alt)"
       }
     ],
     "menus": {
@@ -205,6 +212,11 @@
           "command": "chef.runRecipe",
           "when": "editorLangId == chef && isWorkspaceTrusted",
           "group": "navigation@11"
+        },
+        {
+          "command": "chef.debugRecipe",
+          "when": "editorLangId == chef && isWorkspaceTrusted",
+          "group": "navigation@12"
         }
       ],
       "commandPalette": [
@@ -218,6 +230,10 @@
         },
         {
           "command": "chef.cancelRecipe"
+        },
+        {
+          "command": "chef.debugRecipe",
+          "when": "editorLangId == chef && isWorkspaceTrusted"
         }
       ],
       "editor/title": [
@@ -227,12 +243,47 @@
           "group": "navigation@10"
         }
       ]
-    }
+    },
+    "breakpoints": [
+      {
+        "language": "chef"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "chef",
+        "label": "Chef",
+        "languages": [
+          "chef"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Pause before the first Chef instruction.",
+                "default": true
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "chef",
+            "request": "launch",
+            "name": "Debug Chef recipe",
+            "stopOnEntry": true
+          }
+        ]
+      }
+    ]
   },
   "main": "./dist/extension.js",
   "browser": "./dist/extension.js",
   "activationEvents": [
-    "onLanguage:chef"
+    "onLanguage:chef",
+    "onDebugResolve:chef",
+    "onDebugAdapterProtocolTracker:chef"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
