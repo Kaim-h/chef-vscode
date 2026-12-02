@@ -14,7 +14,19 @@ Try `examples/midnight-at-the-patisserie.chef` for four recipes, nested irregula
 
 ## Color themes
 
-Chef Sorbet is the recommended starting point of the optional theme collection. Choose it explicitly with Preferences: Color Theme, or select Chef Prismatic, Orchard, Neon Confection or Bloom. Each has a separately tuned light counterpart, for ten optional themes in total. Neon Confection's light counterpart is named Chef Pastel Confection. Light editor text colors meet a calculated 4.5:1 minimum contrast against their editor background; this does not certify the full workbench or all selection states. Installing Chef does not change your active theme. Palette data lives in `themes/palettes.json`; run `npm run generate:themes` to regenerate the shared theme rules. The themes customize editor foreground/background, Chef syntax, line numbers, selections, occurrence borders and diagnostic colors, not the entire workbench. Interaction colors live in `themes/editor-colors.json`. Resolved ingredient references and structurally paired loop roles receive semantic highlighting when enabled by the active theme. Maple Mono is an optional recommended typeface; install it locally and select it in editor.fontFamily if desired. No font is bundled.
+Choose a theme explicitly using **Preferences: Color Theme**. Chef Sorbet remains the recommended starting point. The eighteen optional presets form three families, each with soft, balanced and vivid intensities and dark/light counterparts.
+
+| Intensity | Confectionery | Literary | Classic |
+| --- | --- | --- | --- |
+| Soft | Bloom | Folio | Classic Soft |
+| Balanced | Sorbet | Manuscript | Classic |
+| Vivid | Neon Confection / Pastel Confection | Illuminated | Classic Vivid |
+
+Every name has the prefix Chef. Light counterparts use the suffix Light except Chef Pastel Confection. Prismatic and Orchard and their light counterparts are retired as standalone presets; if you used one, choose another theme explicitly (for example Classic or Folio). Installing Chef does not automatically switch your active theme or rewrite settings.
+
+The literary family uses botanical, aubergine and ink-blue dark backgrounds with distinct paper tones in light mode. Classic uses slate, neutral charcoal and deeper blue-black dark backgrounds, and warmer neutral light backgrounds. Soft palettes retain color rather than becoming monochrome. Bloom was softened; Sorbet and Neon/Pastel retain their existing syntax colors.
+
+Palette data lives in `themes/palettes.json`; interaction colors in `themes/editor-colors.json`. Run `npm run generate:themes` after editing. The themes customize editor foreground/background, Chef syntax, line numbers, selections, filled active-line and occurrence highlights and diagnostic colors, not the entire workbench. Automated contrast checks cover the base editor and individual occurrence fills composited over the active line or editor background, not every possible overlay combination or full workbench accessibility. Resolved ingredient references and structurally paired loop roles receive semantic highlighting when enabled by the active theme. Maple Mono is an optional typeface; choose a locally available font through editor.fontFamily if desired. No font is bundled.
 
 ## Development transparency
 
