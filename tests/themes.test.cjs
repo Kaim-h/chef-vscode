@@ -6,9 +6,9 @@ const path=require('node:path');
 const {theme,contributions}=require('../scripts/generate-themes.cjs');
 const data=require('../themes/palettes.json');
 const manifest=require('../package.json');
-test('ten optional themes, Sorbet recommended first, no automatic theme setting',()=>{
+test('eighteen optional themes, Sorbet recommended first, no automatic theme setting',()=>{
   assert.equal(data.default,'sorbet');
-  assert.equal(data.palettes.length,10);
+  assert.equal(data.palettes.length,18);
   assert.deepEqual(manifest.contributes.themes,contributions());
   assert.equal(contributions()[0].label,'Chef Sorbet');
   assert.equal(manifest.contributes.configurationDefaults?.['workbench.colorTheme'],undefined);
@@ -29,7 +29,7 @@ function luminance(hex) {
 }
 test('light counterparts preserve hue roles and meet 5:1 editor text contrast design floor',()=>{
   const light=data.palettes.filter(p=>p.type==='light');
-  assert.equal(light.length,5);
+  assert.equal(light.length,9);
   for(const p of light){
     assert.ok(data.palettes.some(d=>d.id+'-light'===p.id&&!d.type));
     assert.equal(theme(p).type,'light');
@@ -42,7 +42,7 @@ test('light counterparts preserve hue roles and meet 5:1 editor text contrast de
   }
 });
 
-test('all ten themes have readable line numbers, selection text and diagnostics',()=>{
+test('all eighteen themes have readable line numbers, selection text and diagnostics',()=>{
   const ui=require('../themes/editor-colors.json');
   assert.deepEqual(Object.keys(ui).sort(),data.palettes.map(p=>p.id).sort());
   const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
@@ -85,5 +85,24 @@ test('filled active line and occurrence backgrounds preserve syntax contrast',()
         for(const color of roleColors) assert.ok(contrast(color,rendered)>=4.5,p.id+' '+k+' text');
       }
     }
+  }
+});
+
+test('three families each have three distinct dark/light intensity pairs',()=>{
+  const families={
+    confectionery:['bloom','sorbet','neon-confection'],
+    literary:['folio','manuscript','illuminated'],
+    classic:['classic-soft','classic','classic-vivid']
+  };
+  const expected=Object.values(families).flat().flatMap(id=>[id,id+'-light']);
+  assert.deepEqual(data.palettes.map(p=>p.id).sort(),expected.sort());
+  assert.equal(new Set(data.palettes.map(p=>p.name)).size,18);
+  for(const ids of Object.values(families)){
+    for(const suffix of ['','-light']){
+      assert.equal(new Set(ids.map(id=>data.palettes.find(p=>p.id===id+suffix).background)).size,3);
+    }
+  }
+  for(const id of ['prismatic','prismatic-light','orchard','orchard-light']){
+    assert.equal(fs.existsSync(path.join(__dirname,'../themes',id+'.json')),false);
   }
 });
