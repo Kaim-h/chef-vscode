@@ -2,9 +2,9 @@
 
 **Write recipes. Run programs. Make something deliciously esoteric.**
 
-Chef is an esoteric programming language designed by David Morgan-Mar in 2002, in which programs resemble cooking recipes. This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter and eighteen optional color themes.
+Chef is an esoteric programming language designed by David Morgan-Mar in 2002, in which programs resemble cooking recipes. This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter, native debugging and eighteen optional color themes.
 
-> **Early alpha:** Available as an unpublished test build. Editing and execution have been tested in desktop VS Code and GitHub Codespaces. Full interpreter conformance and standalone vscode.dev installation are not yet verified.
+> **Unpublished alpha:** Desktop Linux development and installed VSIX tests, and Chromium web-host tests, cover editing, execution and native debugging (VS Code 1.90.2). Editing and execution have also been tested manually in Codespaces. Standalone vscode.dev installation, manual debugger acceptance, native Windows/macOS testing and full interpreter conformance remain outstanding.
 
 ## On the menu
 
@@ -12,6 +12,7 @@ Chef is an esoteric programming language designed by David Morgan-Mar in 2002, i
 - **Explore:** Hover information, go to definition, recipe outline, folding and matching-loop navigation.
 - **Check:** Structural diagnostics, conservative warnings and targeted quick fixes.
 - **Run:** Execute recipes directly in VS Code, without an external interpreter.
+- **Debug:** Set breakpoints, step through instructions and inspect ingredients, mixing bowls and baking dishes using VS Code's native debugger.
 - **Personalize:** Choose from eighteen dark and light themes, without changing your existing theme automatically.
 
 ## Getting started
@@ -22,6 +23,8 @@ Chef is an esoteric programming language designed by David Morgan-Mar in 2002, i
 4. In a trusted workspace, click the editor's play button or select **Chef: Run Recipe** from the Command Palette.
 
 Program output appears in the **Chef** Output channel. You can run unsaved changes, too. When a recipe asks for numeric input, enter one or more signed integers separated by spaces. Press Escape to cancel an input prompt, or use **Chef: Cancel Recipe** to stop a run.
+
+To debug, choose **Chef: Debug Recipe** from the Command Palette or editor context menu. The debugger starts paused at the first executable instruction. Use the Run and Debug view to inspect state and step through the recipe. Debugging uses the current document snapshot, including unsaved changes.
 
 ### A taste of Chef
 
@@ -80,7 +83,7 @@ The next milestone is a browser-accessible beta, focused on reliable editing, ex
 
 ## Good to know
 
-Chef runs one recipe session at a time, using a snapshot of the current document. Execution requires workspace trust; editing remains available in Restricted Mode. There is no automatic execution, shell invocation, external interpreter or network lookup. The current interpreter has explicit resource limits and compatibility choices.
+Chef runs one recipe session at a time, using a snapshot of the current document. Execution and debugging require workspace trust; editing is designed to remain available in Restricted Mode (independent manual verification outstanding). There is no automatic execution, shell invocation, external interpreter or network lookup. The current interpreter has explicit resource limits and compatibility choices.
 
 For details, see [execution design](docs/execution-design.md), [interpreter compatibility](docs/interpreter-compatibility.md), and [diagnostic behavior](docs/diagnostics.md). Theme contrast checks cover the base editor and individual interaction overlays, not full workbench accessibility or every possible overlay combination. Perceptual color-distance checks supplement contrast tests for five revised light palettes.
 
@@ -88,7 +91,7 @@ For details, see [execution design](docs/execution-design.md), [interpreter comp
 
 Open the repository in VS Code. With Node.js 22 or later, run `npm run build` and `npm test`, then use F5 to launch the Extension Development Host. Try the snippets `chef-recipe`, `chef-put` and `chef-pour`.
 
-The extension has no npm runtime dependencies. CI checks types, parser and runtime behavior, tokenization, desktop and Chromium web integration on VS Code 1.90.2, and unpublished VSIX packaging. Build and test tools are not shipped. Palette definitions are in `themes/palettes.json` and `themes/editor-colors.json`; regenerate with `npm run generate:themes`.
+The extension has no npm runtime dependencies. CI checks types, parser and runtime behavior, tokenization, desktop and Chromium web integration on VS Code 1.90.2, and unpublished VSIX packaging. Build and test tools are not bundled; the original source, generators and build configuration accompany the extension. Palette definitions are in `themes/palettes.json` and `themes/editor-colors.json`; regenerate with `npm run generate:themes`.
 
 - [Contributing guide](CONTRIBUTING.md)
 - [Architecture](docs/architecture.md)
