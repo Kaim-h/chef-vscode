@@ -84,32 +84,32 @@
         "path": "./themes/bloom-light.json"
       },
       {
-        "label": "Chef Folio",
+        "label": "Chef Mulberry",
         "uiTheme": "vs-dark",
         "path": "./themes/folio.json"
       },
       {
-        "label": "Chef Folio Light",
+        "label": "Chef Mulberry Light",
         "uiTheme": "vs",
         "path": "./themes/folio-light.json"
       },
       {
-        "label": "Chef Manuscript",
+        "label": "Chef Parchment",
         "uiTheme": "vs-dark",
         "path": "./themes/manuscript.json"
       },
       {
-        "label": "Chef Manuscript Light",
+        "label": "Chef Parchment Light",
         "uiTheme": "vs",
         "path": "./themes/manuscript-light.json"
       },
       {
-        "label": "Chef Illuminated",
+        "label": "Chef Papyrus",
         "uiTheme": "vs-dark",
         "path": "./themes/illuminated.json"
       },
       {
-        "label": "Chef Illuminated Light",
+        "label": "Chef Papyrus Light",
         "uiTheme": "vs",
         "path": "./themes/illuminated-light.json"
       },
