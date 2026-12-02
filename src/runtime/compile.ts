@@ -29,6 +29,7 @@ export interface ExecutableRecipe {
   readonly ingredients: readonly ExecutableIngredient[];
   readonly instructions: readonly ExecutableInstruction[];
   readonly serves: bigint;
+  readonly completionRange?: SourceRange;
 }
 export interface ExecutableProgram {
   readonly recipes: readonly ExecutableRecipe[];
@@ -112,9 +113,11 @@ export function compileRecipe(source: string): CompileResult {
       initial:symbol.effective.initialValue ? BigInt(symbol.effective.initialValue.text) : null,
       measure:symbol.effective.measureKind
     }));
-    const serves = scope.recipe.sections.find(s=>s.kind==='serves')?.metadata;
+    const servesSection = scope.recipe.sections.find(s=>s.kind==='serves');
+    const serves = servesSection?.metadata;
     recipes.push({title:scope.recipe.title,range,ingredients,instructions,
-      serves:serves?.kind==='serves' ? BigInt(serves.count.text) : 0n});
+      serves:serves?.kind==='serves' ? BigInt(serves.count.text) : 0n,
+      completionRange: servesSection?.range ?? {start:range.end,end:range.end}});
   }
   return issues.length ? {ok:false,issues} : {ok:true,program:{recipes}};
 }
