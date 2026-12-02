@@ -31,7 +31,7 @@ test('entry, same-line step in, auxiliary step out and completion',async()=>{
 test('step over respects nested breakpoints and replacement clears them',async()=>{
   const {controller:c,map,last}=setup();
   await c.start(true);await c.resume('stepIn');
-  const point=map.resolve({line:16});
+  const point=map.resolve({line:18});
   assert.equal(point.verified,true);
   assert.equal(point.recipeIndex,1);
   assert.equal(point.instruction,0);
