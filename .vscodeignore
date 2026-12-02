@@ -7,3 +7,6 @@ tests/**
 .comparison-java/**
 node_modules/**
 .vscode-test-web/**
+
+# Unfinished icon studies are not distribution assets.
+assets/icon-study/**
