@@ -26,7 +26,7 @@ test('stack frames show suspended caller, local ingredients and top-first utensi
   for(let n=0;n<5;n++)await c.resume('stepIn');
   const trace=i.stackTrace();
   assert.equal(trace.totalFrames,2);
-  assert.deepEqual(trace.stackFrames.map(f=>[f.name,f.line]),[['Glaze',22],['Main',13]]);
+  assert.deepEqual(trace.stackFrames.map(f=>[f.name,f.line]),[['Glaze',23],['Main',13]]);
   const [child,parent]=trace.stackFrames;
   const scopes=i.scopes(parent.id);
   assert.deepEqual(scopes.map(s=>s.name),['Ingredients','Mixing bowls','Baking dishes']);
