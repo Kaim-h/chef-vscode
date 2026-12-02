@@ -8,6 +8,8 @@ import { registerStructure } from './providers/structure.ts';
 import { registerHighlighting } from './providers/highlighting.ts';
 import { registerFixes } from './providers/fixes.ts';
 import { registerExecution } from './providers/execution.ts';
+import { ExecutionLease } from './providers/execution-lease.ts';
+import { registerDebugging } from './providers/debugging.ts';
 import { registerDiagnostics } from './providers/diagnostics.ts';
 
 /** Cache only open Chef documents; invalidate when a document closes or changes. */
@@ -21,8 +23,10 @@ export function activate(context: vscode.ExtensionContext): void {
     cache.set(key, { version: document.version, model });
     return model;
   }
+  const lease=new ExecutionLease();
   context.subscriptions.push(
-    ...registerExecution(),
+    ...registerExecution(lease),
+    ...registerDebugging(lease),
     ...registerNavigation(modelFor),
     registerCompletion(modelFor),
     registerHighlighting(modelFor),
