@@ -108,7 +108,7 @@
     },
     {
       "id": "folio",
-      "name": "Folio",
+      "name": "Mulberry",
       "background": "#1B2522",
       "recipe": "#D5CEAC",
       "section": "#D5CEAC",
@@ -125,7 +125,7 @@
     },
     {
       "id": "folio-light",
-      "name": "Folio Light",
+      "name": "Mulberry Light",
       "background": "#E5EDE4",
       "recipe": "#6E5128",
       "section": "#6E5128",
@@ -143,7 +143,7 @@
     },
     {
       "id": "manuscript",
-      "name": "Manuscript",
+      "name": "Parchment",
       "background": "#24212A",
       "recipe": "#E2C69D",
       "section": "#E2C69D",
@@ -160,7 +160,7 @@
     },
     {
       "id": "manuscript-light",
-      "name": "Manuscript Light",
+      "name": "Parchment Light",
       "background": "#F1E8E2",
       "recipe": "#7A4E2B",
       "section": "#7A4E2B",
@@ -178,7 +178,7 @@
     },
     {
       "id": "illuminated",
-      "name": "Illuminated",
+      "name": "Papyrus",
       "background": "#20232F",
       "recipe": "#F2D180",
       "section": "#F2D180",
@@ -195,7 +195,7 @@
     },
     {
       "id": "illuminated-light",
-      "name": "Illuminated Light",
+      "name": "Papyrus Light",
       "background": "#F2EDD0",
       "recipe": "#7E530A",
       "section": "#7E530A",
