@@ -28,6 +28,19 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/chef-editor-types" --no-save --ignore-scripts @types/vscode@1.90.0
           node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.editor.json --typeRoots "$RUNNER_TEMP/chef-editor-types/node_modules/@types"
       - run: npm test
+      - name: Check out pinned Java reference (test only)
+        uses: actions/checkout@v4
+        with:
+          repository: joostrijneveld/Chef-Interpreter
+          ref: cecbe47b3a8d9f17479454fb34f74230551236f0
+          path: .comparison-java
+          persist-credentials: false
+      - name: Verify independent Java comparison fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/chef-java-classes"
+          src=.comparison-java/ChefInterpreter/src/interpreter
+          javac -d "$RUNNER_TEMP/chef-java-classes" "$src"/{Chef,ChefException,Recipe,Method,Ingredient,Kitchen,Container,Component}.java
+          CHEF_JAVA_COMPARISON_CLASSPATH="$RUNNER_TEMP/chef-java-classes" node --experimental-strip-types --test tests/runtime-compatibility.test.cjs
       - name: Tokenize with TextMate and Oniguruma
         run: |
           npm install --prefix "$RUNNER_TEMP/chef-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
