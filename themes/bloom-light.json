@@ -4,20 +4,20 @@
   "colors": {
     "editor.background": "#EDE5FA",
     "editor.foreground": "#302B3C",
-    "editorLineNumber.foreground": "#60576F",
+    "editorLineNumber.foreground": "#5F556C",
     "editorLineNumber.activeForeground": "#302B3C",
     "editor.lineHighlightBorder": "#00000000",
-    "editor.selectionBackground": "#B6BBE0",
-    "editor.selectionForeground": "#211C26",
-    "editor.inactiveSelectionBackground": "#E0DBF4",
+    "editor.selectionBackground": "#D4BEC9",
+    "editor.selectionForeground": "#302B3C",
+    "editor.inactiveSelectionBackground": "#E4DAF1",
     "editorCursor.foreground": "#302B3C",
     "editor.wordHighlightBorder": "#00000000",
     "editor.wordHighlightStrongBorder": "#00000000",
     "editor.selectionHighlightBorder": "#00000000",
-    "editor.wordHighlightBackground": "#9272C811",
-    "editor.wordHighlightStrongBackground": "#AC66BE0F",
-    "editor.selectionHighlightBackground": "#71977412",
-    "editor.lineHighlightBackground": "#E9E1F6",
+    "editor.wordHighlightBackground": "#D4C5E4B3",
+    "editor.wordHighlightStrongBackground": "#D4C5E4B3",
+    "editor.selectionHighlightBackground": "#D4C5E4B3",
+    "editor.lineHighlightBackground": "#E4DAF1",
     "editorError.foreground": "#B42318",
     "editorWarning.foreground": "#805600",
     "editorInfo.foreground": "#155AA0",
@@ -29,7 +29,7 @@
         "entity.name.function.recipe.chef"
       ],
       "settings": {
-        "foreground": "#89219E",
+        "foreground": "#704B81",
         "fontStyle": "bold"
       }
     },
@@ -38,7 +38,7 @@
         "entity.name.function.reference.chef"
       ],
       "settings": {
-        "foreground": "#89219E",
+        "foreground": "#704B81",
         "fontStyle": ""
       }
     },
@@ -49,7 +49,7 @@
         "keyword.other.serves.chef"
       ],
       "settings": {
-        "foreground": "#6134AD",
+        "foreground": "#634F89",
         "fontStyle": "bold"
       }
     },
@@ -58,7 +58,7 @@
         "keyword.other.instruction.chef"
       ],
       "settings": {
-        "foreground": "#AE3A1E",
+        "foreground": "#8A4734",
         "fontStyle": ""
       }
     },
@@ -69,7 +69,7 @@
         "keyword.control.loop.candidate.chef"
       ],
       "settings": {
-        "foreground": "#A13762",
+        "foreground": "#99345D",
         "fontStyle": "bold"
       }
     },
@@ -78,7 +78,7 @@
         "variable.other.ingredient.chef"
       ],
       "settings": {
-        "foreground": "#2F6D2C",
+        "foreground": "#456139",
         "fontStyle": ""
       }
     },
@@ -88,7 +88,7 @@
         "constant.numeric.ordinal.chef"
       ],
       "settings": {
-        "foreground": "#845800",
+        "foreground": "#705521",
         "fontStyle": ""
       }
     },
@@ -97,7 +97,7 @@
         "storage.modifier.unit.dry.chef"
       ],
       "settings": {
-        "foreground": "#5E671E",
+        "foreground": "#565E1B",
         "fontStyle": ""
       }
     },
@@ -106,7 +106,7 @@
         "storage.modifier.unit.liquid.chef"
       ],
       "settings": {
-        "foreground": "#126976",
+        "foreground": "#11626F",
         "fontStyle": ""
       }
     },
@@ -115,7 +115,7 @@
         "storage.modifier.unit.ambiguous.chef"
       ],
       "settings": {
-        "foreground": "#79518B",
+        "foreground": "#704B81",
         "fontStyle": ""
       }
     },
@@ -124,7 +124,7 @@
         "storage.modifier.measure.chef"
       ],
       "settings": {
-        "foreground": "#79518B",
+        "foreground": "#704B81",
         "fontStyle": "italic"
       }
     },
@@ -135,7 +135,7 @@
         "storage.modifier.unit.temperature.chef"
       ],
       "settings": {
-        "foreground": "#3658A3",
+        "foreground": "#3C5D79",
         "fontStyle": ""
       }
     },
@@ -144,7 +144,7 @@
         "comment.block.prose.chef"
       ],
       "settings": {
-        "foreground": "#675D76",
+        "foreground": "#5F556C",
         "fontStyle": "italic"
       }
     },
@@ -161,7 +161,7 @@
   "semanticHighlighting": true,
   "semanticTokenColors": {
     "chefIngredient:chef": {
-      "foreground": "#2F6D2C",
+      "foreground": "#456139",
       "bold": false,
       "italic": false
     }
