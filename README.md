@@ -35,7 +35,7 @@ Pick whichever suits your taste from the usual VS Code theme picker. If you're h
 
 ## Getting started
 
-The Marketplace beta is not yet published. For an unpublished build, follow the [installation guide](docs/alpha-testing.md).
+Install **Chef — Esoteric Programming Language** (`thebentnib.chef-vscode`) from the Extensions view in VS Code or [vscode.dev](https://vscode.dev). Choose **Install Pre-Release Version** if prompted. For testing a build directly from the repository, follow the [installation guide](docs/alpha-testing.md).
 
 Once you've installed the extension, create or open a file ending in `.chef`. You can start from scratch or use the `chef-recipe` snippet for a basic recipe structure.
 
