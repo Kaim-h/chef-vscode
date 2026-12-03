@@ -63,6 +63,10 @@ jobs:
           curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
           mkdir "$RUNNER_TEMP/vscode"
           tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
+      - name: Validate theme colors against built-in language grammars
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-theme-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
+          NODE_PATH="$RUNNER_TEMP/chef-theme-tokenizer/node_modules" node tests/theme-grammars.test.cjs "$RUNNER_TEMP/vscode/resources/app/extensions"
       - name: Install screenshot utility
         run: |
           sudo apt-get update
