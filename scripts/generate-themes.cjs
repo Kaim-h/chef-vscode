@@ -21,14 +21,63 @@ const rules = [
   ['comment', ['comment.block.prose.chef'], 'italic'],
   ['foreground', ['punctuation.terminator.chef']]
 ];
+// Shared syntax roles; more-specific Chef selectors remain unchanged.
+const generalRules = [
+  ["comment",["comment"],"italic"],
+  ["ingredient",["string","markup.inline.raw"]],
+  ["number",["constant.numeric","constant.language","constant.character","constant.other.color"]],
+  ["section",["keyword","storage"]],
+  ["flow",["keyword.control"]],
+  ["instruction",["keyword.operator"]],
+  ["recipe",["entity.name.function","support.function"]],
+  ["utensil",["entity.name.type","entity.name.class","support.type","support.class","entity.name.namespace"]],
+  ["ingredient",["variable","variable.other"]],
+  ["liquid",["variable.parameter","variable.language"]],
+  ["ambiguous",["variable.other.property","support.variable","support.constant","meta.object-literal.key","support.type.property-name"]],
+  ["section",["entity.name.tag","markup.heading"],"bold"],
+  ["liquid",["entity.other.attribute-name","markup.underline.link"]],
+  ["recipe",["markup.bold"],"bold"],
+  ["ambiguous",["markup.italic"],"italic"],
+  ["foreground",["punctuation"]],
+  ["flow",["invalid","markup.deleted"]],
+  ["ingredient",["markup.inserted"]],
+  ["number",["markup.changed"]]
+];
+const generalSemantic = {
+  "namespace": "utensil",
+  "type": "utensil",
+  "class": "utensil",
+  "enum": "utensil",
+  "interface": "utensil",
+  "struct": "utensil",
+  "typeParameter": "utensil",
+  "parameter": "liquid",
+  "variable": "ingredient",
+  "property": "ambiguous",
+  "enumMember": "number",
+  "event": "recipe",
+  "function": "recipe",
+  "method": "recipe",
+  "macro": "instruction",
+  "keyword": "section",
+  "modifier": "section",
+  "comment": "comment",
+  "string": "ingredient",
+  "number": "number",
+  "regexp": "liquid",
+  "operator": "instruction",
+  "decorator": "recipe",
+  "variable.readonly": "number",
+  "property.readonly": "number"
+};
 function theme(p) {
   return {
     name: 'Chef ' + p.name,
     type: p.type || 'dark',
     colors: {'editor.background': p.background, 'editor.foreground': p.foreground, ...editorColors[p.id]},
-    tokenColors: rules.map(([key, scope, fontStyle]) => ({scope, settings: {foreground:p[key], fontStyle:fontStyle || ''}})),
+    tokenColors: [...generalRules, ...rules].map(([key, scope, fontStyle]) => ({scope, settings: {foreground:p[key], fontStyle:fontStyle || ''}})),
     semanticHighlighting: true,
-    semanticTokenColors: {'chefIngredient:chef': {foreground:p.ingredient, bold:false, italic:false}}
+    semanticTokenColors: {...Object.fromEntries(Object.entries(generalSemantic).map(([type, role]) => [type, {foreground:p[role]}])), 'chefIngredient:chef': {foreground:p.ingredient, bold:false, italic:false}}
   };
 }
 function contributions() {
