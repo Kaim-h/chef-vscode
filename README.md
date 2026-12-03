@@ -35,7 +35,7 @@ Pick whichever suits your taste from the usual VS Code theme picker. If you're h
 
 ## Getting started
 
-Until the Marketplace beta is available, follow the [alpha installation guide](docs/alpha-testing.md).
+The Marketplace beta is not yet published. For an unpublished build, follow the [installation guide](docs/alpha-testing.md).
 
 Once you've installed the extension, create or open a file ending in `.chef`. You can start from scratch or use the `chef-recipe` snippet for a basic recipe structure.
 

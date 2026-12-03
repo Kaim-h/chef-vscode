@@ -1,10 +1,10 @@
-# Unpublished alpha testing
+# Unpublished build testing
 
-Chef now includes editing, native execution, debugging and eighteen optional themes. The current alpha is not yet listed on the Marketplace. Full interpreter conformance is not claimed.
+Chef now includes editing, native execution, debugging and eighteen optional themes. The 0.1.0 beta candidate is not yet listed on the Marketplace. Full interpreter conformance is not claimed.
 
 ## Obtain a build
 
-Open a successful [Scaffold checks run](https://github.com/thebentnib/chef-vscode/actions). Download the chef-alpha artifact for the desired commit, extract the outer ZIP, and check BUILD.txt and SHA256SUMS. It contains chef.vsix and the equivalent extracted web extension. Artifacts are retained for 14 days; GitHub sign-in may be required. Use only a build with all CI jobs passed.
+Open a successful [Scaffold checks run](https://github.com/thebentnib/chef-vscode/actions). Download the chef-beta artifact for the desired beta commit (chef-alpha for older builds), extract the outer ZIP, and check BUILD.txt and SHA256SUMS. It contains chef.vsix and the equivalent extracted web extension. Artifacts are retained for 14 days; GitHub sign-in may be required. Use only a build with all CI jobs passed.
 
 ## Desktop installation
 

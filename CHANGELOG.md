@@ -2,7 +2,7 @@
 
 Notable changes to Chef for Visual Studio Code will be documented here.
 
-## [0.1.0] — Initial beta (planned)
+## [0.1.0] — Initial beta (unpublished)
 
 The first public beta includes the language support, interpreter, debugger and themes developed throughout the alpha.
 
