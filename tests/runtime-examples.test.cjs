@@ -34,3 +34,21 @@ for(const [name,inputs,expected] of cases) test('executable showcase: '+name+' i
   assert.equal(chunks.join(''),expected);
   assert.deepEqual(prompts,['fresh fruit','waiting guests'].slice(0,inputs.length));
 });
+
+// Exercise the exact published README example so documentation cannot drift.
+test('README greeting serves exactly Hi!',async()=>{
+  const readme=fs.readFileSync(path.join(__dirname,'../README.md'),'utf8');
+  const match=readme.match(/\x60\x60\x60chef\r?\n(A Little Greeting\.[\s\S]*?)\r?\n\x60\x60\x60/);
+  assert.ok(match,'README greeting recipe is missing');
+  const compiled=compileRecipe(match[1]);
+  assert.equal(compiled.ok,true,JSON.stringify(compiled.issues));
+  const chunks=[];
+  const result=await driveRuntime(new ChefRuntime(compiled.program),{
+    cancelled:()=>false,
+    yieldControl:async()=>{},
+    requestInput:async()=>assert.fail('unexpected input request'),
+    write:chunk=>chunks.push(chunk)
+  },4);
+  assert.equal(result,'completed');
+  assert.equal(chunks.join(''),'Hi!');
+});

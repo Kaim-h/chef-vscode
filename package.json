@@ -1,10 +1,11 @@
 {
   "name": "chef-vscode",
-  "displayName": "Chef",
-  "description": "Language support for Chef, the culinary esoteric programming language.",
-  "version": "0.0.1",
+  "displayName": "Chef — Esoteric Programming Language",
+  "description": "Write, run and debug Chef recipes. Intelligent language support, a built-in interpreter and eighteen optional color themes for desktop and web.",
+  "version": "0.1.0",
   "publisher": "thebentnib",
   "license": "GPL-3.0-only",
+  "icon": "assets/icon.png",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -12,6 +13,18 @@
     "Programming Languages",
     "Snippets",
     "Themes"
+  ],
+  "keywords": [
+    "chef",
+    "esolang",
+    "esoteric",
+    "esoteric programming",
+    "interpreter",
+    "debugger",
+    "syntax highlighting",
+    "recipe",
+    "language support",
+    "web"
   ],
   "repository": {
     "type": "git",
@@ -23,7 +36,8 @@
   "scripts": {
     "test": "node --experimental-strip-types --test tests/manifest.test.cjs tests/source.test.cjs tests/document.test.cjs tests/declarations.test.cjs tests/instructions.test.cjs tests/integration.test.cjs tests/symbols.test.cjs tests/references.test.cjs tests/selection.test.cjs tests/loops.test.cjs tests/semantic-model.test.cjs tests/themes.test.cjs tests/highlighting.test.cjs tests/diagnostics.test.cjs tests/morphology.test.cjs tests/runtime-compile.test.cjs tests/runtime-engine.test.cjs tests/runtime-driver.test.cjs tests/runtime-examples.test.cjs tests/runtime-compatibility.test.cjs tests/debug-source.test.cjs tests/debug-controller.test.cjs tests/debug-inspection.test.cjs",
     "build": "npx --yes --package=esbuild@0.25.5 esbuild src/extension.ts --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=dist/extension.js",
-    "generate:themes": "node scripts/generate-themes.cjs"
+    "generate:themes": "node scripts/generate-themes.cjs",
+    "generate:icon": "node scripts/generate-icon.cjs"
   },
   "contributes": {
     "languages": [

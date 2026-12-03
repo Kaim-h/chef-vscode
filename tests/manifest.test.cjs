@@ -59,3 +59,15 @@ test('registers a native Chef debugger without external executable',()=>{
   assert.ok(manifest.contributes.commands.some(c=>c.command==='chef.debugRecipe'));
   assert.ok(manifest.activationEvents.includes('onDebugResolve:chef'));
 });
+
+
+test('ships the approved pixel icon and regenerates it byte-for-byte', () => {
+  assert.equal(manifest.icon, 'assets/icon.png');
+  const matrix = read('assets/icon-pixels.json');
+  const { renderIcon } = require('../scripts/generate-icon.cjs');
+  const expected = renderIcon(matrix);
+  const actual = fs.readFileSync(path.join(root, manifest.icon));
+  assert.deepEqual(actual, expected);
+  assert.equal(actual.readUInt32BE(16), 256);
+  assert.equal(actual.readUInt32BE(20), 256);
+});

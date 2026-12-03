@@ -80,11 +80,13 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Verify cooperative stepping, breakpoints, pause, input cancellation and exception handling (CI #229 at 151e8cd).
 - [x] Verify read-only stack, ingredient and utensil presentation (CI #231 at 6b48ac1).
 - [x] Verify adapter build, strict types and existing desktop/web regression suite (CI #236 at dcb3f5c).
-- [ ] Verify native debug protocol suite in development and installed desktop and web hosts; tests added, CI pending.
+- [x] Verify native debug protocol suite in development and installed desktop and web hosts; CI #244 passed at 4ac0e22. Maintainer merged PR #14 at d4b90e7; post-merge CI #245 passed all three jobs.
 - Manual Codespaces debugger acceptance deferred by maintainer to browser-accessible beta; not an alpha merge gate and not recorded as passed.
 - [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 
-## Next milestone — Browser-accessible beta
+## Next milestone — Browser-accessible beta (PR #15)
+
+See [Beta readiness](beta-readiness.md) for the checkpoint plan and evidence.
 
 Prioritize existing editing, execution, debugger and bundled themes. No new literary tools or theme editor are required for beta.
 
