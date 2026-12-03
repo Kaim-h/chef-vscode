@@ -1,0 +1,89 @@
+# Changelog
+
+Notable changes to Chef for Visual Studio Code will be documented here.
+
+## [0.1.0] — Initial beta (planned)
+
+The first public beta includes the language support, interpreter, debugger and themes developed throughout the alpha.
+
+### Language support
+
+- Language registration for `.chef` files.
+- Syntax and semantic highlighting.
+- Recipe and instruction snippets.
+- Context-aware completions.
+- Ingredient and auxiliary recipe resolution.
+- Hover information and go-to-definition navigation.
+- Document outlines and folding.
+- Matching-loop navigation.
+- Offline recognition of regular and irregular loop participles.
+- Structural diagnostics, punctuation recovery and targeted quick fixes.
+- Conservative static runtime warnings.
+
+### Interpreter
+
+- Built-in Chef interpreter with no external runtime dependencies.
+- Execution of saved and unsaved recipes.
+- Support for auxiliary recipes, nested loops and numbered utensils.
+- Integer arithmetic and character output.
+- Interactive numeric input.
+- Dedicated Chef Output channel.
+- Execution cancellation and resource limits.
+- Documented interpreter compatibility choices.
+
+### Debugger
+
+- Integration with VS Code's native debugging interface.
+- Breakpoints and instruction-level stepping.
+- Step into, over and out of auxiliary recipes.
+- Call stack inspection.
+- Inspection of ingredients, mixing bowls and baking dishes.
+- Pause, continue and terminate controls.
+- Runtime exception reporting.
+
+### Themes
+
+Eighteen optional editor themes across three families:
+
+- **Confectionery:** Bloom, Blossom, Sorbet, Sherbet, Bonbon and Gumdrop.
+- **Literary:** Mulberry, Vellum, Slate, Parchment, Indigo and Papyrus.
+- **Classic:** Graphite, Chalk, Charcoal, Ivory, Obsidian and Alabaster.
+
+All three families include light and dark variants, with coordinated syntax and editor interaction colors.
+
+Themes are selected through the standard VS Code theme picker. Installing the extension does not change the active theme.
+
+### Examples and documentation
+
+- Example recipes for exploring language support and execution.
+- Documentation covering the interpreter, debugger, diagnostics and architecture.
+- Installation and testing guidance.
+- Development roadmap and contribution guidelines.
+
+### Changes since the alpha
+
+- Updated extension name, description and Marketplace keywords.
+- Cookbook extension icon.
+- Consolidated theme naming and retired earlier standalone palettes.
+- Expanded source and license checks for packaged builds.
+- Updated documentation to reflect native execution, debugging and all eighteen themes.
+
+### Known limitations
+
+- Language resolution is currently limited to individual documents.
+- Full interpreter conformance is not claimed.
+- Some grammatical ambiguities and malformed recipes may require manual correction.
+- Execution and debugging require workspace trust.
+- Only one recipe session can run at a time.
+- Standalone vscode.dev installation and manual debugger acceptance remain to be verified.
+- Independent Restricted Mode verification and native Windows and macOS testing remain outstanding.
+
+### Verification
+
+Automated tests cover language support, interpreter behavior, native debugging, desktop Linux integration, Chromium web integration and VSIX packaging.
+
+The extension has no npm runtime dependencies.
+
+## Earlier development
+
+Earlier alpha builds and development milestones are documented in the repository's [roadmap](docs/roadmap.md), [pull requests](https://github.com/thebentnib/chef-vscode/pulls?q=is%3Apr) and [commit history](https://github.com/thebentnib/chef-vscode/commits/main/).
