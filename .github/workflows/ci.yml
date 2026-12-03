@@ -192,10 +192,17 @@ jobs:
         run: |
           npm run build
           npx --yes --package=esbuild@0.25.5 esbuild tests/web-smoke.cjs --bundle --platform=browser --format=cjs --target=es2022 --external:vscode --outfile=tests/web-dist/suite.js
-      - name: Install web test harness and Chromium
+      - name: Install web test harness
         run: |
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix "$RUNNER_TEMP/chef-web" --no-save --ignore-scripts @vscode/test-web@0.0.62
-          "$RUNNER_TEMP/chef-web/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/chef-web/node_modules/.bin/playwright" --version
+      - name: Install Chromium system dependencies
+        run: |
+          "$RUNNER_TEMP/chef-web/node_modules/.bin/playwright" install-deps chromium
+      - name: Install Chromium headless shell
+        # test-web 0.0.62 launches headless without a browser channel.
+        run: |
+          "$RUNNER_TEMP/chef-web/node_modules/.bin/playwright" install --only-shell chromium
       - name: Run shared provider suite in VS Code for the Web
         run: |
           "$RUNNER_TEMP/chef-web/node_modules/.bin/vscode-test-web" \
