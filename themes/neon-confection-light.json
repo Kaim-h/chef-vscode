@@ -36,10 +36,11 @@
     {
       "scope": [
         "string",
-        "markup.inline.raw"
+        "markup.inline.raw",
+        "markup.fenced_code.block"
       ],
       "settings": {
-        "foreground": "#006F65",
+        "foreground": "#257031",
         "fontStyle": ""
       }
     },
@@ -48,7 +49,9 @@
         "constant.numeric",
         "constant.language",
         "constant.character",
-        "constant.other.color"
+        "constant.other.color",
+        "constant.other",
+        "variable.other.constant"
       ],
       "settings": {
         "foreground": "#496C1D",
@@ -86,7 +89,11 @@
     {
       "scope": [
         "entity.name.function",
-        "support.function"
+        "support.function",
+        "variable.function",
+        "entity.name.function.decorator",
+        "meta.function-call.generic",
+        "entity.name.function.macro"
       ],
       "settings": {
         "foreground": "#B3224E",
@@ -99,7 +106,9 @@
         "entity.name.class",
         "support.type",
         "support.class",
-        "entity.name.namespace"
+        "entity.name.namespace",
+        "entity.name.struct",
+        "entity.name.interface"
       ],
       "settings": {
         "foreground": "#8037A1",
@@ -109,7 +118,8 @@
     {
       "scope": [
         "variable",
-        "variable.other"
+        "variable.other",
+        "variable.other.readwrite"
       ],
       "settings": {
         "foreground": "#006F65",
@@ -132,7 +142,13 @@
         "support.variable",
         "support.constant",
         "meta.object-literal.key",
-        "support.type.property-name"
+        "support.type.property-name",
+        "string.quoted.double.json support.type.property-name.json",
+        "support.type.property-name.json",
+        "support.type.property-name.css",
+        "entity.other.attribute-name.id.css",
+        "entity.other.attribute-name.class.css",
+        "entity.name.tag.css"
       ],
       "settings": {
         "foreground": "#825748",
@@ -141,7 +157,36 @@
     },
     {
       "scope": [
-        "entity.name.tag",
+        "constant.character.escape",
+        "constant.other.placeholder",
+        "constant.character.entity"
+      ],
+      "settings": {
+        "foreground": "#6F6200",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "string.regexp",
+        "constant.regexp"
+      ],
+      "settings": {
+        "foreground": "#5153A0",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "entity.name.tag"
+      ],
+      "settings": {
+        "foreground": "#9F277F",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
         "markup.heading"
       ],
       "settings": {
@@ -152,7 +197,9 @@
     {
       "scope": [
         "entity.other.attribute-name",
-        "markup.underline.link"
+        "markup.underline.link",
+        "meta.decorator variable",
+        "meta.decorator entity.name.function"
       ],
       "settings": {
         "foreground": "#5153A0",
@@ -179,11 +226,11 @@
     },
     {
       "scope": [
-        "punctuation"
+        "markup.strikethrough"
       ],
       "settings": {
         "foreground": "#34272D",
-        "fontStyle": ""
+        "fontStyle": "strikethrough"
       }
     },
     {
@@ -211,6 +258,24 @@
       ],
       "settings": {
         "foreground": "#496C1D",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#73596B",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#257031",
         "fontStyle": ""
       }
     },
@@ -405,7 +470,7 @@
       "foreground": "#73596B"
     },
     "string": {
-      "foreground": "#006F65"
+      "foreground": "#257031"
     },
     "number": {
       "foreground": "#496C1D"
@@ -418,12 +483,6 @@
     },
     "decorator": {
       "foreground": "#B3224E"
-    },
-    "variable.readonly": {
-      "foreground": "#496C1D"
-    },
-    "property.readonly": {
-      "foreground": "#496C1D"
     },
     "chefIngredient:chef": {
       "foreground": "#006F65",
