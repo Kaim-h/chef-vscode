@@ -91,7 +91,7 @@ For details, see [execution design](docs/execution-design.md), [interpreter comp
 
 Open the repository in VS Code. With Node.js 22 or later, run `npm run build` and `npm test`, then use F5 to launch the Extension Development Host. Try the snippets `chef-recipe`, `chef-put` and `chef-pour`.
 
-The extension has no npm runtime dependencies. CI checks types, parser and runtime behavior, tokenization, desktop and Chromium web integration on VS Code 1.90.2, and unpublished VSIX packaging. Build and test tools are not bundled; the original source, generators and build configuration accompany the extension. Palette definitions are in `themes/palettes.json` and `themes/editor-colors.json`; regenerate with `npm run generate:themes`.
+The extension has no npm runtime dependencies. CI checks types, parser and runtime behavior, tokenization, desktop and Chromium web integration on VS Code 1.90.2, and unpublished VSIX packaging. Build and test tools are not bundled; the original source, generators and build configuration accompany the extension. Palette definitions are in `themes/palettes.json` and `themes/editor-colors.json`; regenerate with `npm run generate:themes`. The extension icon is authored as a 64×64 pixel matrix in `assets/icon-pixels.json`; use `npm run generate:icon` to regenerate the committed 256×256 PNG without interpolation. `node scripts/generate-icon.cjs --check` verifies byte identity.
 
 - [Contributing guide](CONTRIBUTING.md)
 - [Architecture](docs/architecture.md)

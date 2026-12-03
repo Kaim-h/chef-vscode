@@ -104,7 +104,12 @@ jobs:
               manifest = __import__('json').loads(archive.read('extension/package.json'))
               required.update('extension/' + t['path'].removeprefix('./') for t in manifest['contributes']['themes'])
               required.update({'extension/themes/palettes.json', 'extension/scripts/generate-themes.cjs', 'extension/src/providers/highlighting.ts', 'extension/src/semantic/highlighting.ts'})
+              required.update({'extension/assets/icon.png', 'extension/assets/icon-pixels.json', 'extension/scripts/generate-icon.cjs'})
               assert required <= names, required - names
+              assert manifest['icon'] == 'assets/icon.png'
+              for path in ('assets/icon.png', 'assets/icon-pixels.json'):
+                  assert archive.read('extension/' + path) == Path(path).read_bytes(), 'Changed icon asset: ' + path
+              assert not any(n.startswith('extension/assets/icon-study/') for n in names)
               assert not any(n.startswith(('extension/tests/', 'extension/.github/', 'extension/node_modules/', 'extension/.comparison-java/')) for n in names)
               tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', 'src', 'scripts', 'data', 'themes', 'examples', 'syntaxes', 'snippets', 'tsconfig.json', 'tsconfig.editor.json', 'language-configuration.json', 'package.json'], text=True).split('\0')
               for path in filter(None, tracked):
