@@ -213,6 +213,33 @@ const rules = [
     ]
   ]
 ];
+// Refine declaration hierarchy and mapping keys without touching Chef overrides.
+rules.push(...[
+  [
+    "control",
+    [
+      "storage.modifier",
+      "keyword.other.DML.sql",
+      "keyword.other.DDL.sql"
+    ]
+  ],
+  [
+    "variable",
+    [
+      "storage.type",
+      "support.type.sql",
+      "support.type.builtin.sql"
+    ]
+  ],
+  [
+    "variable",
+    [
+      "entity.name.tag.yaml",
+      "meta.mapping.key.yaml string",
+      "meta.mapping.key.yaml entity.name.tag.yaml"
+    ]
+  ]
+]);
 const semantic = {
   "namespace": "type",
   "type": "type",
@@ -230,7 +257,7 @@ const semantic = {
   "method": "function",
   "macro": "operator",
   "keyword": "keyword",
-  "modifier": "keyword",
+  "modifier": "control",
   "comment": "comment",
   "string": "string",
   "number": "number",
