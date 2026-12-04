@@ -5,30 +5,16 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const { palettes, default: recommended } = require('../themes/palettes.json');
 const editorColors = require('../themes/editor-colors.json');
-const rules = [
-  ['recipe', ['entity.name.function.recipe.chef'], 'bold'],
-  ['recipe', ['entity.name.function.reference.chef']],
-  ['section', ['keyword.other.section.chef', 'keyword.other.metadata.chef', 'keyword.other.serves.chef'], 'bold'],
-  ['instruction', ['keyword.other.instruction.chef']],
-  ['flow', ['keyword.control.chef', 'keyword.control.loop.chef', 'keyword.control.loop.candidate.chef'], 'bold'],
-  ['ingredient', ['variable.other.ingredient.chef']],
-  ['number', ['constant.numeric.chef', 'constant.numeric.ordinal.chef']],
-  ['dry', ['storage.modifier.unit.dry.chef']],
-  ['liquid', ['storage.modifier.unit.liquid.chef']],
-  ['ambiguous', ['storage.modifier.unit.ambiguous.chef']],
-  ['ambiguous', ['storage.modifier.measure.chef'], 'italic'],
-  ['utensil', ['support.type.utensil.chef', 'storage.modifier.unit.time.chef', 'storage.modifier.unit.temperature.chef']],
-  ['comment', ['comment.block.prose.chef'], 'italic'],
-  ['foreground', ['punctuation.terminator.chef']]
-];
+const general = require('./theme-general.cjs');
+const chef = require('./theme-chef.cjs');
 function theme(p) {
   return {
     name: 'Chef ' + p.name,
     type: p.type || 'dark',
     colors: {'editor.background': p.background, 'editor.foreground': p.foreground, ...editorColors[p.id]},
-    tokenColors: rules.map(([key, scope, fontStyle]) => ({scope, settings: {foreground:p[key], fontStyle:fontStyle || ''}})),
+    tokenColors: [...general.rules.map(([role, scope, fontStyle]) => ({scope, settings:{foreground:p[general.roles[role]],fontStyle:fontStyle || ''}})), ...chef.rules.map(([key, scope, fontStyle]) => ({scope, settings:{foreground:p[key],fontStyle:fontStyle || ''}}))],
     semanticHighlighting: true,
-    semanticTokenColors: {'chefIngredient:chef': {foreground:p.ingredient, bold:false, italic:false}}
+    semanticTokenColors: {...Object.fromEntries(Object.entries(general.semantic).map(([type, role]) => [type, {foreground:p[general.roles[role]]}])), ...chef.semantic(p)}
   };
 }
 function contributions() {

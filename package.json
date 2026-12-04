@@ -2,7 +2,7 @@
   "name": "chef-vscode",
   "displayName": "Chef — Esoteric Programming Language",
   "description": "Write, run and debug Chef recipes. Intelligent language support, a built-in interpreter and eighteen optional color themes for desktop and web.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "thebentnib",
   "license": "GPL-3.0-only",
   "icon": "assets/icon.png",

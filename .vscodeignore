@@ -10,3 +10,8 @@ node_modules/**
 
 # Unfinished icon studies are not distribution assets.
 assets/icon-study/**
+
+# Local visual-test fixtures and previously built extension archives.
+[0-9][0-9]-*
+**/*.vsix
+*.vsix

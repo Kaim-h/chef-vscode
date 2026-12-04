@@ -151,3 +151,27 @@ test('final public theme names are distinct single words, with internal pair IDs
   }
   for(const p of data.palettes) assert.match(p.name,/^[A-Za-z]+$/);
 });
+
+test('all palettes supply standard syntax rules and retain Chef-specific mappings',()=>{
+  for(const p of data.palettes){
+    const generated=theme(p);
+    const scopes=new Map(generated.tokenColors.flatMap(r=>r.scope.map(s=>[s,r.settings.foreground])));
+    const expected={comment:'comment',string:'dry','constant.numeric':'number',keyword:'section','keyword.control':'flow','keyword.operator':'instruction','entity.name.function':'recipe','entity.name.type':'utensil','variable.parameter':'liquid','variable.other.property':'ambiguous','entity.name.tag':'section','entity.other.attribute-name':'liquid','markup.heading':'section','variable.other.ingredient.chef':'ingredient','keyword.other.instruction.chef':'instruction','entity.name.function.recipe.chef':'recipe'};
+    for(const [scope,role] of Object.entries(expected)) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
+    assert.ok(new Set(['comment','string','constant.numeric','keyword','entity.name.function'].map(s=>scopes.get(s))).size>=3,p.id+' syntax variety');
+    for(const [type,role] of Object.entries({variable:'ingredient',parameter:'liquid',function:'recipe',method:'recipe',class:'utensil',property:'ambiguous',string:'dry',number:'number',keyword:'section'})) assert.equal(generated.semanticTokenColors[type].foreground,p[role],p.id+' '+type);
+    assert.deepEqual(generated.semanticTokenColors['chefIngredient:chef'],{foreground:p.ingredient,bold:false,italic:false});
+  }
+});
+
+test('Chef and general syntax definitions are independent and preserve all Chef styles',()=>{
+  const chef=require('../scripts/theme-chef.cjs');
+  const general=require('../scripts/theme-general.cjs');
+  for(const [,scopes] of general.rules) assert.ok(scopes.every(s=>!s.includes('.chef')));
+  for(const [,scopes] of chef.rules) assert.ok(scopes.every(s=>s.endsWith('.chef')));
+  for(const p of data.palettes){
+    const generated=theme(p);
+    assert.deepEqual(generated.tokenColors.slice(-chef.rules.length),chef.rules.map(([role,scope,style])=>({scope,settings:{foreground:p[role],fontStyle:style||''}})));
+    assert.equal(generated.semanticTokenColors.string.foreground,p.dry);
+  }
+});

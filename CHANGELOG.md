@@ -2,6 +2,17 @@
 
 Notable changes to Chef for Visual Studio Code will be documented here.
 
+## [0.1.1] — Theme compatibility fix (pre-release)
+
+- Fixed incomplete syntax highlighting outside Chef files across all eighteen bundled themes ([#19](https://github.com/thebentnib/chef-vscode/issues/19)).
+- Added general-purpose TextMate and semantic token mappings while preserving specialized Chef syntax styles and existing palette colors.
+- Added regression coverage using representative built-in language grammars across all eighteen themes.
+- Themes remain global VS Code color themes; selecting one is optional.
+
+### Verification
+
+Local automated tests and manual comparisons across 23 languages passed or passed with non-blocking visual observations. TOML was excluded because no grammar was active. Chef highlighting was also checked with an external theme. Automated Chromium web integration passed for the theme-fix implementation. Direct installation of this unpublished build into standalone vscode.dev was blocked by its hosting security policy; Marketplace installation and smoke testing of 0.1.1 remain pending.
+
 ## [0.1.0] — Initial public beta (pre-release)
 
 The first public beta includes the language support, interpreter, debugger and themes developed throughout the alpha.

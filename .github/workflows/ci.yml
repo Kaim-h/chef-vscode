@@ -63,6 +63,10 @@ jobs:
           curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
           mkdir "$RUNNER_TEMP/vscode"
           tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
+      - name: Validate theme colors against built-in language grammars
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chef-theme-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
+          NODE_PATH="$RUNNER_TEMP/chef-theme-tokenizer/node_modules" node tests/theme-grammars.test.cjs "$RUNNER_TEMP/vscode/resources/app/extensions"
       - name: Install screenshot utility
         run: |
           sudo apt-get update
@@ -107,7 +111,7 @@ jobs:
               required.update({'extension/themes/palettes.json', 'extension/scripts/generate-themes.cjs', 'extension/src/providers/highlighting.ts', 'extension/src/semantic/highlighting.ts'})
               required.update({'extension/assets/icon.png', 'extension/assets/icon-pixels.json', 'extension/scripts/generate-icon.cjs'})
               assert required <= names, required - names
-              assert manifest['version'] == '0.1.0'
+              assert manifest['version'] == '0.1.1'
               assert manifest['publisher'] == 'thebentnib' and manifest['name'] == 'chef-vscode'
               root = ET.fromstring(archive.read('extension.vsixmanifest'))
               identity = root.find('.//{*}Identity')
@@ -120,8 +124,8 @@ jobs:
               tags = root.find('.//{*}Tags')
               assert tags is not None and '__web_extension' in (tags.text or '').split(',')
               assert b'A Little Greeting.' in archive.read('extension/readme.md')
-              assert b'0.1.0' in archive.read('extension/changelog.md')
-              print('Verified 0.1.0 pre-release identity, web tag, README and changelog')
+              assert b'0.1.1' in archive.read('extension/changelog.md')
+              print('Verified 0.1.1 pre-release identity, web tag, README and changelog')
               assert manifest['icon'] == 'assets/icon.png'
               for path in ('assets/icon.png', 'assets/icon-pixels.json'):
                   assert archive.read('extension/' + path) == Path(path).read_bytes(), 'Changed icon asset: ' + path
@@ -132,6 +136,8 @@ jobs:
                   member = 'extension/' + path
                   assert member in names, 'Missing corresponding source or data: ' + path
                   assert archive.read(member) == Path(path).read_bytes(), 'Changed source or data: ' + path
+              assert not any(__import__('re').fullmatch(r'extension/[0-9]{2}-[^/]+', n) for n in names), 'Unexpected root-level visual test fixtures'
+              assert not any(n.endswith('.vsix') for n in names), 'Nested VSIX package'
               assert not manifest.get('dependencies')
               assert manifest['license'] == 'GPL-3.0-only'
               assert manifest['main'] == manifest['browser']
@@ -150,7 +156,7 @@ jobs:
           timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
             --extensions-dir="$CHEF_INSTALLED_ROOT" --install-extension "$RUNNER_TEMP/chef.vsix" --force
           timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
-            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions --show-versions | grep -ix 'thebentnib.chef-vscode@0.1.0'
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions --show-versions | grep -ix 'thebentnib.chef-vscode@0.1.1'
           # A separate development extension hosts the test runner, not Chef.
           printf '%s\n' '{"name":"chef-test-driver","publisher":"local-test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./index.js","activationEvents":[]}' > "$RUNNER_TEMP/chef-test-driver/package.json"
           printf '%s\n' 'exports.activate = function () {};' > "$RUNNER_TEMP/chef-test-driver/index.js"
@@ -185,7 +191,7 @@ jobs:
           PY
           cd "$RUNNER_TEMP/chef-beta"
           sha256sum chef.vsix > SHA256SUMS
-          printf 'Source commit: %s\nWorkflow run: %s\nVersion: 0.1.0\nChannel: pre-release\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt
+          printf 'Source commit: %s\nWorkflow run: %s\nVersion: 0.1.1\nChannel: pre-release\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt
       - name: Upload unpublished beta package
         uses: actions/upload-artifact@v4
         with:

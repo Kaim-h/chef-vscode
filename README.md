@@ -101,7 +101,7 @@ The eighteen bundled themes are arranged into three families, each with three da
 
 Open **Preferences: Color Theme** and search for Chef to find them all.
 
-Each theme includes coordinated syntax colors, selections, active-line highlights, ingredient occurrences and diagnostic colors. They focus on the editor rather than restyling the entire VS Code workbench.
+Each theme includes general-purpose syntax highlighting with specialized Chef syntax colors, selections, active-line highlights, ingredient occurrences and diagnostic colors. They focus on the editor rather than restyling the entire VS Code workbench. Selecting a Chef theme changes the global VS Code color theme, not just Chef files.
 
 If you're looking for a font to go with them, Maple Mono is a nice optional pairing. No fonts are bundled with the extension.
 

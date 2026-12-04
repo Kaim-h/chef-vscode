@@ -26,6 +26,261 @@
   "tokenColors": [
     {
       "scope": [
+        "comment"
+      ],
+      "settings": {
+        "foreground": "#5F556C",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "string",
+        "markup.inline.raw",
+        "markup.fenced_code.block"
+      ],
+      "settings": {
+        "foreground": "#525D18",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "constant.numeric",
+        "constant.language",
+        "constant.character",
+        "constant.other.color",
+        "constant.other",
+        "variable.other.constant"
+      ],
+      "settings": {
+        "foreground": "#734F09",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "keyword",
+        "storage"
+      ],
+      "settings": {
+        "foreground": "#583C97",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "keyword.control"
+      ],
+      "settings": {
+        "foreground": "#92345E",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "keyword.operator"
+      ],
+      "settings": {
+        "foreground": "#8D3E20",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "entity.name.function",
+        "support.function",
+        "variable.function",
+        "entity.name.function.decorator",
+        "meta.function-call.generic",
+        "entity.name.function.macro"
+      ],
+      "settings": {
+        "foreground": "#833385",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "entity.name.type",
+        "entity.name.class",
+        "support.type",
+        "support.class",
+        "entity.name.namespace",
+        "entity.name.struct",
+        "entity.name.interface"
+      ],
+      "settings": {
+        "foreground": "#345894",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable",
+        "variable.other",
+        "variable.other.readwrite"
+      ],
+      "settings": {
+        "foreground": "#276125",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.parameter",
+        "variable.language"
+      ],
+      "settings": {
+        "foreground": "#0A5E65",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.other.property",
+        "support.variable",
+        "support.constant",
+        "meta.object-literal.key",
+        "support.type.property-name",
+        "string.quoted.double.json support.type.property-name.json",
+        "support.type.property-name.json",
+        "support.type.property-name.css",
+        "entity.other.attribute-name.id.css",
+        "entity.other.attribute-name.class.css",
+        "entity.name.tag.css"
+      ],
+      "settings": {
+        "foreground": "#80437D",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "constant.character.escape",
+        "constant.other.placeholder",
+        "constant.character.entity"
+      ],
+      "settings": {
+        "foreground": "#8D3E20",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "string.regexp",
+        "constant.regexp"
+      ],
+      "settings": {
+        "foreground": "#0A5E65",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "entity.name.tag"
+      ],
+      "settings": {
+        "foreground": "#583C97",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "markup.heading"
+      ],
+      "settings": {
+        "foreground": "#583C97",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "entity.other.attribute-name",
+        "markup.underline.link",
+        "meta.decorator variable",
+        "meta.decorator entity.name.function"
+      ],
+      "settings": {
+        "foreground": "#0A5E65",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "markup.bold"
+      ],
+      "settings": {
+        "foreground": "#833385",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "scope": [
+        "markup.italic"
+      ],
+      "settings": {
+        "foreground": "#80437D",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "markup.strikethrough"
+      ],
+      "settings": {
+        "foreground": "#302B3C",
+        "fontStyle": "strikethrough"
+      }
+    },
+    {
+      "scope": [
+        "invalid",
+        "markup.deleted"
+      ],
+      "settings": {
+        "foreground": "#92345E",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "markup.inserted"
+      ],
+      "settings": {
+        "foreground": "#276125",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "markup.changed"
+      ],
+      "settings": {
+        "foreground": "#734F09",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#5F556C",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.string"
+      ],
+      "settings": {
+        "foreground": "#525D18",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
         "entity.name.function.recipe.chef"
       ],
       "settings": {
@@ -160,6 +415,75 @@
   ],
   "semanticHighlighting": true,
   "semanticTokenColors": {
+    "namespace": {
+      "foreground": "#345894"
+    },
+    "type": {
+      "foreground": "#345894"
+    },
+    "class": {
+      "foreground": "#345894"
+    },
+    "enum": {
+      "foreground": "#345894"
+    },
+    "interface": {
+      "foreground": "#345894"
+    },
+    "struct": {
+      "foreground": "#345894"
+    },
+    "typeParameter": {
+      "foreground": "#345894"
+    },
+    "parameter": {
+      "foreground": "#0A5E65"
+    },
+    "variable": {
+      "foreground": "#276125"
+    },
+    "property": {
+      "foreground": "#80437D"
+    },
+    "enumMember": {
+      "foreground": "#734F09"
+    },
+    "event": {
+      "foreground": "#833385"
+    },
+    "function": {
+      "foreground": "#833385"
+    },
+    "method": {
+      "foreground": "#833385"
+    },
+    "macro": {
+      "foreground": "#8D3E20"
+    },
+    "keyword": {
+      "foreground": "#583C97"
+    },
+    "modifier": {
+      "foreground": "#583C97"
+    },
+    "comment": {
+      "foreground": "#5F556C"
+    },
+    "string": {
+      "foreground": "#525D18"
+    },
+    "number": {
+      "foreground": "#734F09"
+    },
+    "regexp": {
+      "foreground": "#0A5E65"
+    },
+    "operator": {
+      "foreground": "#8D3E20"
+    },
+    "decorator": {
+      "foreground": "#833385"
+    },
     "chefIngredient:chef": {
       "foreground": "#276125",
       "bold": false,
