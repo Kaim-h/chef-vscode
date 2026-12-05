@@ -28,6 +28,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/chef-editor-types" --no-save --ignore-scripts @types/vscode@1.90.0
           node "$RUNNER_TEMP/chef-typescript/node_modules/typescript/bin/tsc" --project tsconfig.editor.json --typeRoots "$RUNNER_TEMP/chef-editor-types/node_modules/@types"
       - run: npm test
+      - name: Verify screenshot theme-transition helper
+        run: node --test tests/theme-preview-state.test.cjs
       - name: Check out pinned Java reference (test only)
         uses: actions/checkout@v4
         with:
@@ -48,7 +50,7 @@ jobs:
 
   editor-and-package:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,8 +59,10 @@ jobs:
         with:
           node-version: '22'
       - name: Build shared desktop and web bundle
+        id: build_editor
         run: npm run build
       - name: Download minimum-series VS Code
+        id: download_editor
         run: |
           # Retry incomplete transfers as well as HTTP errors. Never use a partial archive.
           archive="$RUNNER_TEMP/vscode.tar.gz"
@@ -90,18 +94,8 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/chef-theme-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
           NODE_PATH="$RUNNER_TEMP/chef-theme-tokenizer/node_modules" node tests/theme-grammars.test.cjs "$RUNNER_TEMP/vscode/resources/app/extensions"
-      - name: Install screenshot utility
+      - name: Run editor smoke checks
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends imagemagick
-          command -v import
-      - name: Verify representative Python fixture
-        run: python3 tests/fixtures/themes/inventory.py
-      - name: Run editor smoke checks and capture theme previews
-        run: |
-          command -v import
-          export CHEF_SCREENSHOT_DIR="$RUNNER_TEMP/chef-screenshots"
-          mkdir -p "$CHEF_SCREENSHOT_DIR"
           xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
             --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
             --disable-workspace-trust --disable-extensions \
@@ -109,12 +103,6 @@ jobs:
             --extensions-dir="$RUNNER_TEMP/chef-extensions" \
             --extensionDevelopmentPath="$GITHUB_WORKSPACE" \
             --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
-      - name: Upload theme previews
-        uses: actions/upload-artifact@v4
-        with:
-          name: chef-theme-previews
-          path: ${{ runner.temp }}/chef-screenshots/
-          if-no-files-found: error
       - name: Package extension (no publishing)
         run: |
           npx --yes --package=@vscode/vsce@3.6.0 vsce package --pre-release --no-dependencies --out "$RUNNER_TEMP/chef.vsix"
@@ -224,6 +212,45 @@ jobs:
           path: ${{ runner.temp }}/chef-beta/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Install screenshot utility
+        id: screenshot_utility
+        if: ${{ !cancelled() && steps.build_editor.outcome == 'success' && steps.download_editor.outcome == 'success' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends imagemagick
+          command -v import
+      - name: Verify representative Python fixture
+        if: ${{ !cancelled() && steps.build_editor.outcome == 'success' && steps.download_editor.outcome == 'success' }}
+        run: python3 tests/fixtures/themes/inventory.py
+      - name: Capture general-purpose theme previews
+        id: theme_previews
+        if: ${{ !cancelled() && steps.build_editor.outcome == 'success' && steps.download_editor.outcome == 'success' && steps.screenshot_utility.outcome == 'success' }}
+        run: |
+          command -v import
+          export CHEF_SCREENSHOT_DIR="$RUNNER_TEMP/chef-screenshots"
+          mkdir -p "$CHEF_SCREENSHOT_DIR"
+          xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
+            --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
+            --disable-workspace-trust --disable-extensions \
+            --user-data-dir="$RUNNER_TEMP/chef-preview-user-data" \
+            --extensions-dir="$RUNNER_TEMP/chef-preview-extensions" \
+            --extensionDevelopmentPath="$GITHUB_WORKSPACE" \
+            --extensionTestsPath="$GITHUB_WORKSPACE/tests/theme-previews.cjs"
+      - name: Upload theme previews
+        if: ${{ !cancelled() && steps.theme_previews.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chef-theme-previews
+          path: ${{ runner.temp }}/chef-screenshots/
+          if-no-files-found: error
+      - name: Upload incomplete visual diagnostics
+        if: ${{ !cancelled() && steps.theme_previews.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chef-theme-preview-diagnostics
+          path: ${{ runner.temp }}/chef-screenshots/
+          if-no-files-found: warn
 
   web-editor:
     runs-on: ubuntu-24.04
