@@ -60,9 +60,32 @@ jobs:
         run: npm run build
       - name: Download minimum-series VS Code
         run: |
-          curl --fail --location --retry 3 https://update.code.visualstudio.com/1.90.2/linux-x64/stable -o "$RUNNER_TEMP/vscode.tar.gz"
+          # Retry incomplete transfers as well as HTTP errors. Never use a partial archive.
+          archive="$RUNNER_TEMP/vscode.tar.gz"
+          url=https://update.code.visualstudio.com/1.90.2/linux-x64/stable
+          for attempt in 1 2 3 4; do
+            rm -f "$archive.part"
+            if curl --fail --location --connect-timeout 20 --max-time 120 \
+                --output "$archive.part" "$url" && gzip -t "$archive.part"; then
+              mv "$archive.part" "$archive"
+              break
+            fi
+            echo "VS Code download or archive validation failed (attempt $attempt/4)"
+            rm -f "$archive.part"
+            if [ "$attempt" -eq 4 ]; then exit 1; fi
+            sleep "$((attempt * 5))"
+          done
+          test -s "$archive"
           mkdir "$RUNNER_TEMP/vscode"
-          tar -xzf "$RUNNER_TEMP/vscode.tar.gz" -C "$RUNNER_TEMP/vscode" --strip-components=1
+          tar -xzf "$archive" -C "$RUNNER_TEMP/vscode" --strip-components=1
+          python3 - <<'PY'
+          import json, os, pathlib
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'vscode'
+          assert json.loads((root / 'resources/app/package.json').read_text())['version'] == '1.90.2'
+          assert (root / 'code').is_file()
+          assert (root / 'resources/app/extensions').is_dir()
+          print('Verified extracted VS Code 1.90.2')
+          PY
       - name: Validate theme colors against built-in language grammars
         run: |
           npm install --prefix "$RUNNER_TEMP/chef-theme-tokenizer" --no-save --ignore-scripts vscode-textmate@9.2.0 vscode-oniguruma@2.0.1
