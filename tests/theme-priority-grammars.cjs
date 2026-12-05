@@ -24,7 +24,9 @@ const cases = {
   yaml: {
     file: 'deployment.yaml',
     source: 'recipe: "Pancakes"\nportions: 4\n"temperature": 180\nenabled: true',
-    checks: [[0, 'recipe', 'ingredient'], [0, 'Pancakes', 'dry'], [1, 'portions', 'ingredient'], [1, '4', 'number'], [2, 'temperature', 'ingredient'], [2, '180', 'number']]
+    // VS Code 1.90.2's YAML grammar exposes implicit quoted keys as ordinary
+    // strings, not mapping-key scopes. Preserve string values and test this fallback.
+    checks: [[0, 'recipe', 'ingredient'], [0, 'Pancakes', 'dry'], [1, 'portions', 'ingredient'], [1, '4', 'number'], [2, 'temperature', 'dry'], [2, '180', 'number']]
   },
   sql: {
     file: 'restaurant.sql',

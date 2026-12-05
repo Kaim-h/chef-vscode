@@ -283,7 +283,8 @@
       "scope": [
         "storage.modifier",
         "keyword.other.DML.sql",
-        "keyword.other.DDL.sql"
+        "keyword.other.DDL.sql",
+        "keyword.other.create.sql"
       ],
       "settings": {
         "foreground": "#89CEE0",

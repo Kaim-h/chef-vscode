@@ -180,7 +180,7 @@ test('general declaration and mapping roles retain palette separation',()=>{
   for(const p of data.palettes){
     const t=theme(p);
     const scopes=new Map(t.tokenColors.flatMap(r=>r.scope.map(s=>[s,r.settings.foreground])));
-    for(const [scope,role] of Object.entries({'storage.modifier':'flow','storage.type':'ingredient','source.cs keyword.type':'ingredient','support.type.sql':'ingredient','entity.name.tag.yaml':'ingredient','meta.mapping.key.yaml string':'ingredient'})) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
+    for(const [scope,role] of Object.entries({'storage.modifier':'flow','keyword.other.create.sql':'flow','storage.type':'ingredient','source.cs keyword.type':'ingredient','support.type.sql':'ingredient','entity.name.tag.yaml':'ingredient','meta.mapping.key.yaml string':'ingredient'})) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
     assert.equal(t.semanticTokenColors.modifier.foreground,p.flow);
     assert.notEqual(p.recipe,p.ingredient,p.id+' type/function separation');
     assert.notEqual(p.recipe,p.flow,p.id+' modifier/function separation');

@@ -220,7 +220,8 @@ rules.push(...[
     [
       "storage.modifier",
       "keyword.other.DML.sql",
-      "keyword.other.DDL.sql"
+      "keyword.other.DDL.sql",
+      "keyword.other.create.sql"
     ]
   ],
   [
