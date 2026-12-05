@@ -105,7 +105,7 @@ jobs:
             --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
       - name: Package extension (no publishing)
         run: |
-          npx --yes --package=@vscode/vsce@3.6.0 vsce package --pre-release --no-dependencies --out "$RUNNER_TEMP/chef.vsix"
+          npx --yes --package=@vscode/vsce@3.6.0 vsce package --no-dependencies --out "$RUNNER_TEMP/chef.vsix"
           python3 - <<'PY'
           import zipfile
           import os
@@ -124,7 +124,7 @@ jobs:
               required.update({'extension/themes/palettes.json', 'extension/scripts/generate-themes.cjs', 'extension/src/providers/highlighting.ts', 'extension/src/semantic/highlighting.ts'})
               required.update({'extension/assets/icon.png', 'extension/assets/icon-pixels.json', 'extension/scripts/generate-icon.cjs'})
               assert required <= names, required - names
-              assert manifest['version'] == '0.1.1'
+              assert manifest['version'] == '0.2.0'
               assert manifest['publisher'] == 'thebentnib' and manifest['name'] == 'chef-vscode'
               root = ET.fromstring(archive.read('extension.vsixmanifest'))
               identity = root.find('.//{*}Identity')
@@ -133,12 +133,12 @@ jobs:
               assert identity.attrib['Publisher'] == manifest['publisher']
               assert identity.attrib['Version'] == manifest['version']
               properties = {p.attrib['Id']: p.attrib['Value'] for p in root.findall('.//{*}Property')}
-              assert properties.get('Microsoft.VisualStudio.Code.PreRelease', '').lower() == 'true'
+              assert properties.get('Microsoft.VisualStudio.Code.PreRelease', '').lower() in ('', 'false'), 'Unexpected Marketplace pre-release metadata'
               tags = root.find('.//{*}Tags')
               assert tags is not None and '__web_extension' in (tags.text or '').split(',')
               assert b'A Little Greeting.' in archive.read('extension/readme.md')
-              assert b'0.1.1' in archive.read('extension/changelog.md')
-              print('Verified 0.1.1 pre-release identity, web tag, README and changelog')
+              assert b'## [0.2.0]' in archive.read('extension/changelog.md')
+              print('Verified 0.2.0 stable-channel identity, web tag, README and changelog')
               assert manifest['icon'] == 'assets/icon.png'
               for path in ('assets/icon.png', 'assets/icon-pixels.json'):
                   assert archive.read('extension/' + path) == Path(path).read_bytes(), 'Changed icon asset: ' + path
@@ -169,7 +169,7 @@ jobs:
           timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
             --extensions-dir="$CHEF_INSTALLED_ROOT" --install-extension "$RUNNER_TEMP/chef.vsix" --force
           timeout 90s "$RUNNER_TEMP/vscode/bin/code" --user-data-dir="$RUNNER_TEMP/chef-installed-user" \
-            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions --show-versions | grep -ix 'thebentnib.chef-vscode@0.1.1'
+            --extensions-dir="$CHEF_INSTALLED_ROOT" --list-extensions --show-versions | grep -ix 'thebentnib.chef-vscode@0.2.0'
           # A separate development extension hosts the test runner, not Chef.
           printf '%s\n' '{"name":"chef-test-driver","publisher":"local-test","version":"0.0.1","engines":{"vscode":"^1.90.0"},"main":"./index.js","activationEvents":[]}' > "$RUNNER_TEMP/chef-test-driver/package.json"
           printf '%s\n' 'exports.activate = function () {};' > "$RUNNER_TEMP/chef-test-driver/index.js"
@@ -181,13 +181,13 @@ jobs:
             --extensionDevelopmentPath="$RUNNER_TEMP/chef-test-driver" \
             --extensionTestsPath="$GITHUB_WORKSPACE/tests/editor-smoke.cjs"
 
-      - name: Prepare beta download and extracted web extension
+      - name: Prepare release candidate download and extracted web extension
         run: |
-          mkdir -p "$RUNNER_TEMP/chef-beta/web"
-          cp "$RUNNER_TEMP/chef.vsix" "$RUNNER_TEMP/chef-beta/chef.vsix"
+          mkdir -p "$RUNNER_TEMP/chef-release/web"
+          cp "$RUNNER_TEMP/chef.vsix" "$RUNNER_TEMP/chef-release/chef.vsix"
           python3 - <<'PY'
           import os, pathlib, zipfile, json
-          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'chef-beta'
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'chef-release'
           with zipfile.ZipFile(root / 'chef.vsix') as archive:
               for member in archive.infolist():
                   if not member.filename.startswith('extension/') or member.is_dir():
@@ -202,14 +202,14 @@ jobs:
           assert (root / 'web' / manifest['browser']).is_file()
           assert not manifest.get('dependencies')
           PY
-          cd "$RUNNER_TEMP/chef-beta"
+          cd "$RUNNER_TEMP/chef-release"
           sha256sum chef.vsix > SHA256SUMS
-          printf 'Source commit: %s\nWorkflow run: %s\nVersion: 0.1.1\nChannel: pre-release\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt
-      - name: Upload unpublished beta package
+          printf 'Source commit: %s\nWorkflow run: %s\nVersion: 0.2.0\nChannel: stable\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt
+      - name: Upload unpublished release candidate
         uses: actions/upload-artifact@v4
         with:
-          name: chef-beta-${{ github.sha }}
-          path: ${{ runner.temp }}/chef-beta/
+          name: chef-release-${{ github.sha }}
+          path: ${{ runner.temp }}/chef-release/
           if-no-files-found: error
           retention-days: 14
 

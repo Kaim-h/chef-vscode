@@ -1,10 +1,10 @@
 # Unpublished build testing
 
-Chef now includes editing, native execution, debugging and eighteen optional themes. For the public beta, use the Marketplace pre-release installation route described in the [README](../README.md). This guide also covers unpublished development builds. Full interpreter conformance is not claimed.
+Chef now includes editing, native execution, debugging and eighteen optional themes. For published builds, use the Marketplace installation route described in the [README](../README.md). Version 0.2.0 is prepared for the regular channel; 0.1.x was distributed as pre-release. This guide also covers unpublished development builds. Full interpreter conformance is not claimed.
 
 ## Obtain a build
 
-Open a successful [Scaffold checks run](https://github.com/thebentnib/chef-vscode/actions). Download the chef-beta artifact for the desired beta commit (chef-alpha for older builds), extract the outer ZIP, and check BUILD.txt and SHA256SUMS. It contains chef.vsix and the equivalent extracted web extension. Artifacts are retained for 14 days; GitHub sign-in may be required. Use only a build with all CI jobs passed.
+Open a successful [Scaffold checks run](https://github.com/thebentnib/chef-vscode/actions). Download the chef-release artifact for the desired release candidate (chef-beta or chef-alpha for earlier builds), extract the outer ZIP, and check BUILD.txt and SHA256SUMS. It contains chef.vsix and the equivalent extracted web extension. Artifacts are retained for 14 days; GitHub sign-in may be required. Use only a build with all CI jobs passed.
 
 ## Desktop installation
 
@@ -14,7 +14,7 @@ CI #244 and post-merge #245 verify development and installed VSIX behavior on Li
 
 ## Browser installation status
 
-Chromium tests on the locally served VS Code 1.90.2 web workbench passed, including native debugging. This does not establish production vscode.dev installation. The Marketplace pre-release is the intended standalone installation route. I subsequently confirmed installation of published 0.1.1 on standalone vscode.dev. Full manual acceptance remains outstanding.
+Chromium tests on the locally served VS Code 1.90.2 web workbench passed, including native debugging. This does not establish production vscode.dev installation. The Marketplace is the intended standalone installation route. I subsequently confirmed installation of published 0.1.1 on standalone vscode.dev. Full manual acceptance remains outstanding.
 
 Microsoft documents [Developer: Install Extension From Location](https://code.visualstudio.com/api/extension-guides/web-extensions#test-your-web-extension-in-vscodedev) for development with an HTTPS server, trusted certificate and cross-origin headers. Do not assume raw GitHub or GitHub Pages URLs work; do not bypass browser security.
 

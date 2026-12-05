@@ -4,7 +4,7 @@
 
 Chef is an esoteric programming language created by David Morgan-Mar in 2002, where programs take the form of cooking recipes. Ingredients hold values, mixing bowls and baking dishes hold data, and cooking instructions bring it all together.
 
-This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter, native debugging and eighteen optional editor themes. It's an open-source project designed for both desktop and web, currently in beta.
+This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter, native debugging and eighteen optional editor themes. It's an open-source project designed for both desktop and web.
 
 ![A Stack of Pancakes running in Chef Sorbet, with its ASCII pancake stack in the Output panel.](assets/showcase/chef-execution.png)
 
@@ -47,7 +47,7 @@ Pick whichever suits your taste from the usual VS Code theme picker. If you're h
 
 ## Getting started
 
-Install **Chef — Esoteric Programming Language** (`thebentnib.chef-vscode`) from the Extensions view in VS Code or [vscode.dev](https://vscode.dev). Choose **Install Pre-Release Version** if prompted. For testing a build directly from the repository, follow the [installation guide](docs/alpha-testing.md).
+Install **Chef — Esoteric Programming Language** (`thebentnib.chef-vscode`) from the Extensions view in VS Code or [vscode.dev](https://vscode.dev). The regular release is the recommended installation channel for 0.2.0 and later. For testing a build directly from the repository, follow the [installation guide](docs/alpha-testing.md).
 
 Once you've installed the extension, create or open a file ending in `.chef`. You can start from scratch or use the `chef-recipe` snippet for a basic recipe structure.
 
@@ -166,9 +166,9 @@ The following commands are available through the Command Palette:
 
 The usual VS Code commands for breakpoints, stepping, continuing and stopping also work during a debugging session.
 
-## A note on the beta
+## Current scope and limitations
 
-While the core features are in place, Chef is still a work in progress.
+Version 0.2.0 is intended as the first regular release, following the public beta. It is not a claim of complete interpreter conformance or exhaustive platform testing.
 
 Editing, execution and debugging have been tested automatically in desktop Linux and Chromium web environments. Editing and execution have also been tested manually in GitHub Codespaces.
 
@@ -188,9 +188,11 @@ Theme contrast checks cover the base editor and individual interaction overlays,
 
 ## What's cooking next?
 
-For now, the focus is on refining the existing language support, interpreter, debugger and themes.
+Following the 0.2.0 release, I'll be taking a break from active development to focus on my college applications during the Regular Decision season.
 
-There are some ideas for optional literary tools further down the road, but I'd like to see how people use Chef before deciding where to take it next.
+Feedback, issues and contributions remain welcome, though I may be slower to respond.
+
+Greater natural-language support, further theme refinements and optional literary tools remain possible future directions. For now, I'd like to see how people use Chef and let their experiences help shape its development.
 
 The [roadmap](docs/roadmap.md) contains more details about completed work, current priorities and possible future additions.
 
