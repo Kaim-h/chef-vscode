@@ -6,6 +6,7 @@ const path = require('node:path');
 const tm = require('vscode-textmate');
 const onig = require('vscode-oniguruma');
 const {theme} = require('../scripts/generate-themes.cjs');
+const {checkPriorityGrammars} = require('./theme-priority-grammars.cjs');
 const {palettes} = require('../themes/palettes.json');
 const builtin = process.argv[2];
 assert.ok(builtin, 'Pass the VS Code built-in extensions directory');
@@ -79,6 +80,7 @@ async function main() {
     const generated = theme(p);
     registry.setTheme({settings:[{settings:{foreground:p.foreground,background:p.background}},...generated.tokenColors]});
     const colors = registry.getColorMap();
+    await checkPriorityGrammars(registry, languages, tm, p, colors);
     for (const [id, source] of Object.entries(fixtures)) {
       if (!languages.has(id)) continue;
       const grammar = await registry.loadGrammar(languages.get(id));

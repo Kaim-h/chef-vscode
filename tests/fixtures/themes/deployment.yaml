@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Illustrative application configuration; not a deployment manifest for a real service.
+version: 1
+application:
+  name: "Kitchen inventory"
+  environment: development
+  enabled: true
+  description: >-
+    Track ingredient deliveries and reservations
+    without connecting to a production stockroom.
+  banner: |
+    Welcome to the kitchen.
+    Check stock before preparing an order.
+
+defaults: &service_defaults
+  replicas: 1
+  timeout_seconds: 30
+  retry:
+    attempts: 3
+    backoff_seconds: [1, 2, 4]
+  resources:
+    memory_mb: 128
+    cpu_fraction: 0.5
+  labels:
+    team: kitchen
+    "service tier": internal
+
+services:
+  inventory:
+    <<: *service_defaults
+    image: example.invalid/inventory:local
+    port: 8080
+    replicas: 2
+    environment:
+      LOG_LEVEL: debug
+      DATABASE_URL: "sqlite:///stockroom.db"
+      CACHE_ENABLED: false
+      "MAX_BATCH_SIZE": 42
+    healthcheck:
+      path: /health
+      interval_seconds: 10
+      expected_status: 200
+  ordering:
+    <<: *service_defaults
+    image: example.invalid/ordering:local
+    port: 8081
+    depends_on:
+      - inventory
+    environment:
+      INVENTORY_URL: "http://inventory:8080"
+      QUEUE_NAME: orders
+      MAX_PENDING: 100
+    routes:
+      - method: POST
+        path: /orders
+      - method: GET
+        path: /orders/{id}
+
+storage:
+  driver: sqlite
+  path: ./stockroom.db
+  backup:
+    enabled: false
+    retention_days: 7
+    schedule: null
+
+features:
+  reservations: true
+  analytics: false
+  experimental: []
+  release_id: !!str 0042
+  limits: {minimum: 1, maximum: 50}
+
+notifications:
+  channels:
+    - name: console
+      events: [low_stock, order_ready]
+    - name: audit
+      events:
+        - reservation_created
+        - reservation_cancelled
+      enabled: false
