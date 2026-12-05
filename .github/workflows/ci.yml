@@ -74,45 +74,6 @@ jobs:
           command -v import
       - name: Verify representative Python fixture
         run: python3 tests/fixtures/themes/inventory.py
-      - name: Prepare pinned GitHub control themes (test only)
-        run: |
-          curl --fail --location --retry 3 -H 'Accept: application/octet-stream' \
-            'https://marketplace.visualstudio.com/_apis/public/gallery/publishers/GitHub/vsextensions/github-vscode-theme/6.5.0/vspackage' \
-            -o "$RUNNER_TEMP/github-control.vsix"
-          python3 - <<'PY'
-          import json, os, pathlib, zipfile
-          root = pathlib.Path(os.environ['RUNNER_TEMP'])
-          target = root / 'chef-extensions' / 'local-test.github-control-6.5.0'
-          target.mkdir(parents=True, exist_ok=False)
-          (target / 'themes').mkdir()
-          with zipfile.ZipFile(root / 'github-control.vsix') as archive:
-              original = json.loads(archive.read('extension/package.json'))
-              assert original['publisher'].lower() == 'github'
-              assert original['name'] == 'github-vscode-theme'
-              assert original['version'] == '6.5.0'
-              license = next(n for n in archive.namelist()
-                             if n.lower() in ('extension/license', 'extension/license.md', 'extension/license.txt'))
-              (target / 'LICENSE').write_bytes(archive.read(license))
-              selected = []
-              for label, kind, filename in (
-                  ('GitHub Dark Default', 'vs-dark', 'dark-default.json'),
-                  ('GitHub Light Default', 'vs', 'light-default.json'),
-              ):
-                  entry = next(t for t in original['contributes']['themes'] if t['label'] == label)
-                  assert entry['uiTheme'] == kind and entry['path'] == './themes/' + filename
-                  data = archive.read('extension/themes/' + filename)
-                  theme = json.loads(data)
-                  assert not theme.get('include'), 'Expected self-contained control palette'
-                  assert theme.get('tokenColors'), 'Expected TextMate token colors'
-                  (target / 'themes' / filename).write_bytes(data)
-                  selected.append(entry)
-              # Load only the two declarative theme files, not third-party extension code.
-              manifest = {'name': 'github-control', 'publisher': 'local-test',
-                          'displayName': 'GitHub control themes', 'version': '6.5.0',
-                          'engines': {'vscode': '^1.90.0'},
-                          'contributes': {'themes': selected}}
-              (target / 'package.json').write_text(json.dumps(manifest))
-          PY
       - name: Run editor smoke checks and capture theme previews
         run: |
           command -v import
@@ -120,7 +81,7 @@ jobs:
           mkdir -p "$CHEF_SCREENSHOT_DIR"
           xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
             --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
-            --disable-workspace-trust \
+            --disable-workspace-trust --disable-extensions \
             --user-data-dir="$RUNNER_TEMP/chef-user-data" \
             --extensions-dir="$RUNNER_TEMP/chef-extensions" \
             --extensionDevelopmentPath="$GITHUB_WORKSPACE" \

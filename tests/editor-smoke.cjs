@@ -73,14 +73,12 @@ async function run() {
         'window.autoDetectColorScheme': false,
       })) await config.update(key, value, target);
 
-      // Six Chef variants (one pair per family), plus VS Code and GitHub controls.
+      // Six Chef variants (one pair per family), plus built-in VS Code controls.
       const ids = ['bloom', 'bloom-light', 'folio', 'folio-light',
         'classic-vivid', 'classic-vivid-light'];
       const themes = [
         ['Default Dark+', 'dark-plus', vscode.ColorThemeKind.Dark],
         ['Default Light+', 'light-plus', vscode.ColorThemeKind.Light],
-        ['GitHub Dark Default', 'github-dark', vscode.ColorThemeKind.Dark],
-        ['GitHub Light Default', 'github-light', vscode.ColorThemeKind.Light],
         ...ids.map(id => {
           const t = extension.packageJSON.contributes.themes.find(t =>
             t.path === './themes/' + id + '.json');
@@ -147,7 +145,7 @@ async function run() {
       assert.equal(captures, themes.length * samples.length * 2);
       await fs.writeFile(path.join(process.env.CHEF_SCREENSHOT_DIR, 'manifest.json'),
         JSON.stringify({vscode: vscode.version, semanticHighlighting: false, fontSize: 15,
-          fontFamily: config.get('editor.fontFamily'), githubThemeVersion: '6.5.0', captures: manifest}, null, 2) + '\n');
+          fontFamily: config.get('editor.fontFamily'), controls: ['Default Dark+', 'Default Light+'], captures: manifest}, null, 2) + '\n');
       console.log('General-purpose visual captures: ' + captures);
     }
   } finally {
