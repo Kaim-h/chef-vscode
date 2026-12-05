@@ -188,9 +188,11 @@ Theme contrast checks cover the base editor and individual interaction overlays,
 
 ## What's cooking next?
 
-I'm taking a break from active feature development after the 0.2.0 milestone. Feedback and contributions remain welcome, but I am not committing to a release schedule or response times.
+Following the 0.2.0 release, I'll be taking a break from active development to focus on my college applications during the Regular Decision season.
 
-Greater natural-language support, further theme refinements and optional literary tools remain possible future directions, informed by actual use.
+Feedback, issues and contributions remain welcome, though I may be slower to respond.
+
+Greater natural-language support, further theme refinements and optional literary tools remain possible future directions. For now, I'd like to see how people use Chef and let their experiences help shape its development.
 
 The [roadmap](docs/roadmap.md) contains more details about completed work, current priorities and possible future additions.
 

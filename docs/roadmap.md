@@ -112,7 +112,7 @@ Prioritize existing editing, execution, debugger and bundled themes. No new lite
 ## Regular-channel 0.2.0 release checkpoint
 
 - [ ] Review exact release candidate CI, package identity, checksum, source and license notices, and installation instructions.
-- [ ] Confirm distribution rights and any required attribution for incorporated artwork, including the icon reference recorded in [beta readiness](beta-readiness.md).
+- [x] Clarify the historical icon provenance caveat: the chef's hat was replaced in PR #17 by the redesigned mixing bowl and spoon; the maintainer confirms the reference-related concern was addressed. See [beta readiness](beta-readiness.md). No independent legal certification claimed.
 - [ ] Explicit maintainer approval of the release candidate and remaining limitations before publication.
 - [ ] Merge release preparation and verify the exact main-branch package before manual Marketplace upload.
 - [ ] After publication, verify production installation and smoke behavior where available.
