@@ -316,6 +316,61 @@
     },
     {
       "scope": [
+        "source.cpp entity.name.scope-resolution"
+      ],
+      "settings": {
+        "foreground": "#DA9FF9",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.other.enummember.cpp"
+      ],
+      "settings": {
+        "foreground": "#B0D77B",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "meta.interpolation.cs"
+      ],
+      "settings": {
+        "foreground": "#F3E6E8",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.interpolation.begin.cs",
+        "punctuation.definition.interpolation.end.cs"
+      ],
+      "settings": {
+        "foreground": "#DBD686",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.other.object.property.cs"
+      ],
+      "settings": {
+        "foreground": "#D8B5A9",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.java"
+      ],
+      "settings": {
+        "foreground": "#F084D9",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
         "entity.name.function.recipe.chef"
       ],
       "settings": {

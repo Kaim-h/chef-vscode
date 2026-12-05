@@ -24,7 +24,7 @@ const cases = {
   java: {
     file: 'Kitchen.java',
     source: 'class Kitchen {\n  public static int countRecipes(int portions) { return portions * 2; }\n}',
-    checks: [[1, 'public', 'flow'], [1, 'static', 'flow'], [1, 'int', 'ingredient'], [1, 'countRecipes', 'recipe'], [1, '2', 'number']]
+    checks: [[1, 'public', 'section'], [1, 'static', 'section'], [1, 'int', 'ingredient'], [1, 'countRecipes', 'recipe'], [1, '2', 'number'], [1, 'return', 'flow']]
   },
   yaml: {
     file: 'deployment.yaml',
@@ -88,7 +88,39 @@ async function checkPriorityGrammars(registry, languages, tm, palette, colors, f
       }
     }
     const source = fs.readFileSync(path.join(__dirname, 'fixtures', 'themes', fixture.file), 'utf8');
-    const rows = tokenize(grammar, source, tm.INITIAL, colors);
+    const rows = tokenize(grammar, source, tm.INITIAL, colors, ['cpp', 'csharp', 'java'].includes(language));
+    // Check real positions in the complete visual samples, not only toy snippets.
+    const targets = {
+      cpp: [
+        ['enum class Unit { grams', 'grams', 'number'],
+        ['constexpr std::string_view label', 'std', 'utensil'],
+        ['case Unit::grams:', 'Unit', 'utensil'],
+        ['case Unit::grams:', 'case', 'flow'],
+        ['if (item.quantity < 0', 'quantity', 'ambiguous']
+      ],
+      csharp: [
+        ['Console.WriteLine($"Preparing', 'Preparing', 'dry'],
+        ['Console.WriteLine($"Preparing', '{', 'instruction'],
+        ['Console.WriteLine($"Preparing', 'line', 'ingredient'],
+        ['Console.WriteLine($"Preparing', 'Quantity', 'ambiguous'],
+        ['Console.WriteLine($"Preparing', '}', 'instruction']
+      ],
+      java: [
+        ['public synchronized void reserve', 'public', 'section'],
+        ['public synchronized void reserve', 'synchronized', 'section'],
+        ['return stock.values()', 'return', 'flow']
+      ]
+    }[language] || [];
+    for (const [anchor, word, role] of targets) {
+      const lineIndex = rows.findIndex(row => row.line.includes(anchor));
+      assert.ok(lineIndex >= 0, 'Missing visual fixture anchor: ' + anchor);
+      try {
+        assertColor(palette, language, rows, [lineIndex, word, role]);
+      } catch (error) {
+        if (!(error instanceof assert.AssertionError)) throw error;
+        failures.push(error.message);
+      }
+    }
     const counts = new Map();
     for (const row of rows) for (const span of row.spans) {
       const weight = span.value.replace(/\s/g, '').length;

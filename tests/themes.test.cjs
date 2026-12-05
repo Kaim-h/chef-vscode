@@ -187,3 +187,14 @@ test('general declaration and mapping roles retain palette separation',()=>{
     assert.notEqual(p.number,p.ingredient,p.id+' key/number separation');
   }
 });
+
+// Language-specific hierarchy changes must not replace the shared mappings.
+test('targeted C++, C# and Java scope refinements preserve existing roles',()=>{
+  for(const p of data.palettes){
+    const scopes=new Map(theme(p).tokenColors.flatMap(r=>r.scope.map(s=>[s,r.settings.foreground])));
+    for(const [scope,role] of Object.entries({"source.cpp entity.name.scope-resolution":"utensil","variable.other.enummember.cpp":"number","meta.interpolation.cs":"foreground","punctuation.definition.interpolation.begin.cs":"instruction","punctuation.definition.interpolation.end.cs":"instruction","variable.other.object.property.cs":"ambiguous","storage.modifier.java":"section"})) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
+    assert.notEqual(p.section,p.flow,p.id+' Java modifier/control separation');
+    assert.notEqual(p.dry,p.instruction,p.id+' interpolation delimiters');
+    assert.notEqual(p.dry,p.ambiguous,p.id+' interpolation properties');
+  }
+});

@@ -242,6 +242,46 @@ rules.push(...[
     ]
   ]
 ]);
+// Language-specific TextMate refinements; preserve shared and Chef rules.
+rules.push(...[
+  [
+    "type",
+    [
+      "source.cpp entity.name.scope-resolution"
+    ]
+  ],
+  [
+    "number",
+    [
+      "variable.other.enummember.cpp"
+    ]
+  ],
+  [
+    "foreground",
+    [
+      "meta.interpolation.cs"
+    ]
+  ],
+  [
+    "escape",
+    [
+      "punctuation.definition.interpolation.begin.cs",
+      "punctuation.definition.interpolation.end.cs"
+    ]
+  ],
+  [
+    "property",
+    [
+      "variable.other.object.property.cs"
+    ]
+  ],
+  [
+    "keyword",
+    [
+      "storage.modifier.java"
+    ]
+  ]
+]);
 const semantic = {
   "namespace": "type",
   "type": "type",

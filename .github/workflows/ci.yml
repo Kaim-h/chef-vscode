@@ -229,7 +229,8 @@ jobs:
         run: |
           command -v import
           export CHEF_SCREENSHOT_DIR="$RUNNER_TEMP/chef-screenshots"
-          mkdir -p "$CHEF_SCREENSHOT_DIR"
+          mkdir -p "$CHEF_SCREENSHOT_DIR" "$RUNNER_TEMP/chef-preview-user-data/User"
+          printf '%s\n' '{"window.newWindowDimensions":"maximized","git.enabled":false,"window.autoDetectColorScheme":false}' > "$RUNNER_TEMP/chef-preview-user-data/User/settings.json"
           xvfb-run -a -s "-screen 0 1440x1000x24" "$RUNNER_TEMP/vscode/code" \
             --no-sandbox --disable-gpu --disable-updates --skip-welcome --skip-release-notes \
             --disable-workspace-trust --disable-extensions \

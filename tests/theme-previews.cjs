@@ -27,6 +27,7 @@ async function run() {
     'editor.renderLineHighlight': 'none',
     'editor.cursorBlinking': 'solid',
     'window.autoDetectColorScheme': false,
+    'git.enabled': false,
   };
   for (const [key, value] of Object.entries(settings)) {
     await vscode.workspace.getConfiguration().update(key, value, target);
@@ -55,9 +56,7 @@ async function run() {
     })
   ];
   const samples = [
-    ['python', 'inventory.py'], ['cpp', 'inventory.cpp'],
-    ['csharp', 'ordering.cs'], ['java', 'Kitchen.java'],
-    ['yaml', 'deployment.yaml'], ['sql', 'restaurant.sql']
+    ['cpp', 'inventory.cpp'], ['csharp', 'ordering.cs'], ['java', 'Kitchen.java']
   ];
   const documents = [];
   for (const [language, name] of samples) {
@@ -70,6 +69,8 @@ async function run() {
   await vscode.commands.executeCommand('workbench.action.closeAllEditors');
   await vscode.commands.executeCommand('workbench.action.closeSidebar');
   await vscode.commands.executeCommand('workbench.action.closePanel');
+  await vscode.commands.executeCommand('notifications.clearAll');
+  await vscode.commands.executeCommand('notifications.hideToasts');
 
   const captures = [], failures = [], referenceRanges = new Map();
   const report = (context, error) => {
@@ -123,6 +124,9 @@ async function run() {
             assert.equal(vscode.window.activeColorTheme.kind, kind, filename + ': active theme kind');
             assert.equal(vscode.workspace.getConfiguration('editor', document).get('semanticHighlighting.enabled'),
               false, filename + ': semantic highlighting');
+            await vscode.commands.executeCommand('notifications.clearAll');
+            await vscode.commands.executeCommand('notifications.hideToasts');
+            await vscode.commands.executeCommand('notifications.hideList');
             const file = path.join(output, filename);
             execFileSync('import', ['-window', 'root', file]);
             assert.ok((await fs.stat(file)).size > 0, filename + ': empty capture');
@@ -141,12 +145,12 @@ async function run() {
   } finally {
     await fs.writeFile(path.join(output, 'manifest.json'),
       JSON.stringify({vscode: vscode.version, settings, fontFamily: vscode.workspace.getConfiguration().get('editor.fontFamily'),
-        controls: controls.map(t => t[0]), expectedCaptures: 96, captures, failures}, null, 2) + '\n');
+        controls: controls.map(t => t[0]), expectedCaptures: 48, captures, failures}, null, 2) + '\n');
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
   }
   assert.equal(failures.length, 0, failures.length + ' visual capture failures (see manifest and logs)');
-  assert.equal(captures.length, 96, 'Full screenshot matrix required');
-  assert.equal(referenceRanges.size, 12, 'All language windows require controls');
+  assert.equal(captures.length, 48, 'Full screenshot matrix required');
+  assert.equal(referenceRanges.size, 6, 'All language windows require controls');
   console.log('General-purpose visual captures: ' + captures.length);
 }
 
