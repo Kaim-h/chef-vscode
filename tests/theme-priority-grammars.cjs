@@ -6,6 +6,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const cases = {
+  python: {
+    file: 'inventory.py',
+    source: 'def count_recipes(portions):\n    return "Pancakes" + str(2)',
+    checks: [[0, 'count_recipes', 'recipe'], [1, 'Pancakes', 'dry'], [1, '2', 'number']]
+  },
   cpp: {
     file: 'inventory.cpp',
     source: 'static int countRecipes(int portions) { return portions * 2; }',
