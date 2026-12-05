@@ -1,5 +1,7 @@
 # Language reference
 
+This document records the initial review of the original specification, not an exhaustive reference for the released implementation. For current executable behavior and documented differences, see [execution design](execution-design.md) and [interpreter compatibility](interpreter-compatibility.md). The historical review below is retained; optional natural-language extensions are a separate future roadmap item ([#21](https://github.com/thebentnib/chef-vscode/issues/21)), not current syntax.
+
 ## Authority and access
 
 The authoritative reference is David Morgan-Mar's [Chef specification](https://www.dangermouse.net/esoteric/chef.html), including the July 2003 syntax additions and spelling correction. On 2026-11-30 direct retrieval returned HTTP 403, but indexed text from the original URL and its non-www variant was available for review. The maintainer subsequently supplied a complete Markdown copy of the main specification page (last updated 14 March 2022), which was reviewed on the same date. The maintainer subsequently supplied the text of both linked author examples, Hello World Souffle and Fibonacci Numbers with Caramel Sauce, for comparison. The copyrighted source is referenced rather than reproduced here. This is a reference review, not a native interpreter conformance test.
@@ -44,7 +46,7 @@ These observations are source-level evidence, not execution results. Use origina
 
 - Built-in instruction words are not explicitly excluded from the general loop syntax. For example, Stir the cream. fits the loop opening form but neither documented Stir operation. Some forms (notably abbreviated arithmetic and liquid conversion) may overlap. The specification supplies no explicit precedence rule. Treat lexical coloring as provisional, preserve candidate interpretations in the future parser where appropriate, and investigate interpreter behavior before choosing a compatibility rule. Do not reject a loop solely because its verb is a built-in word.
 
-## Next milestone
+## Original scaffold milestone (historical)
 
 The TextMate grammar should highlight recipe structure and method vocabulary without pretending to validate complete programs. Include original fixtures for continuous prose, wrapped sentences, multiword names, optional metadata, multiple recipes, and incomplete editor input. The subsequent parser should distinguish syntax, semantic errors and interpreter-specific behavior.
 

@@ -1,6 +1,6 @@
 # Native debugger design (PR #14)
 
-Status: 14.1–14.5 verified by CI (#219, #224, #229, #231, #236); 14.6 native debug session tests added, verification pending.
+Current status (2026-12-04): PR #14 is merged. [PR CI #244](https://github.com/thebentnib/chef-vscode/actions/runs/46978450283) and [post-merge CI #245](https://github.com/thebentnib/chef-vscode/actions/runs/46979952088) passed, including native debugger integration in development desktop, installed VSIX desktop and Chromium web. I performed a partial manual smoke test on published 0.1.1 in standalone vscode.dev: breakpoints, stepping, auxiliary recipe entry, ingredient and bowl inspection, and call-stack display. Full manual debugger acceptance, independent Restricted Mode verification and native Windows/macOS testing remain outstanding. The design and checkpoints below retain their original chronological context.
 
 ## Evidence and constraints
 
