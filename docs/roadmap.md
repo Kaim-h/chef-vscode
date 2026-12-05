@@ -2,13 +2,14 @@
 
 This is a proposed sequence, not a release schedule. Each milestone should be reviewed and tested before release. The numbered alpha milestones below are internal development stages, not published extension versions.
 
-## Current priorities (2026-12-04)
+## Current milestone and development pause (2026-12-05)
 
-- [x] Publish the initial public beta 0.1.0 (2026-12-03); PRs #15–17 completed readiness, publication documentation and the cookbook emblem.
-- [x] Fix general-purpose theme highlighting (PR #18, closing #19); publish 0.1.1 (2026-12-04). [Post-merge CI](https://github.com/thebentnib/chef-vscode/actions/runs/47396458200) passed.
-- [ ] Complete the README visual showcase and documentation alignment ([PR #22](https://github.com/thebentnib/chef-vscode/pull/22)).
-- [ ] Refine general-purpose chromatic variation ([PR #20](https://github.com/thebentnib/chef-vscode/pull/20)); reconcile its base with main and validate scope separation and visual behavior after the showcase.
-- [ ] Develop optional greater natural language support ([issue #21](https://github.com/thebentnib/chef-vscode/issues/21)) in stages: optional articles, coordinated instructions with explicit verbs, coordinated ingredient lists, flexible culinary loop terminology and contextual references. This is an optional extension to standard Chef and may not be compatible with other interpreters. No implementation is implied by this roadmap.
+- [x] Publish public beta 0.1.0 and compatibility fix 0.1.1 (PRs #15–18).
+- [x] Complete README visual showcase ([PR #22](https://github.com/thebentnib/chef-vscode/pull/22)).
+- [x] Complete general-purpose chromatic refinement ([PR #20](https://github.com/thebentnib/chef-vscode/pull/20)); maintainer accepted the visual treatment and merged the PR.
+- [ ] Prepare, validate and separately authorize publication of regular-channel 0.2.0.
+- Active feature development is paused after the release milestone. No schedule is promised; feedback may guide future development.
+- Deferred: optional greater natural-language support ([issue #21](https://github.com/thebentnib/chef-vscode/issues/21)), including optional articles, coordinated instructions with explicit verbs, coordinated ingredient lists, flexible culinary loop terminology and contextual references. This is an optional extension to standard Chef, not implemented or promised.
 
 ## Completed alpha milestones
 
@@ -106,18 +107,17 @@ Prioritize existing editing, execution, debugger and bundled themes. No new lite
 
 - [x] Establish and verify standalone vscode.dev installation via the published Marketplace pre-release.
 - [x] Partial standalone browser debugger smoke test on 0.1.1: breakpoints, stepping, auxiliary entry, ingredient and bowl inspection, and call stack.
-- [ ] Complete manual debugger acceptance, including step out, input, termination and ordinary execution recovery. Record results and address defects before stable release.
+- [ ] Complete manual debugger acceptance, including step out, input, termination and ordinary execution recovery. Record results and address defects when testing resumes; this remains unverified and is not represented as passed.
 
-## Stable release (PR numbering to be decided)
+## Regular-channel 0.2.0 release checkpoint
 
-- [ ] Complete conformance and regression testing.
-- [ ] Audit dependencies and GPL compatibility.
-- [ ] Document installation, supported runtimes and limitations.
-- [ ] Verify native Windows/macOS integration; standalone vscode.dev installation is already verified.
-- [ ] Independently verify Restricted Mode and benchmark large-document behavior.
-- [ ] Decide whether to distribute all themes with Chef or separate optional family and historical Retro packs from the shared generator; preserve historical palettes in Git. No separate publication yet.
-- [ ] Package and publish only after maintainer approval.
-- [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.
+- [ ] Review exact release candidate CI, package identity, checksum, source and license notices, and installation instructions.
+- [ ] Confirm distribution rights and any required attribution for incorporated artwork, including the icon reference recorded in [beta readiness](beta-readiness.md).
+- [ ] Explicit maintainer approval of the release candidate and remaining limitations before publication.
+- [ ] Merge release preparation and verify the exact main-branch package before manual Marketplace upload.
+- [ ] After publication, verify production installation and smoke behavior where available.
+- Deferred, not passed: complete interpreter conformance, full manual debugger acceptance, native Windows/macOS integration, independent Restricted Mode verification, large-document benchmarks and broader theme accessibility review.
+- All eighteen themes remain bundled; separate theme packs, further palette tuning, optional tooling and community promotion are not prerequisites. No announcement or publication without separate approval.
 
 ## Post-beta candidates — Literary tooling (deferred)
 

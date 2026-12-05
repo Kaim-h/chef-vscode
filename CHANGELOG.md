@@ -2,6 +2,18 @@
 
 Notable changes to Chef for Visual Studio Code will be documented here.
 
+## [0.2.0] - First regular release (planned)
+
+- Refined general-purpose syntax coloring across all eighteen themes, including C++ qualified names and enum declarations, C# string interpolation and Java declaration/control-flow separation ([#20](https://github.com/thebentnib/chef-vscode/pull/20)).
+- Added representative language fixtures, focused real-grammar assertions and reproducible comparisons against VS Code's built-in themes.
+- Expanded the README visual showcase and added the original A Stack of Pancakes recipe ([#22](https://github.com/thebentnib/chef-vscode/pull/22)).
+- Welcomed language-specific theme feedback and retained the existing palette values, Chef-specific styles, interpreter and debugger behavior.
+- Prepared the regular Marketplace channel; active feature development is paused after this milestone.
+
+### Verification and limitations
+
+The theme refinement passed its [PR CI run](https://github.com/thebentnib/chef-vscode/actions/runs/47569292884), including desktop and web tests, installed-package checks and the focused visual matrix. The maintainer reviewed the visual artifacts and accepted the current treatment for this milestone. Fresh release-candidate CI and publication approval are required separately. Full manual debugger acceptance, independent Restricted Mode verification, native Windows/macOS integration and large-document benchmarking remain outstanding. Full interpreter conformance and exhaustive theme accessibility are not claimed.
+
 ## [0.1.1] — Theme compatibility fix (pre-release)
 
 - Fixed incomplete syntax highlighting outside Chef files across all eighteen bundled themes ([#19](https://github.com/thebentnib/chef-vscode/issues/19)).
