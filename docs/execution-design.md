@@ -1,14 +1,16 @@
 # Native execution design
 
+Current status (2026-12-04): the native compiler, runtime engine, cooperative driver, editor execution adapter and inline debugger are implemented and released in the public beta. Automated desktop and Chromium integration and manual Codespaces execution have passed. Published 0.1.1 has also been smoke-tested on standalone vscode.dev. See [interpreter compatibility](interpreter-compatibility.md) and [debugger design](debugger-design.md). Full conformance and independent Restricted Mode verification remain outstanding. The original design and chronological checkpoints below are retained for provenance.
+
 The maintainer selected a native TypeScript interpreter as the primary execution architecture for PR #12. Original Chef specification (David Morgan-Mar, https://www.dangermouse.net/esoteric/chef.html) is the baseline, not behavior of a particular existing interpreter. Original implementation is GPL-3.0-only; no new runtime dependencies or third-party interpreter code.
 
 ## Layers
 
 - Parser and semantic analysis: tolerant editor-facing source model.
 - Runtime compiler: strict executable lowering, source ranges, resolved operands and jump addresses.
-- Runtime engine (in progress): core single-frame stepping, sparse numbered utensil stacks, explicit value/designation copies, bounded execution and injectable randomness. Auxiliary frames and input remain pending.
-- Editor adapter (planned): explicit run/cancel, source snapshot, input/output and error presentation.
-- Debug adapter (future PR): controlled stepping and inspection of runtime state.
+- Runtime engine: bounded instruction stepping, auxiliary frames, sparse numbered utensil stacks, value/designation copies, interactive input and injectable randomness.
+- Cooperative driver and editor adapter: explicit run/cancel, source snapshot, input/output and error presentation.
+- Inline debug adapter: controlled stepping, breakpoints and read-only inspection of runtime state.
 
 ## Initial execution profile
 

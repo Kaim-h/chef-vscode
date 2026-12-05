@@ -2,6 +2,19 @@
 
 Notable changes to Chef for Visual Studio Code will be documented here.
 
+## [0.1.1] — Theme compatibility fix (pre-release)
+
+- Fixed incomplete syntax highlighting outside Chef files across all eighteen bundled themes ([#19](https://github.com/thebentnib/chef-vscode/issues/19)).
+- Added general-purpose TextMate and semantic token mappings while preserving specialized Chef syntax styles and existing palette colors.
+- Added regression coverage using representative built-in language grammars across all eighteen themes.
+- Themes remain global VS Code color themes; selecting one is optional.
+
+### Verification
+
+Local automated tests and manual comparisons across 23 languages passed or passed with non-blocking visual observations. TOML was excluded because no grammar was active. Chef highlighting was also checked with an external theme. Automated Chromium web integration passed for the theme-fix implementation. Direct installation of this unpublished build into standalone vscode.dev was blocked by its hosting security policy; Marketplace installation and smoke testing of 0.1.1 were pending at that checkpoint.
+
+Post-publication verification (2026-12-04): I installed and ran published 0.1.1 on standalone vscode.dev, checked the samples in Sorbet and performed a partial manual debugger smoke test covering breakpoints, stepping into an auxiliary recipe, ingredient and bowl inspection, and call-stack display. Full manual debugger acceptance, native Windows/macOS integration and independent Restricted Mode verification remain outstanding.
+
 ## [0.1.0] — Initial public beta (pre-release)
 
 The first public beta includes the language support, interpreter, debugger and themes developed throughout the alpha.
@@ -75,7 +88,7 @@ Themes are selected through the standard VS Code theme picker. Installing the ex
 - Some grammatical ambiguities and malformed recipes may require manual correction.
 - Execution and debugging require workspace trust.
 - Only one recipe session can run at a time.
-- Standalone vscode.dev installation and manual debugger acceptance remain to be verified.
+- Standalone vscode.dev installation and manual debugger acceptance remained outstanding at this release checkpoint; see the subsequent 0.1.1 verification note.
 - Independent Restricted Mode verification and native Windows and macOS testing remain outstanding.
 
 ### Verification

@@ -1,6 +1,16 @@
 # Roadmap
 
-This is a proposed sequence, not a release schedule. Each milestone should be reviewed and tested before release.
+This is a proposed sequence, not a release schedule. Each milestone should be reviewed and tested before release. The numbered alpha milestones below are internal development stages, not published extension versions.
+
+## Current priorities (2026-12-04)
+
+- [x] Publish the initial public beta 0.1.0 (2026-12-03); PRs #15–17 completed readiness, publication documentation and the cookbook emblem.
+- [x] Fix general-purpose theme highlighting (PR #18, closing #19); publish 0.1.1 (2026-12-04). [Post-merge CI](https://github.com/thebentnib/chef-vscode/actions/runs/47396458200) passed.
+- [ ] Complete the README visual showcase and documentation alignment ([PR #22](https://github.com/thebentnib/chef-vscode/pull/22)).
+- [ ] Refine general-purpose chromatic variation ([PR #20](https://github.com/thebentnib/chef-vscode/pull/20)); reconcile its base with main and validate scope separation and visual behavior after the showcase.
+- [ ] Develop optional greater natural language support ([issue #21](https://github.com/thebentnib/chef-vscode/issues/21)) in stages: optional articles, coordinated instructions with explicit verbs, coordinated ingredient lists, flexible culinary loop terminology and contextual references. This is an optional extension to standard Chef and may not be compatible with other interpreters. No implementation is implied by this roadmap.
+
+## Completed alpha milestones
 
 ## 0.1 — Language foundations
 
@@ -26,7 +36,7 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - [x] Implement the initial semantic model and editor providers for desktop and web hosts, including structural diagnostics.
 - [x] Verify Chromium web host and desktop provider behavior with automated tests (PR #5).
 - [x] Verify an unpublished browser-accessible installation in GitHub Codespaces (maintainer alpha test).
-- [ ] Verify standalone vscode.dev installation separately; no longer a blocker for initial usability testing.
+- [x] Verify standalone vscode.dev installation separately (completed after publication; 0.1.1 smoke-tested).
 - [x] Provide and verify an installable desktop VSIX (CI run 46503573073).
 - [x] Pause for initial maintainer usability testing; feedback received on color range and missing-period diagnostics.
 - [x] Refine optional color styling; maintainer approved screenshots and Codespaces theme selection.
@@ -84,25 +94,27 @@ This is a proposed sequence, not a release schedule. Each milestone should be re
 - Manual Codespaces debugger acceptance deferred by maintainer to browser-accessible beta; not an alpha merge gate and not recorded as passed.
 - [ ] Investigate and optimize web CI setup and harness shutdown without reducing browser coverage; see [CI performance](ci-performance.md).
 
-## Next milestone — Browser-accessible beta (PR #15)
+## Browser-accessible beta (PR #15 and subsequent releases)
 
 See [Beta readiness](beta-readiness.md) for the checkpoint plan and evidence.
 
 Prioritize existing editing, execution, debugger and bundled themes. No new literary tools or theme editor are required for beta.
 
-- [ ] Review CI performance investigation and make targeted improvements where justified; retain all browser coverage.
-- [ ] Complete beta readiness review, licensing checks, installation documentation and distribution-route verification; publication requires separate maintainer approval.
+- [x] Review CI performance investigation and test a targeted headless-only download; no overall speedup established, further optimization deferred with full coverage retained.
+- [x] Complete bounded beta readiness review, licensing checks, installation documentation and distribution-route verification. Public beta published; separate approval remains required for each publication.
 - [ ] Collect optional feature preferences through GitHub Discussions or equivalent feedback; no poll posted yet.
 
-- [ ] Establish a standalone browser installation/testing route without a Codespace or local VS Code installation; verify actual access before inviting testers.
-- [ ] Conduct deferred manual debugger usability acceptance in the browser, including breakpoints, stepping, variables, input, termination and ordinary execution recovery. Record results and address defects before stable release.
+- [x] Establish and verify standalone vscode.dev installation via the published Marketplace pre-release.
+- [x] Partial standalone browser debugger smoke test on 0.1.1: breakpoints, stepping, auxiliary entry, ingredient and bowl inspection, and call stack.
+- [ ] Complete manual debugger acceptance, including step out, input, termination and ordinary execution recovery. Record results and address defects before stable release.
 
 ## Stable release (PR numbering to be decided)
 
 - [ ] Complete conformance and regression testing.
 - [ ] Audit dependencies and GPL compatibility.
 - [ ] Document installation, supported runtimes and limitations.
-- [ ] Verify native Windows/macOS integration and standalone vscode.dev installation.
+- [ ] Verify native Windows/macOS integration; standalone vscode.dev installation is already verified.
+- [ ] Independently verify Restricted Mode and benchmark large-document behavior.
 - [ ] Decide whether to distribute all themes with Chef or separate optional family and historical Retro packs from the shared generator; preserve historical palettes in Git. No separate publication yet.
 - [ ] Package and publish only after maintainer approval.
 - [ ] Prepare a short demo and community announcement with transparent development credits; obtain maintainer approval before posting.

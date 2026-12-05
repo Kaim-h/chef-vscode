@@ -1,5 +1,7 @@
 # Browser-accessible beta readiness — PR #15
 
+**Historical development record.** The checkpoints below describe preparation for the initial public beta, not the current release state. PR #15 and publication documentation PR #16 have merged. I published 0.1.0 on 2026-12-03 and 0.1.1 on 2026-12-04; standalone vscode.dev installation and a partial debugger smoke test have since been completed. PR #17 superseded the earlier icon with the current mixing-bowl-and-spoon cookbook emblem. See the [roadmap](roadmap.md) and [testing guide](alpha-testing.md) for current status and outstanding checks. Earlier observations and provenance caveats are preserved in context.
+
 Scope: prepare existing editing, execution, native debugging and eighteen themes for public beta. Literary tools deferred; Theme Studio shelved. No Marketplace account creation, token handling, publishing, paid provisioning, announcement, or merge authorized by this plan.
 
 ## Verified baseline

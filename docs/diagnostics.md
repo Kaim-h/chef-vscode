@@ -1,6 +1,6 @@
 # Diagnostic behavior
 
-The editing alpha is not an interpreter. These warnings describe evidence from the current parser and document-local symbol model, not guaranteed specification violations or runtime failures.
+Static editor diagnostics are distinct from the built-in interpreter's compilation and runtime checks. These warnings describe evidence from the current parser and document-local symbol model, not guaranteed specification violations or runtime failures.
 
 ## Structural diagnostics
 
@@ -63,6 +63,6 @@ Potential uninitialized reads, empty-bowl arithmetic/pop operations and unchange
 
 ## Deferred checks
 
-Comprehensive negative morphology validation, full control-flow/dataflow analysis, interpreter compatibility and execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
+Comprehensive negative morphology validation, full control-flow/dataflow analysis, interpreter compatibility and actual execution remain outside these warnings. PR #8 maintainer testing reported message mismatches despite passing diagnostic scenarios; classification and wording refinement remain open. Neither absence of diagnostics nor a successful editor test proves that a recipe runs.
 
 The same cached semantic model is used by desktop and web providers. Diagnostics are cleared on edits and refreshed after a 200 ms debounce; close cancels pending work. Tests cover actual provider publication, source ranges, edits and language changes. See the PR checks for verification of each build and the alpha guide for manual evaluation.
