@@ -6,6 +6,10 @@ Chef is an esoteric programming language created by David Morgan-Mar in 2002, wh
 
 This extension brings Chef to VS Code, with language-aware editing, a built-in interpreter, native debugging and eighteen optional editor themes. It's an open-source project designed for both desktop and web, currently in beta.
 
+![A Stack of Pancakes running in Chef Sorbet, with its ASCII pancake stack in the Output panel.](assets/showcase/chef-execution.png)
+
+*A Stack of Pancakes in Chef Sorbet.*
+
 ## On the menu
 
 ### Editing
@@ -19,6 +23,10 @@ There's a little more than syntax highlighting going on behind the scenes:
 - Structural diagnostics and quick fixes.
 - Recognition of regular and irregular loop participles.
 
+![Recipe-specific ingredient completions and Chef snippets in the Sherbet theme.](assets/showcase/chef-completion.png)
+
+*Ingredient completions in Chef Sherbet.*
+
 ### Execution
 
 You can run recipes straight from the editor, without installing a separate interpreter. There's support for auxiliary recipes, interactive numeric input and cancellation, and you'll find your program's output in the Chef Output channel.
@@ -26,6 +34,10 @@ You can run recipes straight from the editor, without installing a separate inte
 ### Debugging
 
 For recipes that don't quite turn out as intended, there's native VS Code debugging. Set breakpoints, step through your recipe and see what's happening to your ingredients, mixing bowls and baking dishes along the way.
+
+![Debugger paused inside Golden Pancakes in Obsidian, showing ingredient values, mixing bowls and two recipe call frames.](assets/showcase/chef-debugger.png)
+
+*Stepping into an auxiliary recipe in Chef Obsidian.*
 
 ### A palette for every kitchen
 
@@ -71,6 +83,26 @@ Serves 1.
 
 This little recipe serves up a `Hi!`. The ingredients hold the character values, and liquefying them tells Chef to serve them as characters rather than numbers.
 
+### A Stack of Pancakes
+
+[Read the complete recipe](examples/a-stack-of-pancakes.chef). Four pancakes are constructed in an auxiliary recipe, then decorated with maple syrup by a second auxiliary recipe. The result is a small ASCII breakfast.
+
+```text
+   _______
+  (|_|__|_)
+  (|____|_)
+  (|______)
+  (_______)
+```
+
+![Golden Pancakes auxiliary recipe in Chef Vellum.](assets/showcase/chef-vellum.png)
+
+*Golden Pancakes in Chef Vellum.*
+
+![Warm Maple Syrup ingredients and nested cooking loops in Chef Mulberry.](assets/showcase/chef-mulberry.png)
+
+*An excerpt from Warm Maple Syrup in Chef Mulberry.*
+
 ### More recipes to try
 
 There are a few examples in the repository if you'd like to explore further:
@@ -103,7 +135,11 @@ Open **Preferences: Color Theme** and search for Chef to find them all.
 
 Each theme includes general-purpose syntax highlighting with specialized Chef syntax colors, selections, active-line highlights, ingredient occurrences and diagnostic colors. They focus on the editor rather than restyling the entire VS Code workbench. Selecting a Chef theme changes the global VS Code color theme, not just Chef files.
 
-If you're looking for a font to go with them, Maple Mono is a nice optional pairing. No fonts are bundled with the extension.
+![Two views of my Python Shopkeep program in Chef Bloom, with inventory, validation and transaction logic.](assets/showcase/chef-python.png)
+
+*Shopkeep, a Python project I originally made for a programming course, in Chef Bloom.*
+
+The screenshots throughout this README use [Maple Mono](https://github.com/subframe7536/maple-font), an open-source monospace font that I particularly enjoy pairing with Chef's themes. It's entirely optional, and no fonts are bundled with the extension.
 
 If you've used an earlier alpha, you may notice that some themes have been renamed or retired. You can select another theme through the usual theme picker.
 
@@ -126,7 +162,7 @@ While the core features are in place, Chef is still a work in progress.
 
 Editing, execution and debugging have been tested automatically in desktop Linux and Chromium web environments. Editing and execution have also been tested manually in GitHub Codespaces.
 
-Standalone vscode.dev installation, manual debugger testing, native Windows and macOS testing, and independent Restricted Mode verification are still outstanding.
+I have also installed and run the published 0.1.1 pre-release on standalone vscode.dev and performed a partial manual debugger smoke test, including breakpoints, stepping into an auxiliary recipe, ingredient and bowl inspection, and call-stack display. Full manual debugger acceptance, native Windows and macOS testing, and independent Restricted Mode verification are still outstanding.
 
 A few other things worth knowing:
 

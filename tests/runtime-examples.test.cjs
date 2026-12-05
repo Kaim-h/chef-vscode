@@ -7,6 +7,7 @@ const {compileRecipe}=require('../src/runtime/compile.ts');
 const {ChefRuntime}=require('../src/runtime/engine.ts');
 const {driveRuntime}=require('../src/runtime/driver.ts');
 const cases=[
+  ['a-stack-of-pancakes.chef',[],'   _______\n  (|_|__|_)\n  (|____|_)\n  (|______)\n  (_______)\n'],
   ['midnight-at-the-patisserie.chef',[],'Hi!\n1 2 2 1 3 3 1 4 4 12 '],
   ['refrigerator-sorbet.chef',['20','2'],'41 20 \n'],
   ['refrigerator-sorbet.chef',['-3','2'],'-5 -2 \n'],

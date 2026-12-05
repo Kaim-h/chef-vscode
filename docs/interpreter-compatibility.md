@@ -33,6 +33,8 @@ The external runner is opt-in outside CI and uses argument arrays, not a shell. 
 ## Showcase acceptance
 
 - `examples/midnight-at-the-patisserie.chef`: four recipes, a nested call, reset inner loop counter, Set aside, same multiword names in separate scopes, measured cinnamon, numbered utensils, Stir, arithmetic, dry sum and metadata. Expected exact output `Hi!\n1 2 2 1 3 3 1 4 4 12 ` (escape denotes newline). The second dish is the reverse of the layered numeric stack; third dish is the dry total. Not a real culinary recipe.
-- `examples/refrigerator-sorbet.chef`: computes syrup total 2 × fruit + 1 and signed integer serving size for nonzero guest count, skipping division for zero guests. Input 20 and 2 gives `41 20 \n`; -3 and 2 gives `-5 -2 \n`; 0 and 0 gives `1 `. Separate prompts and batched input both tested. Revised showcase outcomes pending fresh CI.
+- `examples/refrigerator-sorbet.chef`: computes syrup total 2 × fruit + 1 and signed integer serving size for nonzero guest count, skipping division for zero guests. Input 20 and 2 gives `41 20 \n`; -3 and 2 gives `-5 -2 \n`; 0 and 0 gives `1 `. Separate prompts and batched input both tested. CI #197 subsequently verified these showcase outcomes.
 
-Manual Codespaces acceptance, native input prompts, Restricted Mode and PR #11 occurrence rendering remain outstanding.
+CI #197 and manual Codespaces acceptance at e8cd269 verified execution, including interactive input and cancellation; the deferred PR #11 occurrence retest passed 5/5 scenarios. Independent Restricted Mode verification remains outstanding. See the [roadmap](roadmap.md) for the historical evidence.
+
+- `examples/a-stack-of-pancakes.chef`: constructs four pancake layers and decorates them with syrup using auxiliary recipes and nested loops. The exact ASCII output, including its final newline, is asserted by the runtime example suite; PR #22 [CI](https://github.com/thebentnib/chef-vscode/actions/runs/47460301031) passed. This is native runtime verification, not a cross-interpreter comparison.
