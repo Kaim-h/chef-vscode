@@ -281,6 +281,96 @@
     },
     {
       "scope": [
+        "storage.modifier",
+        "keyword.other.DML.sql",
+        "keyword.other.DDL.sql",
+        "keyword.other.create.sql"
+      ],
+      "settings": {
+        "foreground": "#A2C2D9",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.type",
+        "source.cs keyword.type",
+        "support.type.sql",
+        "support.type.builtin.sql"
+      ],
+      "settings": {
+        "foreground": "#B9D29F",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "entity.name.tag.yaml",
+        "meta.mapping.key.yaml string",
+        "meta.mapping.key.yaml entity.name.tag.yaml"
+      ],
+      "settings": {
+        "foreground": "#B9D29F",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "source.cpp entity.name.scope-resolution"
+      ],
+      "settings": {
+        "foreground": "#A2C2D9",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.other.enummember.cpp"
+      ],
+      "settings": {
+        "foreground": "#E0B9A8",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "meta.interpolation.cs"
+      ],
+      "settings": {
+        "foreground": "#DCE4D7",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "punctuation.definition.interpolation.begin.cs",
+        "punctuation.definition.interpolation.end.cs"
+      ],
+      "settings": {
+        "foreground": "#A2C8BA",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "variable.other.object.property.cs"
+      ],
+      "settings": {
+        "foreground": "#C3CABC",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
+        "storage.modifier.java"
+      ],
+      "settings": {
+        "foreground": "#D5CEAC",
+        "fontStyle": ""
+      }
+    },
+    {
+      "scope": [
         "entity.name.function.recipe.chef"
       ],
       "settings": {
@@ -464,7 +554,7 @@
       "foreground": "#D5CEAC"
     },
     "modifier": {
-      "foreground": "#D5CEAC"
+      "foreground": "#A2C2D9"
     },
     "comment": {
       "foreground": "#A5B4AA"

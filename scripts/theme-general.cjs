@@ -213,6 +213,75 @@ const rules = [
     ]
   ]
 ];
+// Refine declaration hierarchy and mapping keys without touching Chef overrides.
+rules.push(...[
+  [
+    "control",
+    [
+      "storage.modifier",
+      "keyword.other.DML.sql",
+      "keyword.other.DDL.sql",
+      "keyword.other.create.sql"
+    ]
+  ],
+  [
+    "variable",
+    [
+      "storage.type",
+      "source.cs keyword.type",
+      "support.type.sql",
+      "support.type.builtin.sql"
+    ]
+  ],
+  [
+    "variable",
+    [
+      "entity.name.tag.yaml",
+      "meta.mapping.key.yaml string",
+      "meta.mapping.key.yaml entity.name.tag.yaml"
+    ]
+  ]
+]);
+// Language-specific TextMate refinements; preserve shared and Chef rules.
+rules.push(...[
+  [
+    "type",
+    [
+      "source.cpp entity.name.scope-resolution"
+    ]
+  ],
+  [
+    "number",
+    [
+      "variable.other.enummember.cpp"
+    ]
+  ],
+  [
+    "foreground",
+    [
+      "meta.interpolation.cs"
+    ]
+  ],
+  [
+    "escape",
+    [
+      "punctuation.definition.interpolation.begin.cs",
+      "punctuation.definition.interpolation.end.cs"
+    ]
+  ],
+  [
+    "property",
+    [
+      "variable.other.object.property.cs"
+    ]
+  ],
+  [
+    "keyword",
+    [
+      "storage.modifier.java"
+    ]
+  ]
+]);
 const semantic = {
   "namespace": "type",
   "type": "type",
@@ -230,7 +299,7 @@ const semantic = {
   "method": "function",
   "macro": "operator",
   "keyword": "keyword",
-  "modifier": "keyword",
+  "modifier": "control",
   "comment": "comment",
   "string": "string",
   "number": "number",

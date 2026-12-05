@@ -175,3 +175,26 @@ test('Chef and general syntax definitions are independent and preserve all Chef 
     assert.equal(generated.semanticTokenColors.string.foreground,p.dry);
   }
 });
+
+test('general declaration and mapping roles retain palette separation',()=>{
+  for(const p of data.palettes){
+    const t=theme(p);
+    const scopes=new Map(t.tokenColors.flatMap(r=>r.scope.map(s=>[s,r.settings.foreground])));
+    for(const [scope,role] of Object.entries({'storage.modifier':'flow','keyword.other.create.sql':'flow','storage.type':'ingredient','source.cs keyword.type':'ingredient','support.type.sql':'ingredient','entity.name.tag.yaml':'ingredient','meta.mapping.key.yaml string':'ingredient'})) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
+    assert.equal(t.semanticTokenColors.modifier.foreground,p.flow);
+    assert.notEqual(p.recipe,p.ingredient,p.id+' type/function separation');
+    assert.notEqual(p.recipe,p.flow,p.id+' modifier/function separation');
+    assert.notEqual(p.number,p.ingredient,p.id+' key/number separation');
+  }
+});
+
+// Language-specific hierarchy changes must not replace the shared mappings.
+test('targeted C++, C# and Java scope refinements preserve existing roles',()=>{
+  for(const p of data.palettes){
+    const scopes=new Map(theme(p).tokenColors.flatMap(r=>r.scope.map(s=>[s,r.settings.foreground])));
+    for(const [scope,role] of Object.entries({"source.cpp entity.name.scope-resolution":"utensil","variable.other.enummember.cpp":"number","meta.interpolation.cs":"foreground","punctuation.definition.interpolation.begin.cs":"instruction","punctuation.definition.interpolation.end.cs":"instruction","variable.other.object.property.cs":"ambiguous","storage.modifier.java":"section"})) assert.equal(scopes.get(scope),p[role],p.id+' '+scope);
+    assert.notEqual(p.section,p.flow,p.id+' Java modifier/control separation');
+    assert.notEqual(p.dry,p.instruction,p.id+' interpolation delimiters');
+    assert.notEqual(p.dry,p.ambiguous,p.id+' interpolation properties');
+  }
+});

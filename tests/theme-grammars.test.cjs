@@ -6,6 +6,7 @@ const path = require('node:path');
 const tm = require('vscode-textmate');
 const onig = require('vscode-oniguruma');
 const {theme} = require('../scripts/generate-themes.cjs');
+const {checkPriorityGrammars} = require('./theme-priority-grammars.cjs');
 const {palettes} = require('../themes/palettes.json');
 const builtin = process.argv[2];
 assert.ok(builtin, 'Pass the VS Code built-in extensions directory');
@@ -75,10 +76,12 @@ async function main() {
   });
   const required = ['python','javascript','typescript','json','html','css','markdown','chef'];
   for (const id of required) assert.ok(languages.has(id), 'Missing built-in grammar: '+id);
+  const failures = [];
   for (const p of palettes) {
     const generated = theme(p);
     registry.setTheme({settings:[{settings:{foreground:p.foreground,background:p.background}},...generated.tokenColors]});
     const colors = registry.getColorMap();
+    await checkPriorityGrammars(registry, languages, tm, p, colors, failures);
     for (const [id, source] of Object.entries(fixtures)) {
       if (!languages.has(id)) continue;
       const grammar = await registry.loadGrammar(languages.get(id));
@@ -96,15 +99,15 @@ async function main() {
         }
       }
       // Require actual foreground variety in the real editor grammars, not just selectors.
-      assert.ok(seen.size>=2,p.id+' '+id+' rendered colors: '+JSON.stringify([...seen]));
+      if (seen.size<2) failures.push(p.id+' '+id+' rendered colors: '+JSON.stringify([...seen]));
       if (id==='python') {
         for (const [word,role] of [['greet','recipe'],['42','number'],['Hello','dry']]) {
-          assert.ok(tokens.some(t=>t.value.includes(word)&&t.color===p[role].toUpperCase()),p.id+' Python '+word+' '+JSON.stringify(tokens));
+          if (!tokens.some(t=>t.value.includes(word)&&t.color===p[role].toUpperCase())) failures.push(p.id+' Python '+word+' '+JSON.stringify(tokens));
         }
       }
       if (id==='chef') {
         for (const [word,role] of [['Greeting','recipe'],['42','number'],['sugar','ingredient'],['Put','instruction']]) {
-          assert.ok(tokens.some(t=>t.value.includes(word)&&t.color===p[role].toUpperCase()),p.id+' Chef '+word);
+          if (!tokens.some(t=>t.value.includes(word)&&t.color===p[role].toUpperCase())) failures.push(p.id+' Chef '+word);
         }
       }
     }
@@ -112,5 +115,7 @@ async function main() {
   console.log('Real grammar/theme matching checked for: '+Object.keys(fixtures).filter(id=>languages.has(id)).join(', '));
   console.log('Built-in grammars without dedicated fixture: '+[...languages.keys()].filter(id=>!Object.hasOwn(fixtures,id)).join(', '));
   registry.dispose();
+  for (const failure of failures) console.error(failure);
+  assert.equal(failures.length, 0, `${failures.length} grammar color mismatches (see preceding diagnostics)`);
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

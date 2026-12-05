@@ -143,6 +143,16 @@ The screenshots throughout this README use [Maple Mono](https://github.com/subfr
 
 If you've used an earlier alpha, you may notice that some themes have been renamed or retired. You can select another theme through the usual theme picker.
 
+### Theme feedback
+
+Although these themes were originally designed for Chef, I also want them to be genuinely enjoyable and practical for everyday programming.
+
+Python is the language I am most familiar with, so my ability to assess the usability of syntax highlighting in other languages is naturally more limited. Automated tests help verify color assignments, but they cannot replace the experience of someone who regularly works with a particular language.
+
+Feedback on syntax coloring, visual hierarchy, contrast, and the distinction between language constructs is therefore especially welcome and valuable. If something feels unnecessarily distracting, insufficiently differentiated, or simply unintuitive in your language of choice, I would love to hear about it.
+
+Screenshots and short code examples are particularly helpful, but are by no means required. Feel free to open a [GitHub issue](https://github.com/thebentnib/chef-vscode/issues).
+
 ## Commands
 
 The following commands are available through the Command Palette:
