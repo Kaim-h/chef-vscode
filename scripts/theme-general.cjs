@@ -227,6 +227,7 @@ rules.push(...[
     "variable",
     [
       "storage.type",
+      "source.cs keyword.type",
       "support.type.sql",
       "support.type.builtin.sql"
     ]

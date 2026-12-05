@@ -65,14 +65,21 @@ function assertColor(palette, language, rows, [lineIndex, word, role]) {
     `resolved ${JSON.stringify(matches)}; scopes ${JSON.stringify(scopes.filter(t => t.startIndex < end && t.endIndex > start))}`);
 }
 
-async function checkPriorityGrammars(registry, languages, tm, palette, colors) {
+async function checkPriorityGrammars(registry, languages, tm, palette, colors, failures) {
   const report = [];
   for (const [language, fixture] of Object.entries(cases)) {
     assert.ok(languages.has(language), `Missing priority built-in grammar: ${language}`);
     const grammar = await registry.loadGrammar(languages.get(language));
     assert.ok(grammar, `Failed to load ${language}`);
     const focused = tokenize(grammar, fixture.source, tm.INITIAL, colors, true);
-    for (const check of fixture.checks) assertColor(palette, language, focused, check);
+    for (const check of fixture.checks) {
+      try {
+        assertColor(palette, language, focused, check);
+      } catch (error) {
+        if (!(error instanceof assert.AssertionError)) throw error;
+        failures.push(error.message);
+      }
+    }
     const source = fs.readFileSync(path.join(__dirname, 'fixtures', 'themes', fixture.file), 'utf8');
     const rows = tokenize(grammar, source, tm.INITIAL, colors);
     const counts = new Map();
@@ -82,7 +89,7 @@ async function checkPriorityGrammars(registry, languages, tm, palette, colors) {
       assert.ok(span.color, `${palette.id} ${language}: unresolved foreground`);
       counts.set(span.color, (counts.get(span.color) || 0) + weight);
     }
-    assert.ok(counts.size >= 2, `${palette.id} ${language}: no sustained foreground variety`);
+    if (counts.size < 2) failures.push(`${palette.id} ${language}: no sustained foreground variety`);
     // Descriptive only: no arbitrary target for color counts or proportions.
     report.push({language, lines: rows.length - Number(source.endsWith('\n')), colors: Object.fromEntries(counts)});
   }
